@@ -1,0 +1,14 @@
+---
+import CartContent from './CartContent.astro';
+---
+<div id="mini-cart" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Cart">
+  <div class="absolute inset-0 bg-black/40" onclick="closeDrawer('mini-cart')"></div>
+  <div data-panel data-direction="right" class="absolute inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="flex items-center justify-between px-5 h-14 border-b">
+      <h2 class="text-lg font-semibold">Cart</h2>
+      <button onclick="closeDrawer('mini-cart')" aria-label="Close cart" class="text-xl p-2">×</button>
+    </div>
+    <div class="p-5 flex-1 overflow-y-auto"><CartContent /></div>
+    <a href="/cart" class="block text-center border-t p-4 text-sm text-brand-blue">View cart</a>
+  </div>
+</div>

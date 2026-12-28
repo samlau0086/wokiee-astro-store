@@ -1,0 +1,52 @@
+<div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/40" onclick="closeDrawer('mobile-menu')"></div>
+  <div
+    data-panel
+    data-direction="left"
+    class="absolute inset-y-0 left-0 w-full max-w-sm bg-white shadow-xl transform -translate-x-full transition-transform duration-300 flex flex-col"
+  >
+    <div class="flex items-center justify-between px-4 h-14 border-b border-gray-100">
+      <button id="mob-back-btn" class="invisible flex items-center gap-1 text-sm font-medium">
+        ← Back
+      </button>
+      <button onclick="closeDrawer('mobile-menu')" class="p-1 text-xl leading-none">✕</button>
+    </div>
+
+    <div id="mob-menu-main" class="flex-1 overflow-y-auto px-5 py-4 space-y-4 text-base font-medium">
+      <a href="/" class="block py-1">Home</a>
+      <button onclick="showMobSubmenu('shop')" class="w-full flex items-center justify-between py-1">
+        <span>Shop</span><span>›</span>
+      </button>
+      <a href="/product-variable" class="flex items-center justify-between py-1">
+        <span>Features</span><span>›</span>
+      </a>
+      <a href="/cart" class="block py-1">Your Cart</a>
+      <a href="#" class="block py-1">Women</a>
+      <a href="#" class="block py-1">Men</a>
+    </div>
+
+    <div id="mob-menu-shop" class="hidden flex-1 overflow-y-auto px-5 py-4">
+      <h3 class="text-2xl font-bold mb-6">Shop</h3>
+      <ul class="space-y-4 text-base font-semibold text-gray-800">
+        <li class="flex items-center justify-between py-1"><span>Listing Styles</span><span>›</span></li>
+        <li class="flex items-center justify-between py-1"><span>Product Page Styles</span><span>›</span></li>
+        <li class="flex items-center justify-between py-1"><span>Product Page Types</span><span>›</span></li>
+        <li class="flex items-center justify-between py-1"><span>Other Pages</span><span>›</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  window.showMobSubmenu = (key) => {
+    document.getElementById('mob-menu-main').classList.add('hidden');
+    document.getElementById('mob-menu-' + key).classList.remove('hidden');
+    const backBtn = document.getElementById('mob-back-btn');
+    backBtn.classList.remove('invisible');
+    backBtn.onclick = () => {
+      document.getElementById('mob-menu-' + key).classList.add('hidden');
+      document.getElementById('mob-menu-main').classList.remove('hidden');
+      backBtn.classList.add('invisible');
+    };
+  };
+</script>

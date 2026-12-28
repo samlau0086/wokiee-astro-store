@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+Astro.response.status = 404;
+---
+<BaseLayout title="Page not found — Wokiee">
+  <section class="max-w-[900px] mx-auto px-6 py-20 text-center">
+    <h1 class="text-3xl font-bold">Page not found or no longer available</h1>
+    <a href="/shop" class="inline-block mt-6 text-brand-blue">Back to shop</a>
+  </section>
+</BaseLayout>

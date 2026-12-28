@@ -1,0 +1,16 @@
+<div data-cart-view class="space-y-5">
+  <p data-cart-loading class="text-sm text-gray-500">Loading your cart…</p>
+  <div data-cart-items class="space-y-4"></div>
+  <div class="border-t pt-4 space-y-2 text-sm">
+    <div class="flex justify-between"><span>Subtotal</span><span data-cart-subtotal>—</span></div>
+    <div class="flex justify-between"><span>Discount</span><span data-cart-discount>—</span></div>
+    <div class="flex justify-between font-bold"><span>Total</span><span data-cart-total>—</span></div>
+    <p class="text-xs text-gray-500">Shipping, taxes, and the final total are calculated at checkout.</p>
+  </div>
+  <div data-cart-coupons class="space-y-2 text-sm"></div>
+  <form data-coupon-form class="flex gap-2">
+    <input name="code" required aria-label="Coupon code" placeholder="Coupon code" class="border rounded px-3 py-2 min-w-0 flex-1 text-sm" />
+    <button class="border rounded px-4 py-2 text-sm">Apply</button>
+  </form>
+  <button data-checkout disabled class="w-full bg-brand-green text-white py-3 rounded disabled:opacity-50">Proceed to checkout</button>
+</div>

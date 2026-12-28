@@ -1,0 +1,82 @@
+---
+interface Props { productId: number }
+const { productId } = Astro.props;
+---
+<button type="button" class="question-trigger" data-question-open aria-controls="product-question" aria-expanded="false">
+  <span aria-hidden="true">ⓘ</span> Ask a Question
+</button>
+<dialog id="product-question" class="question-dialog" aria-labelledby="question-title">
+  <header class="question-header">
+    <h2 id="question-title">Have a question?</h2>
+    <button type="button" data-question-close aria-label="Close" autofocus>&times;</button>
+  </header>
+  <form class="question-form" data-product-id={productId}>
+    <label><span class="sr-only">Name</span><input name="name" placeholder="Name" autocomplete="name" maxlength="100" required /></label>
+    <label><span class="sr-only">Email</span><input name="email" type="email" placeholder="Email" autocomplete="email" maxlength="254" required /></label>
+    <label><span class="sr-only">Phone number (optional)</span><input name="phone" type="tel" placeholder="Phone number (optional)" autocomplete="tel" maxlength="100" /></label>
+    <label><span class="sr-only">Comment</span><textarea name="question" placeholder="Comment" maxlength="5000" rows="6" required></textarea></label>
+    <label class="question-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+    <p class="question-message" role="status" aria-live="polite"></p>
+    <button type="submit" class="question-submit">Send</button>
+  </form>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#product-question');
+  const trigger = document.querySelector<HTMLButtonElement>('[data-question-open]');
+  const form = dialog?.querySelector<HTMLFormElement>('.question-form');
+  if (dialog && trigger && form) {
+    const message = form.querySelector<HTMLElement>('.question-message')!;
+    const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    let previousOverflow = '';
+    trigger.addEventListener('click', () => {
+      previousOverflow = document.body.style.overflow;
+      dialog.showModal();
+      document.body.style.overflow = 'hidden';
+      trigger.setAttribute('aria-expanded', 'true');
+    });
+    dialog.querySelector('[data-question-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      const bounds = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const focusable = [...dialog.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), textarea:not([disabled])')].filter((element) => element.getClientRects().length);
+      if (event.shiftKey && document.activeElement === focusable[0]) {
+        event.preventDefault();
+        focusable.at(-1)?.focus();
+      } else if (!event.shiftKey && document.activeElement === focusable.at(-1)) {
+        event.preventDefault();
+        focusable[0]?.focus();
+      }
+    });
+    dialog.addEventListener('close', () => {
+      document.body.style.overflow = previousOverflow;
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.focus({ preventScroll: true });
+    });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      submit.textContent = 'Sending...';
+      message.textContent = '';
+      try {
+        const data = Object.fromEntries(new FormData(form));
+        const response = await fetch('/api/questions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...data, productId: Number(form.dataset.productId) }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        form.reset();
+        message.textContent = 'Thank you! Your question has been sent.';
+      } catch (error) {
+        message.textContent = error instanceof Error ? error.message : 'Unable to send your question. Please try again.';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Send';
+      }
+    });
+  }
+</script>

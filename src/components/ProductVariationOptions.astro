@@ -1,0 +1,24 @@
+---
+import { money, type Product } from '../lib/wordpress';
+import { getVariationGroups } from '../lib/variations';
+
+interface Props { product: Product; currency: string }
+const { product, currency } = Astro.props;
+const { groups, variations, imageKey } = getVariationGroups(product);
+const choices = variations.map((variation) => ({ ...variation, price: money(variation.price, currency) }));
+---
+<div class="product-attribute-groups space-y-7" data-variation-matrix={JSON.stringify(choices)} data-image-attribute={imageKey} data-base-price={money(product.price, currency)}>
+  <input type="hidden" name="variationId" data-resolved-variation value="" />
+  {groups.map((group) => <fieldset class="min-w-0" data-attribute-group={group.key}>
+    <legend class="text-sm font-medium mb-3">{group.name}<span data-selected-attribute></span></legend>
+    <div class:list={['product-options', { 'product-image-options': group.imageOptions }]}>
+      {group.options.map((option) => <label class="variation-option" title={option.value}>
+        <input type="radio" name={`attribute:${group.key}`} value={option.value} required disabled={!option.available} data-attribute-choice data-gallery={JSON.stringify(option.images)} class="sr-only" />
+        <span class:list={['variation-tile', { 'variation-image-tile': !!option.images.length }]}>
+          {!!option.images.length && <img src={option.images[0].thumbnailUrl || option.images[0].sourceUrl} alt="" loading="lazy" />}
+          <span class:list={['font-medium', { 'sr-only': !!option.images.length }]}>{option.value}</span>
+        </span>
+      </label>)}
+    </div>
+  </fieldset>)}
+</div>

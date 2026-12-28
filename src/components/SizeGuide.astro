@@ -1,0 +1,54 @@
+---
+interface Props { title: string; content: string }
+const { title, content } = Astro.props;
+---
+<button type="button" class="size-guide-trigger" data-size-guide-open aria-controls="size-guide" aria-expanded="false">
+  Size Guide
+</button>
+<dialog id="size-guide" class="size-guide-dialog" aria-labelledby="size-guide-title">
+  <header class="size-guide-header">
+    <h2 id="size-guide-title">{title}</h2>
+    <button type="button" data-size-guide-close aria-label="Close size guide" autofocus>&times;</button>
+  </header>
+  <div class="size-guide-content" tabindex="0" role="region" aria-label="Size guide content" set:html={content} />
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#size-guide');
+  const trigger = document.querySelector<HTMLButtonElement>('[data-size-guide-open]');
+  if (dialog && trigger) {
+    let previousOverflow = '';
+    trigger.addEventListener('click', () => {
+      if (dialog.open) return;
+      previousOverflow = document.body.style.overflow;
+      dialog.showModal();
+      document.body.style.overflow = 'hidden';
+      trigger.setAttribute('aria-expanded', 'true');
+    });
+    dialog.querySelector('[data-size-guide-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const focusable = [...dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((element) => element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    });
+    dialog.addEventListener('click', (event) => {
+      const bounds = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) {
+        dialog.close();
+      }
+    });
+    dialog.addEventListener('close', () => {
+      document.body.style.overflow = previousOverflow;
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.focus({ preventScroll: true });
+    });
+  }
+</script>

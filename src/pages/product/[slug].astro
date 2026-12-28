@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import ProductVariationOptions from '../../components/ProductVariationOptions.astro';
+import SizeGuide from '../../components/SizeGuide.astro';
+import ProductQuestion from '../../components/ProductQuestion.astro';
+import { Star, Layers, HandHeart, Truck, PackageCheck, ShieldCheck, Shirt, Ruler, Leaf, Info, ChevronLeft, ChevronRight } from '@lucide/astro';
+import { getProduct, getCatalog, money, type Product } from '../../lib/wordpress';
+let data;
+let error = '';
+try { data = await getProduct(Astro.params.slug!); }
+catch (cause) {
+  console.error('Product query failed', cause);
+  error = 'This product is temporarily unavailable. Please try again.';
+  Astro.response.status = 503;
+}
+const product = data?.product;
+if (!error && !product) Astro.response.status = 404;
+const images = product ? [product.image, ...product.galleryImages.nodes].filter((image): image is NonNullable<typeof image> => !!image?.sourceUrl) : [];
+const canAdd = product && ['SimpleProduct', 'VariableProduct'].includes(product.__typename);
+let recommendations: Product[] = [];
+if (product) {
+  try { recommendations = (await getCatalog()).products.nodes.filter((item) => item.databaseId !== product.databaseId).slice(0, 4); }
+  catch { /* 推荐商品加载失败时仍可浏览和购买当前商品。 */ }
+}
+const variationAttributes = product?.attributes?.nodes.filter((attribute) => attribute.variation) || [];
+const optionHeading = variationAttributes.length === 1 ? variationAttributes[0].name.replace(/^pa_/, '').replace(/^./, (letter) => letter.toUpperCase()) : 'Options';
+const hasVariationImages = product?.variations?.nodes.some((variation) => !!variation.images?.length);
+const firstAvailableVariation = product?.variations?.nodes.find((variation) => variation.stockStatus !== 'OUT_OF_STOCK');
+const sizeGuide = product?.productSizeGuide?.sizeGuide?.node;
+const informationIcons: Record<string, typeof Star> = { star: Star, layers: Layers, 'hand-heart': HandHeart, truck: Truck, 'package-check': PackageCheck, 'shield-check': ShieldCheck, shirt: Shirt, ruler: Ruler, leaf: Leaf, info: Info };
+const informationSections = product?.productInformation?.informationSections?.filter((section) => section.title?.trim() && section.description?.trim()) || [];
+const variationLabel = (variation: NonNullable<Product['variations']>['nodes'][number]) => variation.attributes.nodes.map((attribute) => variationAttributes.length === 1 ? attribute.value || 'Any' : `${attribute.name}: ${attribute.value || 'Any'}`).join(' / ');
+---
+<BaseLayout title={product?.name || 'Product'}>
+  <section class="product-page">
+    <nav aria-label="Breadcrumb" class="product-breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">/</span><a href="/shop">Shop</a>
+      {product && <><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span></>}
+    </nav>
+    {error && <p role="alert" class="mt-8">{error}</p>}
+    {!error && !product && <h1 class="text-2xl mt-8">Product not found or no longer available</h1>}
+    {product && data && <div class="product-layout">
+      <div class="product-gallery" data-images={JSON.stringify(images)} data-product-name={product.name}>
+        <div class="product-thumbnails" role="group" aria-label="Product images">
+          {images.map((image, index) => <button type="button" data-product-image={image.sourceUrl} data-image-alt={'altText' in image ? image.altText || product.name : product.name} aria-label={`View image ${index + 1}`} aria-pressed={index === 0} class="product-thumbnail"><img src={image.sourceUrl} alt="" /></button>)}
+        </div>
+            <div class="product-main-image">
+          <img id="product-image" src={images[0]?.sourceUrl} alt={product.name} fetchpriority="high" class:list={{ hidden: !images.length }} />
+          <div data-product-image-empty class:list={['h-full flex items-center justify-center text-gray-500', { hidden: !!images.length }]}>No product image</div>
+          <div class="product-gallery-controls" data-gallery-controls hidden={images.length < 2}>
+            <button type="button" data-gallery-step="-1" aria-label="Previous product image"><ChevronLeft size={22} aria-hidden="true" /></button>
+            <button type="button" data-gallery-step="1" aria-label="Next product image"><ChevronRight size={22} aria-hidden="true" /></button>
+          </div>
+        </div>
+      </div>
+      <div class="product-information">
+        {product.sku && <p class="text-xs text-gray-500 break-words mb-3">SKU: {product.sku}</p>}
+        <h1 class="product-title">{product.name}</h1>
+        <div class="mt-5 flex flex-wrap items-baseline gap-3">
+          <p id="product-price" class="text-3xl text-brand-blue font-medium">{money(product.price, data.storefrontCurrency)}</p>
+          {Number(product.regularPrice) > Number(product.price) && <del class="text-sm text-gray-400">{money(product.regularPrice, data.storefrontCurrency)}</del>}
+        </div>
+        <p class="text-xs text-gray-500 mt-2">Shipping and taxes are calculated at checkout.</p>
+        {product.stockStatus && <p class:list={['product-stock', { 'text-green-700': product.stockStatus === 'IN_STOCK', 'text-gray-500': product.stockStatus !== 'IN_STOCK' }]}>
+          <span aria-hidden="true">{product.stockStatus === 'IN_STOCK' ? '●' : '○'}</span>
+          {product.stockStatus === 'OUT_OF_STOCK' ? 'Sold out' : product.stockStatus === 'ON_BACKORDER' ? 'Available on backorder' : 'In stock'}
+        </p>}
+        {sizeGuide?.status === 'publish' && sizeGuide.content?.trim() && <SizeGuide title={sizeGuide.title || 'Size Guide'} content={sizeGuide.content} />}
+        {canAdd && <form id="product-form" data-product-id={product.databaseId} data-attributes={JSON.stringify(product.attributes?.nodes || [])} class="product-purchase space-y-6">
+          {product.__typename === 'VariableProduct' && (variationAttributes.length > 1 ? <ProductVariationOptions product={product} currency={data.storefrontCurrency} /> : <fieldset class="min-w-0">
+            <legend class="text-sm font-medium mb-3">{optionHeading}<span data-selected-variation></span></legend>
+            <div class:list={['product-options', { 'product-image-options': hasVariationImages }]}>
+              {product.variations?.nodes.map((variation) => <label class="variation-option" title={variationLabel(variation)}>
+                <input type="radio" name="variationId" required value={variation.databaseId} checked={variation.databaseId === firstAvailableVariation?.databaseId} data-label={variationLabel(variation)} data-images={JSON.stringify(variation.images || [])} data-wildcards={JSON.stringify(variation.attributes.nodes.filter((attribute) => !attribute.value).map((attribute) => attribute.name))} data-price={money(variation.price, data.storefrontCurrency)} disabled={variation.stockStatus === 'OUT_OF_STOCK'} class="sr-only" />
+                <span class:list={['variation-tile', { 'variation-image-tile': !!variation.images?.length }]}>
+                  {!!variation.images?.length && <img src={variation.images[0].thumbnailUrl || variation.images[0].sourceUrl} alt="" loading="lazy" />}
+                  <span class:list={['font-medium', { 'sr-only': !!variation.images?.length }]}>{variationLabel(variation)}</span>
+                  {variation.stockStatus === 'OUT_OF_STOCK' && <span class="sr-only">Sold out</span>}
+                </span>
+              </label>)}
+            </div>
+          </fieldset>)}
+          <div id="variation-attributes" class="space-y-3"></div>
+          <div class="product-buy-row">
+            <div>
+              <label for="product-quantity" class="sr-only">Quantity</label>
+              <div class="product-quantity">
+                <button type="button" data-quantity-step="-1" aria-label="Decrease quantity">−</button>
+                <input id="product-quantity" name="quantity" type="number" min="1" step="1" value="1" required />
+                <button type="button" data-quantity-step="1" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+            <button type="submit" disabled={product.stockStatus === 'OUT_OF_STOCK'} class="product-add-button">{product.stockStatus === 'OUT_OF_STOCK' ? 'Sold out' : 'Add to cart'}</button>
+          </div>
+        </form>}
+        {product.__typename === 'ExternalProduct' && product.externalUrl && <a href={product.externalUrl} rel="noopener noreferrer" class="inline-block border px-5 py-3">Shop this product</a>}
+        {product.__typename === 'GroupProduct' && <p class="my-5">Choose the individual products in this group from the shop.</p>}
+        <ProductQuestion productId={product.databaseId} />
+        <div class="product-details">
+          {product.description && <details open>
+            <summary>Description<span aria-hidden="true">+</span></summary>
+            <div class="product-description" set:html={product.description} />
+          </details>}
+          {informationSections.map((section) => {
+            const Icon = informationIcons[section.icon?.[0] || ''];
+            return <details>
+              <summary><span class="product-information-heading">{Icon && <Icon size={20} aria-hidden="true" />}{section.title}</span><span class="product-details-toggle" aria-hidden="true">+</span></summary>
+              <div class="product-description product-information-description">{section.description}</div>
+            </details>;
+          })}
+          {!!product.attributes?.nodes.length && <details>
+            <summary>Product details<span aria-hidden="true">+</span></summary>
+            <dl class="space-y-3 pb-5 text-sm">
+              {product.attributes.nodes.map((attribute) => <div class="flex justify-between gap-4"><dt class="font-medium">{attribute.name.replace(/^pa_/, '')}</dt><dd class="text-right text-gray-500">{attribute.options.join(', ')}</dd></div>)}
+            </dl>
+          </details>}
+        </div>
+      </div>
+    </div>}
+  </section>
+  {data && !!recommendations.length && <section class="product-recommendations">
+    <h2 class="text-2xl font-medium text-center mb-8">You might also like</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8">
+      {recommendations.map((item) => <ProductCard product={item} currency={data.storefrontCurrency} />)}
+    </div>
+  </section>}
+</BaseLayout>

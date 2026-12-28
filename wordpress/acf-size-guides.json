@@ -1,0 +1,74 @@
+[
+  {
+    "key": "post_type_wokiee_size_guide",
+    "title": "Size Guides",
+    "active": true,
+    "post_type": "size_guide",
+    "advanced_configuration": true,
+    "labels": {
+      "name": "Size Guides",
+      "singular_name": "Size Guide",
+      "menu_name": "Size Guides",
+      "add_new_item": "Add Size Guide",
+      "edit_item": "Edit Size Guide"
+    },
+    "public": true,
+    "hierarchical": false,
+    "exclude_from_search": true,
+    "publicly_queryable": true,
+    "show_ui": true,
+    "show_in_menu": true,
+    "show_in_admin_bar": true,
+    "show_in_nav_menus": false,
+    "show_in_rest": true,
+    "menu_icon": "dashicons-editor-table",
+    "supports": ["title", "editor", "revisions"],
+    "taxonomies": [],
+    "has_archive": false,
+    "rewrite": {
+      "permalink_rewrite": "post_type_key",
+      "with_front": false,
+      "feeds": false,
+      "pages": true
+    },
+    "query_var": "post_type_key",
+    "can_export": true,
+    "show_in_graphql": true,
+    "graphql_single_name": "SizeGuide",
+    "graphql_plural_name": "SizeGuides"
+  },
+  {
+    "key": "group_wokiee_product_size_guide",
+    "title": "Product Size Guide",
+    "fields": [
+      {
+        "key": "field_wokiee_size_guide",
+        "label": "Size Guide",
+        "name": "size_guide",
+        "type": "post_object",
+        "instructions": "Select a published size guide. Leave empty to hide the Size Guide button.",
+        "required": 0,
+        "post_type": ["size_guide"],
+        "post_status": ["publish"],
+        "return_format": "id",
+        "multiple": 0,
+        "allow_null": 1,
+        "ui": 1,
+        "show_in_graphql": 1,
+        "graphql_field_name": "sizeGuide",
+        "graphql_connection_type": "one_to_one"
+      }
+    ],
+    "location": [[{"param": "post_type", "operator": "==", "value": "product"}]],
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "show_in_graphql": 1,
+    "graphql_field_name": "productSizeGuide",
+    "map_graphql_types_from_location_rules": 0,
+    "graphql_types": ["SimpleProduct", "VariableProduct", "ExternalProduct", "GroupProduct"]
+  }
+]

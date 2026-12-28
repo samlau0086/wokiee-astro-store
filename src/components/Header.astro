@@ -1,0 +1,102 @@
+---
+import MegaMenu from './MegaMenu.astro';
+---
+
+<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-40">
+  <div class="hidden lg:block border-b border-gray-100 text-[11px] text-gray-500">
+    <div class="max-w-[1440px] mx-auto px-6 h-8 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="#" class="hover:text-black">About</a>
+        <a href="#" class="hover:text-black">Shipping & Returns</a>
+        <a href="#" class="hover:text-black">Payment</a>
+        <a href="#" class="hover:text-black">Warranty</a>
+        <a href="#" class="hover:text-black">Location</a>
+        <a href="#" class="hover:text-black">Contacts</a>
+      </div>
+      <div class="flex items-center gap-4">
+        <span>Prices shown in store currency</span>
+        <span>English</span>
+        <div class="flex items-center gap-2 text-black">
+          <span>◎</span><span>◉</span><span>▶</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-[1440px] mx-auto px-4 lg:px-6 h-14 lg:h-16 flex items-center justify-between gap-4 relative">
+    <button
+      onclick="openDrawer('mobile-menu')"
+      class="lg:hidden p-2 -ml-2 text-gray-800"
+      aria-label="Open menu"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+
+    <a href="/" class="text-2xl lg:text-3xl font-extrabold tracking-tight text-brand-blue shrink-0">
+      wokiee
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-5 text-[13px] font-medium text-gray-800 ml-4">
+      <a href="/" class="hover:text-brand-blue">Home</a>
+      <div class="group static">
+        <a href="/shop" class="hover:text-brand-blue flex items-center gap-1 py-5">
+          Shop <span class="text-[9px]">▾</span>
+        </a>
+        <div class="hidden group-hover:block absolute left-0 right-0 top-full z-50">
+          <MegaMenu />
+        </div>
+      </div>
+      <a href="/product-variable" class="hover:text-brand-blue">Features ▾</a>
+      <a href="#" class="hover:text-brand-blue">Pages ▾</a>
+      <a href="#" class="hover:text-brand-blue">Blog ▾</a>
+      <a href="#" class="hover:text-brand-blue">Women ▾</a>
+      <a href="#" class="hover:text-brand-blue">Men ▾</a>
+      <a href="#" class="hover:text-brand-blue flex items-center gap-1">
+        Buy Theme
+        <span class="bg-brand-blue text-white text-[9px] px-1.5 py-0.5 rounded font-bold">$59</span>
+      </a>
+    </nav>
+
+    <div class="hidden xl:flex items-center gap-5 ml-auto text-xs">
+      <div class="text-right leading-tight">
+        <div class="font-semibold text-gray-900">📞 (555) 555-1000</div>
+        <div class="text-[10px] text-gray-400">Open daily from 9:00 AM - 7:00 PM</div>
+      </div>
+      <button
+        onclick="openDrawer('search-popup')"
+        class="flex items-center justify-between w-44 px-3 py-1.5 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 transition"
+      >
+        <span>Search</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-3 lg:gap-4 shrink-0">
+      <button onclick="openDrawer('search-popup')" class="xl:hidden p-1" aria-label="Search">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+        </svg>
+      </button>
+      <a href="#" class="hidden lg:block p-1" aria-label="Account">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
+        </svg>
+      </a>
+      <a href="#" class="hidden lg:block p-1" aria-label="Wishlist">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+      </a>
+      <button onclick="openDrawer('mini-cart')" class="relative p-1" aria-label="Cart">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+        <span data-cart-count class="absolute -top-0.5 -right-1.5 bg-black text-white text-[10px] min-w-4 h-4 rounded-full flex items-center justify-center font-semibold">0</span>
+      </button>
+    </div>
+  </div>
+</header>

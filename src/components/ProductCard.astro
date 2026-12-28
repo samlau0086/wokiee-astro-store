@@ -1,0 +1,22 @@
+---
+import { money, type Product } from '../lib/wordpress';
+interface Props { product: Product; currency: string }
+const { product, currency } = Astro.props;
+const href = `/product/${encodeURIComponent(product.slug)}`;
+---
+<article class="group">
+  <a href={href} class="block bg-gray-100 aspect-[3/4] mb-3 overflow-hidden rounded-lg">
+    {product.image ? <img src={product.image.sourceUrl} alt={product.image.altText || product.name} loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" /> :
+      <div class="h-full flex items-center justify-center text-gray-500 text-sm">No product image</div>}
+  </a>
+  <a href={href} class="text-sm font-medium hover:text-brand-blue">{product.name}</a>
+  <div class="text-sm font-semibold text-brand-blue mt-1">
+    {money(product.price, currency)}
+    {Number(product.regularPrice) > Number(product.price) && <del class="text-gray-400 ml-2">{money(product.regularPrice, currency)}</del>}
+  </div>
+  {product.__typename === 'SimpleProduct' ?
+    <button data-add-product={product.databaseId} disabled={product.stockStatus === 'OUT_OF_STOCK'} class="mt-3 text-xs border px-3 py-2 rounded disabled:opacity-50">
+      {product.stockStatus === 'OUT_OF_STOCK' ? 'Sold out' : 'Add to cart'}
+    </button> :
+    <a href={href} class="inline-block mt-3 text-xs border px-3 py-2 rounded">View product</a>}
+</article>

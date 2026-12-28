@@ -1,0 +1,13 @@
+<div id="search-popup" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Search products">
+  <div class="absolute inset-0 bg-black/40" onclick="closeDrawer('search-popup')"></div>
+  <div data-panel class="relative bg-white w-full max-w-2xl mx-auto mt-10 p-6 opacity-0 transition-opacity duration-200">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-semibold">Search products</h2>
+      <button onclick="closeDrawer('search-popup')" aria-label="Close search" class="text-xl p-2">×</button>
+    </div>
+    <form action="/shop" class="flex gap-3">
+      <input type="search" name="search" aria-label="Search products" placeholder="Enter a product name" class="min-w-0 flex-1 border rounded p-3" />
+      <button class="bg-black text-white px-5 rounded">Search</button>
+    </form>
+  </div>
+</div>
