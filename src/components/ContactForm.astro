@@ -1,0 +1,31 @@
+---
+import { contactFields } from '../lib/contact';
+---
+  <form id="contact-form" class="contact-form">
+    <div class="contact-fields">
+      {contactFields.map((field) => (
+        <div class:list={['contact-field', { 'contact-field-wide': field.type === 'TEXTAREA' }]}>
+          <label for={`contact-${field.databaseId}`}>{field.label}{field.isRequired && <span aria-hidden="true"> *</span>}</label>
+          {field.type === 'TEXTAREA' ? (
+            <textarea id={`contact-${field.databaseId}`} name={String(field.databaseId)} rows={7} required={field.isRequired} maxlength={field.maxLength || 5000} aria-describedby={`contact-error-${field.databaseId}`}></textarea>
+          ) : (
+            <input id={`contact-${field.databaseId}`} name={String(field.databaseId)} type={field.type === 'EMAIL' ? 'email' : 'text'} required={field.isRequired}
+              maxlength={field.maxLength || (field.type === 'EMAIL' ? 254 : 200)}
+              autocomplete={field.type === 'EMAIL' ? 'email' : field.databaseId === 1 ? 'name' : 'off'}
+              aria-describedby={`contact-error-${field.databaseId}`} />
+          )}
+          <p id={`contact-error-${field.databaseId}`} data-field-error={field.databaseId} class="contact-field-error" hidden></p>
+        </div>
+      ))}
+    </div>
+    <div class="contact-honeypot" aria-hidden="true">
+      <label for="contact-website">Website</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+    <p class="contact-privacy">We use the information you provide to respond to your enquiry. Read our <a href="/privacy-policy">Privacy Policy</a>.</p>
+    <button type="submit" class="contact-submit">Send message</button>
+    <p id="contact-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+    <noscript><p>Please enable JavaScript to send this form.</p></noscript>
+  </form>
+<script>
+  import '../scripts/contact';
+</script>

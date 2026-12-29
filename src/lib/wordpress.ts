@@ -1,4 +1,5 @@
 import type { AstroCookies } from 'astro';
+import { requestGraphql } from './graphql-request';
 
 const endpoint = process.env.WORDPRESS_GRAPHQL_URL || import.meta.env.WORDPRESS_GRAPHQL_URL;
 const sessionCookie = 'wokiee_session';
@@ -7,18 +8,18 @@ export async function graphql<T>(
   query: string,
   variables: Record<string, unknown> = {},
   cookies?: AstroCookies,
+  retryPublicRead = false,
 ): Promise<T> {
   if (!endpoint) throw new Error('Configure WORDPRESS_GRAPHQL_URL.');
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   const session = cookies?.get(sessionCookie)?.value;
   if (session) headers['woocommerce-session'] = `Session ${session}`;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ query, variables }),
-    signal: AbortSignal.timeout(20000),
-    cache: 'no-store',
-  });
+  const auth = cookies?.get('wokiee_auth')?.value;
+  if (auth) headers['x-wokiee-auth'] = auth;
+  const { response, result } = await requestGraphql(
+    endpoint, headers, JSON.stringify({ query, variables }),
+    retryPublicRead && !cookies && /^\s*query\b/.test(query),
+  );
   const token = response.headers.get('woocommerce-session');
   if (token && cookies) {
     cookies.set(sessionCookie, token, {
@@ -29,8 +30,6 @@ export async function graphql<T>(
       maxAge: 60 * 60 * 48,
     });
   }
-  if (!response.ok) throw new Error(`WordPress request failed (${response.status}).`);
-  const result = await response.json();
   if (result.errors?.length) throw new Error(result.errors.map((error: { message: string }) => error.message).join('\n'));
   if (!result.data) throw new Error('WordPress returned no data.');
   return result.data as T;
@@ -46,6 +45,8 @@ export interface Product {
   price?: string;
   regularPrice?: string;
   stockStatus?: string;
+  stockQuantity?: number | null;
+  manageStock?: string | null;
   externalUrl?: string;
   image?: { sourceUrl: string; altText?: string };
   galleryImages: { nodes: { sourceUrl: string }[] };
@@ -59,20 +60,22 @@ export interface Variation {
   databaseId: number;
   price: string;
   stockStatus: string;
+  stockQuantity?: number | null;
+  manageStock?: string | null;
   attributes: { nodes: { name: string; value: string }[] };
   images?: { sourceUrl: string; thumbnailUrl?: string; altText?: string }[];
 }
 
-const variationFields = `databaseId price(format: RAW) stockStatus attributes { nodes { name value } }`;
+const variationFields = `databaseId price(format: RAW) stockStatus stockQuantity manageStock attributes { nodes { name value } }`;
 const variationImageFields = `images: storefrontGallery { sourceUrl thumbnailUrl altText }`;
 const productFields = (variationImages = '') => `
   __typename databaseId slug name description
   image { sourceUrl altText }
   galleryImages { nodes { sourceUrl } }
-  ... on SimpleProduct { sku price(format: RAW) regularPrice(format: RAW) stockStatus attributes { nodes { name options variation } } }
+  ... on SimpleProduct { sku price(format: RAW) regularPrice(format: RAW) stockStatus stockQuantity manageStock attributes { nodes { name options variation } } }
   ... on VariableProduct {
     sku
-    price(format: RAW) regularPrice(format: RAW) stockStatus
+    price(format: RAW) regularPrice(format: RAW) stockStatus stockQuantity manageStock
     attributes { nodes { name options variation } }
     variations(first: 100) { nodes { ${variationFields} ${variationImages} } pageInfo { hasNextPage endCursor } }
   }
@@ -85,22 +88,27 @@ export interface Category {
   slug: string;
   count: number;
   description?: string;
-  image?: { sourceUrl: string };
+  image?: { sourceUrl: string; altText?: string };
+  categoryFaq?: { items?: { question?: string | null; answer?: string | null }[] | null } | null;
 }
 
-export async function getCategoryCatalog(slug: string) {
-  const result = await graphql<{
+export async function getCategoryCatalog(slug?: string) {
+  const result = slug ? await graphql<{
     productCategory: Category | null;
     productCategories: { nodes: Category[] };
   }>(`query CategoryInfo($slug: ID!) {
-    productCategory(id: $slug, idType: SLUG) { databaseId name slug count description }
-    productCategories(first: 100, where: { hideEmpty: false }) { nodes { databaseId name slug count } }
-  }`, { slug });
-  if (!result.productCategory) return null;
-  let catalog = await getCatalog('', result.productCategory.databaseId);
+    productCategory(id: $slug, idType: SLUG) {
+      databaseId name slug count description image { sourceUrl altText }
+      categoryFaq { items { question answer } }
+    }
+    productCategories(first: 100, where: { hideEmpty: false }) { nodes { databaseId name slug count image { sourceUrl altText } } }
+  }`, { slug }, undefined, true) : null;
+  if (result && !result.productCategory) return null;
+  let catalog = await getCatalog('', result?.productCategory?.databaseId);
+  const categories = result?.productCategories.nodes || catalog.productCategories.nodes;
   const products = [...catalog.products.nodes];
   while (catalog.products.pageInfo.hasNextPage) {
-    catalog = await getCatalog('', result.productCategory.databaseId, catalog.products.pageInfo.endCursor);
+    catalog = await getCatalog('', result?.productCategory?.databaseId, catalog.products.pageInfo.endCursor);
     products.push(...catalog.products.nodes);
   }
   for (const product of products) {
@@ -108,7 +116,7 @@ export async function getCategoryCatalog(slug: string) {
       product.variations = (await getProduct(product.slug)).product?.variations;
     }
   }
-  return { category: result.productCategory, categories: result.productCategories.nodes, products, currency: catalog.storefrontCurrency };
+  return { category: result?.productCategory || null, categories, products, currency: catalog.storefrontCurrency };
 }
 
 export async function getCatalog(search = '', category?: number, after?: string) {
@@ -124,7 +132,7 @@ export async function getCatalog(search = '', category?: number, after?: string)
       nodes { databaseId name slug count image { sourceUrl } }
     }
     storefrontCurrency
-  }`, { search, category, after });
+  }`, { search, category, after }, undefined, true);
 }
 
 export async function getProduct(slug: string) {

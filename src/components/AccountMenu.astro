@@ -1,0 +1,27 @@
+---
+import { UserRound, ClipboardList, MapPin, Truck, LogOut } from '@lucide/astro';
+---
+
+<div class="account-menu" data-account-menu>
+  <button type="button" class="account-trigger p-1" aria-label="Account" aria-expanded="false" aria-controls="account-popup" title="Account" data-account-trigger>
+    <UserRound size={21} strokeWidth={1.8} />
+  </button>
+  <div id="account-popup" class="account-popup" hidden>
+    <p class="account-popup-title" data-account-greeting>Account</p>
+    <div data-account-guest>
+      <a class="account-button" href="/account/login">Sign in</a>
+      <a class="account-button account-button-secondary" href="/account/register">Create account</a>
+    </div>
+    <a class="account-button" href="/account" data-account-member hidden>My account</a>
+    <div class="account-popup-shortcuts">
+      <a href="/account/orders"><ClipboardList size={19} />Orders</a>
+      <a href="/account/profile"><UserRound size={19} />Profile</a>
+    </div>
+    <div class="account-popup-links">
+      <a href="/account/addresses"><MapPin size={17} />Addresses</a>
+      <a href="/order-tracking"><Truck size={17} />Order tracking</a>
+      <button type="button" data-account-logout hidden><LogOut size={17} />Sign out</button>
+    </div>
+    <p data-account-menu-status role="status" class="account-muted"></p>
+  </div>
+</div>

@@ -50,7 +50,7 @@ try {
     await page.setViewportSize({ width, height: 1100 });
     const response = await page.goto('/product/sample-color-size-sneakers');
     assert.equal(response.status(), 200);
-    await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => !node.textContent.trim()));
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => node.hidden));
     assert.equal(await page.locator('[data-attribute-group]').count(), 2);
     assert.equal(await group('color').locator('.variation-image-tile img').count(), 2);
     assert.equal(await group('size').locator('img').count(), 0);
@@ -123,7 +123,7 @@ try {
   assert.equal(await group('size').getByRole('radio', { name: '38', exact: true }).isChecked(), true);
   assert.equal(await selectedId(), String(variant('Black', '38').databaseId));
   await choose('size', '41');
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => !node.textContent.trim()));
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => node.hidden));
   const added = page.waitForRequest((request) => request.url().endsWith('/api/cart') && request.method() === 'POST');
   await submit().click();
   const payload = (await added).postDataJSON();
@@ -150,7 +150,7 @@ try {
     await isolated.close();
   }
   await page.goto('/cart');
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => !node.textContent.trim()));
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => node.hidden));
   assert.match(await page.locator('main').innerText(), /Black.*41/);
   assert.deepEqual(errors, []);
   console.log('尺码优先选择、键盘操作、真实 Black / 41 SKU 加购、金额和购物车会话通过');

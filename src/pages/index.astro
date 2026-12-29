@@ -11,34 +11,34 @@ catch { error = 'Products are temporarily unavailable. Please try again.'; Astro
 
 <BaseLayout title="Wokiee — Home">
   <section class="relative bg-[#ECEEF2] overflow-hidden">
-    <div class="max-w-[1440px] mx-auto px-6 py-20 lg:py-28 text-center relative z-10">
+    <div class="site-container py-20 lg:py-28 text-center relative z-10">
       <div class="text-[64px] sm:text-[110px] lg:text-[160px] font-extrabold tracking-tighter text-brand-blue leading-none select-none">
         wokiee
       </div>
       <h1 class="text-xl sm:text-3xl font-bold mt-2 text-gray-900">All-in-One E-Commerce Theme</h1>
-      <p class="text-xs sm:text-sm text-gray-600 mt-2">More than just a theme — it's a complete design toolkit!</p>
+      <p class="text-base sm:text-base text-gray-600 mt-2">More than just a theme — it's a complete design toolkit!</p>
       <div class="mt-6 flex justify-center gap-3">
-        <a href="/shop" class="bg-black text-white px-6 py-2.5 rounded text-xs font-semibold hover:bg-brand-blue transition">
+        <a href="/shop" class="bg-black text-white px-6 py-2.5 rounded text-base font-semibold hover:bg-brand-blue transition">
           Shop Collection
         </a>
       </div>
     </div>
   </section>
 
-  <section class="max-w-[1440px] mx-auto px-6 py-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <section class="site-container py-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
     {catalog?.productCategories.nodes.map((cat) => (
       <a href={`/product-category/${encodeURIComponent(cat.slug)}`} class="relative h-64 rounded-lg overflow-hidden group bg-gray-100">
         {cat.image && <img src={cat.image.sourceUrl} alt={cat.name} class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />}
         <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
-          <span class="bg-white/95 text-black px-5 py-2 rounded font-bold text-xs">{cat.name}</span>
+          <span class="bg-white/95 text-black px-5 py-2 rounded font-bold text-base">{cat.name}</span>
         </div>
       </a>
     ))}
   </section>
 
-  <section class="max-w-[1440px] mx-auto px-6 py-12">
+  <section class="site-container py-12">
     <div class="text-center mb-8">
-      <div class="text-[11px] text-brand-blue font-semibold uppercase tracking-wider">Featured</div>
+      <div class="text-base text-brand-blue font-semibold uppercase tracking-wider">Featured</div>
       <h2 class="text-2xl font-bold mt-1">Most Loved Products</h2>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
@@ -50,7 +50,7 @@ catch { error = 'Products are temporarily unavailable. Please try again.'; Astro
     {catalog && !catalog.products.nodes.length && <p class="text-center text-gray-500">No published products yet.</p>}
   </section>
 
-  <div class="bg-[#EFFF41] py-2.5 overflow-hidden text-xs font-bold text-black uppercase tracking-wider my-8">
+  <div class="bg-[#EFFF41] py-2.5 overflow-hidden text-base font-bold text-black uppercase tracking-wider my-8">
     <div class="animate-marquee gap-10">
       <span>★ NEW SEASON DROP</span>
       <span>★ UP TO 50% OFF</span>

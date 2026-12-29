@@ -3,9 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CartContent from '../components/CartContent.astro';
 ---
 <BaseLayout title="Cart — Wokiee">
-  <section class="max-w-[900px] mx-auto px-6 py-10">
-    <a href="/shop" class="text-sm text-brand-blue">Continue shopping</a>
+  <section class="site-container py-10">
+    <div class="max-w-[852px]">
+    <a href="/shop" class="text-base text-brand-blue">Continue shopping</a>
     <h1 class="text-3xl font-bold my-6">Cart</h1>
     <CartContent />
+    </div>
   </section>
 </BaseLayout>

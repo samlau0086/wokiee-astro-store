@@ -1,0 +1,19 @@
+---
+import InformationLayout from '../layouts/InformationLayout.astro';
+export const prerender = true;
+---
+<InformationLayout slug="cookies-policy" description="Cookies and browser storage used for your Wokiee cart, account, wishlist and review preferences.">
+  <p>This page describes cookies and browser storage used by the storefront. For information about personal data, read our <a href="/privacy-policy">Privacy Policy</a>.</p>
+  <h2>Shopping and account sessions</h2>
+  <p>The storefront uses the HttpOnly cookies <code>wokiee_session</code> for your cart session and <code>wokiee_auth</code> for your account session. The cart cookie lasts up to 48 hours. Account session duration depends on whether Remember me was selected. WordPress and WooCommerce may set additional session cookies when you visit checkout.</p>
+  <h2>Review voting</h2>
+  <p>A cookie helps associate review votes with your browser, so you can change or remove a vote. Clearing cookies or using a different browser creates a separate voting identity.</p>
+  <h2>Local browser storage</h2>
+  <p>Features such as your wishlist, comparison selections and previously submitted review name and email use local browser storage. These values may remain until you remove them or clear your browser's site data.</p>
+  <h2>External resources</h2>
+  <p>Some pages load fonts or images from external services. Requests for those resources transmit connection information to the relevant provider. The services used may change as site content is updated.</p>
+  <h2>Manage cookies and stored data</h2>
+  <p>Use your browser settings to inspect, block or remove cookies and site data. Restricting session cookies can affect account, cart and checkout features. Clearing local storage also removes saved favourites and other browser-specific preferences.</p>
+  <h2>Questions</h2>
+  <p><a href="/contact-us">Contact us</a> if you have questions about cookies or browser storage used by this store.</p>
+</InformationLayout>

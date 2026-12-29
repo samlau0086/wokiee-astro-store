@@ -1,3 +1,8 @@
+---
+import LocaleMenu from './LocaleMenu.astro';
+import SocialLinks from './SocialLinks.astro';
+import { GitCompareArrows, Heart, ClipboardList, UserRound, MapPin, Truck, LogIn, LogOut } from '@lucide/astro';
+---
 <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
   <div class="absolute inset-0 bg-black/40" onclick="closeDrawer('mobile-menu')"></div>
   <div
@@ -6,7 +11,7 @@
     class="absolute inset-y-0 left-0 w-full max-w-sm bg-white shadow-xl transform -translate-x-full transition-transform duration-300 flex flex-col"
   >
     <div class="flex items-center justify-between px-4 h-14 border-b border-gray-100">
-      <button id="mob-back-btn" class="invisible flex items-center gap-1 text-sm font-medium">
+      <button id="mob-back-btn" class="invisible flex items-center gap-1 text-base font-medium">
         ← Back
       </button>
       <button onclick="closeDrawer('mobile-menu')" class="p-1 text-xl leading-none">✕</button>
@@ -17,12 +22,25 @@
       <button onclick="showMobSubmenu('shop')" class="w-full flex items-center justify-between py-1">
         <span>Shop</span><span>›</span>
       </button>
-      <a href="/product-variable" class="flex items-center justify-between py-1">
-        <span>Features</span><span>›</span>
-      </a>
-      <a href="/cart" class="block py-1">Your Cart</a>
-      <a href="#" class="block py-1">Women</a>
-      <a href="#" class="block py-1">Men</a>
+      <a href="/blog" class="block py-1">Blog</a>
+      <a href="/about-us" class="block py-1">About us</a>
+      <a href="/contact-us" class="block py-1">Contact us</a>
+      <section class="mobile-account" aria-labelledby="mobile-account-heading" data-mobile-account>
+        <h2 id="mobile-account-heading">Account</h2>
+        <nav class="mobile-account-links" aria-label="Mobile account">
+          <button type="button" data-open-compare aria-haspopup="dialog"><GitCompareArrows size={22} strokeWidth={1.8} /><span>Compare</span><span class="mobile-account-count" data-compare-count aria-label="0 products to compare">0</span></button>
+          <button type="button" data-open-wishlist aria-haspopup="dialog"><Heart size={22} strokeWidth={1.8} /><span>Wishlist</span><span class="mobile-account-count" data-wishlist-count aria-label="0 products in wishlist">0</span></button>
+          <a href="/account/orders"><ClipboardList size={22} strokeWidth={1.8} /><span>Orders</span></a>
+          <a href="/account/profile"><UserRound size={22} strokeWidth={1.8} /><span>Profile</span></a>
+          <a href="/account/addresses"><MapPin size={22} strokeWidth={1.8} /><span>Addresses</span></a>
+          <a href="/order-tracking"><Truck size={22} strokeWidth={1.8} /><span>Order tracking</span></a>
+          <a href="/account/register" data-mobile-register><LogIn size={22} strokeWidth={1.8} /><span>Create account</span></a>
+          <button type="button" data-account-logout hidden><LogOut size={22} strokeWidth={1.8} /><span>Sign out</span></button>
+        </nav>
+        <a href="/account/login" class="mobile-account-primary" data-mobile-account-primary>Sign in to Wokiee</a>
+        <p class="mobile-account-status" data-account-menu-status role="status"></p>
+      </section>
+      <div class="mobile-locale"><LocaleMenu /><SocialLinks /></div>
     </div>
 
     <div id="mob-menu-shop" class="hidden flex-1 overflow-y-auto px-5 py-4">
@@ -36,6 +54,22 @@
     </div>
   </div>
 </div>
+
+<style>
+  .mobile-account { margin: 28px -20px 0; padding: 28px 20px 32px; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; font-weight: 400; }
+  .mobile-account h2 { margin: 0 0 18px; font-size: 20px; font-weight: 400; }
+  .mobile-account-links { display: grid; gap: 0; }
+  .mobile-account-links a, .mobile-account-links button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 6px 0; text-align: left; font-size: 16px; line-height: 1.4; }
+  .mobile-account-links [hidden] { display: none; }
+  .mobile-account-links svg { flex-shrink: 0; }
+  .mobile-account-links a:hover, .mobile-account-links button:hover { color: #3045ff; }
+  .mobile-account-count { display: inline-flex; align-items: center; justify-content: center; min-width: 25px; height: 25px; padding: 0 6px; border-radius: 50%; background: #080808; color: white; font-size: 16px; }
+  .mobile-account-primary { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 20px; padding: 10px 16px; border-radius: 6px; background: #3045ff; color: white; text-align: center; font-size: 16px; }
+  .mobile-account-primary:hover { background: #1b34c4; }
+  .mobile-account a:focus-visible, .mobile-account button:focus-visible { outline: 2px solid #3045ff; outline-offset: 3px; }
+  .mobile-account-status { font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+  .mobile-account-status:empty { display: none; }
+</style>
 
 <script is:inline>
   window.showMobSubmenu = (key) => {

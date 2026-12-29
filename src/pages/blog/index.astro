@@ -1,0 +1,57 @@
+---
+import { ChevronLeft, ChevronRight, MessageCircle } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BlogMeta from '../../components/BlogMeta.astro';
+import BlogRecommendations from '../../components/BlogRecommendations.astro';
+import { getBlogList, blogHref, blogText } from '../../lib/blog';
+import '../../styles/blog.css';
+
+const after = Astro.url.searchParams.get('after') || undefined;
+const before = after ? undefined : Astro.url.searchParams.get('before') || undefined;
+const category = Astro.url.searchParams.get('category') || undefined;
+let result: Awaited<ReturnType<typeof getBlogList>> | undefined;
+try { result = await getBlogList(after, before, category); }
+catch (error) { console.error('Blog list failed', error); Astro.response.status = 503; }
+const pageInfo = result?.posts.pageInfo;
+const heading = category && result?.posts.nodes[0]
+  ? blogText(result.posts.nodes[0].categories.nodes.find((entry) => entry.slug === category)?.name || 'News') : 'News';
+const pageLink = (direction: string, cursor: string) => {
+  const params = new URLSearchParams();
+  if (category) params.set('category', category);
+  params.set(direction, cursor);
+  return `/blog?${params}`;
+};
+---
+<BaseLayout title={`${heading} — Wokiee Blog`}>
+  <Fragment slot="head"><meta name="description" content="Style notes, wardrobe ideas and care guides from Wokiee." /></Fragment>
+  <div class="blog-container">
+    <Breadcrumb items={[{ label: heading, current: true }]} />
+    <section class="blog-index" aria-labelledby="blog-title">
+      <h1 id="blog-title">{heading}</h1>
+      {category && <a href="/blog" class="blog-all-posts">All posts</a>}
+      {!result ? <div class="blog-empty" role="alert"><p>We could not load the blog. Please try again.</p><a class="blog-button" href={Astro.url.pathname + Astro.url.search}>Try again</a></div> :
+        !result.posts.nodes.length ? <div class="blog-empty"><p>{after || before ? 'No posts on this page.' : 'No posts found.'}</p><a href="/blog" class="blog-button">Back to Blog</a></div> :
+        <div class="blog-post-list">
+          {result.posts.nodes.map((post) => <article class:list={['blog-post-row', { 'blog-post-row-text': !post.featuredImage?.node }]}>
+            {post.featuredImage?.node && <a href={blogHref(post)} class="blog-list-image" aria-label={`Read ${blogText(post.title)}`}>
+              <img src={post.featuredImage.node.sourceUrl} alt={post.featuredImage.node.altText || blogText(post.title)} width="800" height="680" loading="lazy" />
+            </a>}
+            <div class="blog-post-summary">
+              <BlogMeta post={post} />
+              <h2><a href={blogHref(post)}>{blogText(post.title)}</a></h2>
+              <p class="blog-excerpt">{blogText(post.excerpt)}</p>
+              <a href={blogHref(post)} class="blog-button" aria-label={`Read article: ${blogText(post.title)}`}>Read article</a>
+              <a href={`${blogHref(post)}#comments`} class="blog-comment-count" aria-label={`${post.commentCount || 0} comments on ${blogText(post.title)}`}><MessageCircle size={18} aria-hidden="true" />{post.commentCount || 0}</a>
+            </div>
+          </article>)}
+        </div>}
+      {pageInfo && (pageInfo.hasPreviousPage || pageInfo.hasNextPage || after || before) && <nav class="blog-pagination" aria-label="Blog pagination">
+        {pageInfo.hasPreviousPage && <a href={pageLink('before', pageInfo.startCursor)} rel="prev"><ChevronLeft size={18} aria-hidden="true" />Previous</a>}
+        {(after || before) && <a href={category ? `/blog?category=${encodeURIComponent(category)}` : '/blog'}>First page</a>}
+        {pageInfo.hasNextPage && <a href={pageLink('after', pageInfo.endCursor)} rel="next">Next<ChevronRight size={18} aria-hidden="true" /></a>}
+      </nav>}
+    </section>
+  </div>
+  <BlogRecommendations posts={result?.popular.nodes || []} heading="Most Discussed" />
+</BaseLayout>

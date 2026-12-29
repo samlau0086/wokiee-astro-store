@@ -1,8 +1,8 @@
 ---
-interface Props { productId: number }
-const { productId } = Astro.props;
+interface Props { productId?: number; categoryId?: number }
+const { productId, categoryId } = Astro.props;
 ---
-<button type="button" class="question-trigger" data-question-open aria-controls="product-question" aria-expanded="false">
+<button type="button" class:list={['question-trigger', { 'question-trigger-compact': categoryId }]} data-question-open aria-controls="product-question" aria-expanded="false">
   <span aria-hidden="true">ⓘ</span> Ask a Question
 </button>
 <dialog id="product-question" class="question-dialog" aria-labelledby="question-title">
@@ -10,14 +10,14 @@ const { productId } = Astro.props;
     <h2 id="question-title">Have a question?</h2>
     <button type="button" data-question-close aria-label="Close" autofocus>&times;</button>
   </header>
-  <form class="question-form" data-product-id={productId}>
+  <form class="question-form" data-product-id={productId} data-category-id={categoryId}>
     <label><span class="sr-only">Name</span><input name="name" placeholder="Name" autocomplete="name" maxlength="100" required /></label>
     <label><span class="sr-only">Email</span><input name="email" type="email" placeholder="Email" autocomplete="email" maxlength="254" required /></label>
     <label><span class="sr-only">Phone number (optional)</span><input name="phone" type="tel" placeholder="Phone number (optional)" autocomplete="tel" maxlength="100" /></label>
     <label><span class="sr-only">Comment</span><textarea name="question" placeholder="Comment" maxlength="5000" rows="6" required></textarea></label>
     <label class="question-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
     <p class="question-message" role="status" aria-live="polite"></p>
-    <button type="submit" class="question-submit">Send</button>
+    <button type="submit" class="question-submit"><span class="question-submit-label">Send</span><span class="skeleton question-submit-skeleton" aria-hidden="true" hidden></span></button>
   </form>
 </dialog>
 <script>
@@ -27,6 +27,7 @@ const { productId } = Astro.props;
   if (dialog && trigger && form) {
     const message = form.querySelector<HTMLElement>('.question-message')!;
     const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    const submitSkeleton = submit.querySelector<HTMLElement>('.question-submit-skeleton')!;
     let previousOverflow = '';
     trigger.addEventListener('click', () => {
       previousOverflow = document.body.style.overflow;
@@ -58,14 +59,21 @@ const { productId } = Astro.props;
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       submit.disabled = true;
-      submit.textContent = 'Sending...';
+      submit.setAttribute('aria-busy', 'true');
+      submit.setAttribute('aria-label', 'Sending question');
+      submitSkeleton.hidden = false;
       message.textContent = '';
       try {
         const data = Object.fromEntries(new FormData(form));
         const response = await fetch('/api/questions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...data, productId: Number(form.dataset.productId) }),
+          body: JSON.stringify({
+            ...data,
+            ...(form.dataset.categoryId
+              ? { categoryId: Number(form.dataset.categoryId) }
+              : { productId: Number(form.dataset.productId) }),
+          }),
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error);
@@ -75,7 +83,9 @@ const { productId } = Astro.props;
         message.textContent = error instanceof Error ? error.message : 'Unable to send your question. Please try again.';
       } finally {
         submit.disabled = false;
-        submit.textContent = 'Send';
+        submit.removeAttribute('aria-busy');
+        submit.removeAttribute('aria-label');
+        submitSkeleton.hidden = true;
       }
     });
   }

@@ -1,0 +1,25 @@
+{
+  "version": "2.9",
+  "forms": [{
+    "title": "Storefront Newsletter",
+    "description": "Newsletter subscriptions from the storefront.",
+    "labelPlacement": "top_label",
+    "button": { "type": "text", "text": "Subscribe" },
+    "enableHoneypot": false,
+    "is_active": true,
+    "fields": [
+      { "id": 1, "type": "email", "label": "Email", "isRequired": true, "emailConfirmEnabled": false, "noDuplicates": true }
+    ],
+    "confirmations": {
+      "storefront_newsletter_confirmation": {
+        "id": "storefront_newsletter_confirmation",
+        "name": "Subscribed",
+        "isDefault": true,
+        "type": "message",
+        "message": "Thanks for subscribing"
+      }
+    },
+    "notifications": {},
+    "personalData": { "preventIP": true }
+  }]
+}

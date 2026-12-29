@@ -25,14 +25,46 @@ let busy = false;
 let cart: Cart | undefined;
 let noticeTimer: ReturnType<typeof setTimeout>;
 const text = (value: string) => new DOMParser().parseFromString(value, 'text/html').body.textContent || '';
-const mutationButtons = document.querySelectorAll<HTMLButtonElement>('[data-add-product], #product-form button[type="submit"], [data-coupon-form] button');
-mutationButtons.forEach((button) => { button.dataset.unavailable = String(button.disabled); });
+const mutationButtons = () => document.querySelectorAll<HTMLButtonElement>('[data-add-product], #product-form button[type="submit"], [data-product-sticky-add], [data-coupon-form] button');
+mutationButtons().forEach((button) => { button.dataset.unavailable = String(button.disabled); });
+
+function updateLowStockNotice(candidate?: { manageStock?: string | null; stockQuantity?: number | null }) {
+  const notice = document.querySelector<HTMLElement>('[data-product-low-stock]');
+  if (!notice) return;
+  const quantity = candidate?.stockQuantity;
+  const managed = candidate?.manageStock === 'TRUE' || candidate?.manageStock === 'true';
+  const visible = managed && typeof quantity === 'number' && quantity >= 0 && quantity <= 50;
+  notice.hidden = !visible;
+  const label = notice.querySelector<HTMLElement>('[data-product-low-stock-label]');
+  if (label) label.textContent = visible ? `Just ${quantity} left. Order soon!` : '';
+}
+
+export function refreshCartButtons() {
+  const formSubmit = document.querySelector<HTMLButtonElement>('#product-form button[type="submit"]');
+  const stickySubmit = document.querySelector<HTMLButtonElement>('[data-product-sticky-add]');
+  if (formSubmit && stickySubmit) {
+    stickySubmit.dataset.unavailable = formSubmit.dataset.unavailable || String(formSubmit.disabled);
+  }
+  mutationButtons().forEach((button) => {
+    button.disabled = busy || button.dataset.unavailable === 'true';
+    button.setAttribute('aria-busy', String(busy));
+  });
+}
 
 function updateBusyState() {
-  mutationButtons.forEach((button) => {
-    button.disabled = busy || button.dataset.unavailable === 'true';
-  });
+  refreshCartButtons();
   renderCart();
+}
+
+function setCartActionLoading(loading: boolean, trigger?: HTMLButtonElement) {
+  document.querySelectorAll<HTMLElement>('[data-cart-action-loading]').forEach((node) => {
+    node.hidden = !loading;
+  });
+  const purchase = trigger?.closest<HTMLElement>('.catalog-card-purchase');
+  if (purchase) {
+    if (loading) purchase.dataset.cardLoading = 'true';
+    else delete purchase.dataset.cardLoading;
+  }
 }
 
 function notice(message: string) {
@@ -56,14 +88,17 @@ function renderCart() {
     node.textContent = String(cart!.contents.itemCount);
   });
   document.querySelectorAll<HTMLElement>('[data-cart-view]').forEach((view) => {
-    view.querySelector('[data-cart-loading]')!.textContent = '';
+    const loading = view.querySelector<HTMLElement>('[data-cart-loading]')!;
+    loading.hidden = true;
+    loading.replaceChildren();
+    loading.removeAttribute('aria-busy');
     view.querySelector('[data-cart-subtotal]')!.textContent = text(cart!.subtotal);
     view.querySelector('[data-cart-discount]')!.textContent = text(cart!.discountTotal);
     view.querySelector('[data-cart-total]')!.textContent = text(cart!.total);
     view.querySelector<HTMLButtonElement>('[data-checkout]')!.disabled = busy || !cart!.contents.itemCount;
     const items = view.querySelector('[data-cart-items]')!;
     items.replaceChildren();
-    if (!cart!.contents.nodes.length) items.append(element('p', 'Your cart is empty.', 'text-sm text-gray-500'));
+    if (!cart!.contents.nodes.length) items.append(element('p', 'Your cart is empty.', 'text-base text-gray-500'));
     for (const item of cart!.contents.nodes) {
       const row = element('div', '', 'flex gap-4 border-b pb-4');
       const product = item.product.node;
@@ -73,7 +108,7 @@ function renderCart() {
         image.alt = product.name;
         row.append(image);
       }
-      const detail = element('div', '', 'flex-1 min-w-0 space-y-2 text-sm');
+      const detail = element('div', '', 'flex-1 min-w-0 space-y-2 text-base');
       const link = element('a', item.variation?.node?.name || product.name, 'font-semibold');
       link.href = `/product/${encodeURIComponent(product.slug)}`;
       detail.append(link, element('p', item.total));
@@ -116,9 +151,10 @@ async function request(input?: Record<string, unknown>) {
   return data;
 }
 
-async function act(input: Record<string, unknown>) {
+async function act(input: Record<string, unknown>, trigger?: HTMLButtonElement) {
   if (busy) return;
   busy = true;
+  setCartActionLoading(true, trigger);
   updateBusyState();
   try {
     const data = await request(input);
@@ -128,13 +164,17 @@ async function act(input: Record<string, unknown>) {
     }
     cart = data.cart;
     if (input.action === 'add') {
+      document.dispatchEvent(new CustomEvent('cart:added'));
       window.openDrawer('mini-cart');
       notice('Added to cart');
     }
   } catch (error) {
-    notice(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+    const message = error instanceof Error ? error.message : 'Something went wrong. Please try again.';
+    notice(message);
+    document.dispatchEvent(new CustomEvent('cart:failed', { detail: message }));
   } finally {
     busy = false;
+    setCartActionLoading(false, trigger);
     updateBusyState();
   }
 }
@@ -144,6 +184,8 @@ busy = true;
 updateBusyState();
 request().then((data) => { cart = data.cart; }).catch(() => {
   document.querySelectorAll('[data-cart-loading]').forEach((node) => {
+    node.removeAttribute('aria-busy');
+    node.removeAttribute('aria-label');
     node.replaceChildren(element('span', 'Could not load your cart. '));
     const retry = element('button', 'Try again', 'underline');
     retry.onclick = () => window.location.reload();
@@ -151,13 +193,35 @@ request().then((data) => { cart = data.cart; }).catch(() => {
   });
 }).finally(() => { busy = false; updateBusyState(); });
 
-document.querySelectorAll<HTMLButtonElement>('[data-add-product]').forEach((button) => {
-  button.addEventListener('click', () => void act({
+document.addEventListener('click', (event) => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-add-product]');
+  if (!button || button.disabled) return;
+  void act({
     action: 'add', productId: Number(button.dataset.addProduct), quantity: 1,
-  }));
+    variationId: button.dataset.cardVariationId ? Number(button.dataset.cardVariationId) : undefined,
+    variation: JSON.parse(button.dataset.cardAttributes || '[]'),
+  }, button);
 });
 
 const productForm = document.querySelector<HTMLFormElement>('#product-form');
+const stickyProductAdd = document.querySelector<HTMLElement>('[data-product-sticky]');
+const productAddButton = productForm?.querySelector<HTMLButtonElement>('.product-add-button');
+if (stickyProductAdd && productAddButton) {
+  const mobileViewport = window.matchMedia('(max-width: 767px)');
+  const updateStickyProductAdd = () => {
+    const bounds = productAddButton.getBoundingClientRect();
+    const passedAbove = mobileViewport.matches && bounds.bottom <= 0;
+    stickyProductAdd.hidden = !passedAbove;
+    document.body.classList.toggle('has-product-sticky', passedAbove);
+  };
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(updateStickyProductAdd).observe(productAddButton);
+  }
+  window.addEventListener('scroll', updateStickyProductAdd, { passive: true });
+  window.addEventListener('resize', updateStickyProductAdd);
+  mobileViewport.addEventListener('change', updateStickyProductAdd);
+  updateStickyProductAdd();
+}
 interface ProductImage {
   sourceUrl: string;
   thumbnailUrl?: string;
@@ -247,7 +311,7 @@ productForm?.addEventListener('submit', (event) => {
     variation: Array.from(values.entries())
       .filter(([name]) => name.startsWith('attribute:'))
       .map(([name, value]) => ({ attributeName: name.slice(10), attributeValue: String(value) })),
-  });
+  }, productForm.querySelector<HTMLButtonElement>('button[type="submit"]') || undefined);
 });
 const variationMatrix = productForm?.querySelector<HTMLElement>('[data-variation-matrix]');
 if (variationMatrix) {
@@ -283,6 +347,7 @@ if (variationMatrix) {
     const selected = Object.keys(values).length === groups.length ? available.find((variation) => matchesVariation(variation, values)) : undefined;
     resolved.value = selected ? String(selected.id) : '';
     document.getElementById('product-price')!.textContent = selected?.price || variationMatrix!.dataset.basePrice || '';
+    updateLowStockNotice(selected);
     submit.dataset.unavailable = String(!selected);
     updateBusyState();
 
@@ -307,7 +372,7 @@ if (variationMatrix) {
   const imageGroup = groups.find((group) => group.dataset.attributeGroup === variationMatrix.dataset.imageAttribute);
   const selectedValuesAtStart = selectedValues();
   const selectedAtStart = available.find((variation) => matchesVariation(variation, selectedValuesAtStart));
-  updateGroupedOptions(imageGroup?.querySelector<HTMLInputElement>('[data-attribute-choice]:checked'));
+  updateGroupedOptions(imageGroup?.querySelector<HTMLInputElement>('[data-attribute-choice]:checked') ?? undefined);
   if (!imageGroup && selectedAtStart) renderProductGallery(selectedAtStart.images.length ? selectedAtStart.images : parentImages);
 }
 productForm?.addEventListener('change', (event) => {
@@ -317,6 +382,10 @@ productForm?.addEventListener('change', (event) => {
   if (selectedLabel) selectedLabel.textContent = `: ${selected.dataset.label || ''}`;
   const price = selected.dataset.price;
   if (price) document.getElementById('product-price')!.textContent = price;
+  updateLowStockNotice({
+    manageStock: selected.dataset.manageStock,
+    stockQuantity: selected.dataset.stockQuantity === '' ? null : Number(selected.dataset.stockQuantity),
+  });
   const images: ProductImage[] = JSON.parse(selected.dataset.images || '[]');
   renderProductGallery(images.length ? images : parentImages);
   const container = document.getElementById('variation-attributes')!;
@@ -327,7 +396,7 @@ productForm?.addEventListener('change', (event) => {
   for (const name of wildcards) {
     const attribute = attributes.find((item) => normalize(item.name) === normalize(name));
     const fieldset = element('fieldset', '', 'min-w-0');
-    fieldset.append(element('legend', name, 'text-sm mb-3'));
+    fieldset.append(element('legend', name, 'text-base mb-3'));
     const choices = element('div', '', 'flex flex-wrap gap-2');
     for (const value of attribute?.options || []) {
       const label = element('label', '', 'variation-option');

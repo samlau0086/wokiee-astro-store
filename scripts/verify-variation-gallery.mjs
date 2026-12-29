@@ -130,7 +130,7 @@ try {
   await page.goto('/product/sample-gallery-sneakers');
   const selected = variations.find((variation) => variation.attributes.nodes.some((attribute) => attribute.value === 'Black'));
   await page.locator('.variation-option').filter({ has: page.locator(`input[value="${selected.databaseId}"]`) }).click();
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => !node.textContent.trim()));
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => node.hidden));
   await page.locator('#product-form button[type="submit"]').click();
   await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-count]')].some((node) => node.textContent === '1'));
   const cart = (await (await context.request.get('/api/cart')).json()).cart;
@@ -138,7 +138,7 @@ try {
   assert.match(cart.contents.nodes[0].variation.node.name, /Black/);
   assert.match(cart.total, /359/);
   await page.goto('/cart');
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => !node.textContent.trim()));
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => node.hidden));
   assert.match(await page.locator('main').innerText(), /Black/);
   assert.deepEqual(errors, []);
   console.log('原有尺码回退、售罄禁用、Black 变体加购及购物车会话检查通过');

@@ -1,0 +1,46 @@
+{
+  "version": "2.9",
+  "forms": [
+    {
+      "title": "Storefront Contact",
+      "description": "Questions about an order, a product, or shopping with us? Send us a message.",
+      "labelPlacement": "top_label",
+      "descriptionPlacement": "above",
+      "button": { "type": "text", "text": "Send message" },
+      "enableHoneypot": false,
+      "is_active": true,
+      "fields": [
+        { "id": 1, "type": "text", "label": "Name", "isRequired": true, "maxLength": 100 },
+        { "id": 2, "type": "email", "label": "Email", "isRequired": true, "emailConfirmEnabled": false },
+        { "id": 3, "type": "text", "label": "Order number (optional)", "isRequired": false, "maxLength": 100 },
+        { "id": 4, "type": "text", "label": "Subject", "isRequired": true, "maxLength": 200 },
+        { "id": 5, "type": "textarea", "label": "Message", "isRequired": true, "maxLength": 5000 }
+      ],
+      "confirmations": {
+        "storefront_contact_confirmation": {
+          "id": "storefront_contact_confirmation",
+          "name": "Message received",
+          "isDefault": true,
+          "type": "message",
+          "message": "Thank you! Your message has been received. Our team will reply to the email address you provided."
+        }
+      },
+      "notifications": {
+        "storefront_contact_notification": {
+          "id": "storefront_contact_notification",
+          "name": "Contact message notification",
+          "event": "form_submission",
+          "toType": "email",
+          "to": "{admin_email}",
+          "from": "{admin_email}",
+          "fromName": "{form_title}",
+          "replyTo": "{Email:2}",
+          "subject": "New contact message: {Subject:4}",
+          "message": "{all_fields}",
+          "isActive": false
+        }
+      },
+      "personalData": { "preventIP": true }
+    }
+  ]
+}

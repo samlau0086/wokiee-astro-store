@@ -1,0 +1,23 @@
+---
+import InformationLayout from '../layouts/InformationLayout.astro';
+import { CreditCard, ArrowRight, PackageSearch } from '@lucide/astro';
+export const prerender = true;
+---
+<InformationLayout slug="payment" description="Find information about checkout, payment confirmation and help with your Wokiee order.">
+  <p class="information-lead">A clear checkout, from your first item to your order confirmation.</p>
+  <div class="information-service-links">
+    <a href="/cart"><CreditCard size={22} />View your cart<ArrowRight size={18} /></a>
+    <a href="/order-tracking"><PackageSearch size={22} />Track an order<ArrowRight size={18} /></a>
+  </div>
+  <h2>Available payment methods</h2>
+  <p>The payment methods available for your order appear at checkout. Availability depends on your delivery details and the payment options enabled by the store. If no payment method is available, please contact us before placing your order.</p>
+  <h2>Review your total</h2>
+  <p>Checkout shows your order currency, item prices, eligible discounts, shipping charges and applicable taxes. Review the final total and your billing details before confirming payment. Your payment provider may apply its own currency conversion or transaction fees.</p>
+  <h2>Payment confirmation</h2>
+  <p>Follow the payment instructions shown at checkout. An order may remain pending while payment is being confirmed. You can check its current status from your account or the order tracking page using your order number and billing email.</p>
+  <h2>Having trouble paying?</h2>
+  <p>Check your billing information and follow any verification request from your payment provider. Before trying again, check whether an order has already been created. Contact us with your order number and a description of the issue. Please keep full card numbers, passwords and security codes out of your message.</p>
+  <h2>Refund enquiries</h2>
+  <p>For return requests, visit <a href="/shipping-returns">Shipping & Returns</a>. The processing time for an approved refund depends on the original payment method and the payment provider. Contact us if you need help checking its status.</p>
+  <a href="/contact-us" class="information-action">Get payment help<ArrowRight size={16} /></a>
+</InformationLayout>

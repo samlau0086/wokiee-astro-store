@@ -1,47 +1,30 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import ProductCard from '../components/ProductCard.astro';
-import { getCatalog } from '../lib/wordpress';
-const search = Astro.url.searchParams.get('search') || '';
+import CollectionPage from '../components/CollectionPage.astro';
+import { getCatalog, getCategoryCatalog } from '../lib/wordpress';
+
 const category = Number(Astro.url.searchParams.get('category')) || undefined;
-let catalog;
-let error = '';
-try { catalog = await getCatalog(search, category, Astro.url.searchParams.get('after') || undefined); }
-catch { error = 'Products are temporarily unavailable. Please try again.'; Astro.response.status = 503; }
-const selectedCategory = catalog?.productCategories.nodes.find((item) => item.databaseId === category);
-if (selectedCategory) {
-  const destination = new URL(`/product-category/${encodeURIComponent(selectedCategory.slug)}`, Astro.url);
-  if (search) destination.searchParams.set('search', search);
-  return Astro.redirect(destination.pathname + destination.search);
+if (category) {
+  try {
+    const catalog = await getCatalog('', category);
+    const selected = catalog.productCategories.nodes.find((item) => item.databaseId === category);
+    if (selected) {
+      const destination = new URL(`/product-category/${encodeURIComponent(selected.slug)}`, Astro.url);
+      const search = Astro.url.searchParams.get('search');
+      if (search) destination.searchParams.set('search', search);
+      return Astro.redirect(destination.pathname + destination.search);
+    }
+  } catch (error) {
+    console.error('Legacy category redirect failed', error);
+  }
 }
-const next = new URL(Astro.url);
-if (catalog?.products.pageInfo.endCursor) next.searchParams.set('after', catalog.products.pageInfo.endCursor);
+let catalog: Awaited<ReturnType<typeof getCategoryCatalog>> = null;
+let error = '';
+try {
+  catalog = await getCategoryCatalog();
+} catch (cause) {
+  console.error('Shop request failed', cause);
+  error = 'This collection is temporarily unavailable. Please try again.';
+  Astro.response.status = 503;
+}
 ---
-<BaseLayout title="Shop — Wokiee">
-  <section class="max-w-[1440px] mx-auto px-6 py-10">
-    <h1 class="text-3xl font-bold mb-6">Shop</h1>
-    <form class="flex flex-wrap gap-3 mb-8" action="/shop">
-      <input name="search" value={search} aria-label="Search products" placeholder="Search products" class="border rounded px-3 py-2" />
-      <select aria-label="Product category" data-shop-category class="border rounded px-3 py-2">
-        <option value="">All categories</option>
-        {catalog?.productCategories.nodes.map((item) => <option value={`/product-category/${encodeURIComponent(item.slug)}`}>{item.name} ({item.count})</option>)}
-      </select>
-      <button class="bg-black text-white rounded px-5 py-2">Search</button>
-    </form>
-    {error && <p role="alert" class="text-red-700">{error}</p>}
-    {catalog && !catalog.products.nodes.length && <p class="text-gray-500">No products found.</p>}
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
-      {catalog?.products.nodes.map((product) => <ProductCard product={product} currency={catalog.storefrontCurrency} />)}
-    </div>
-    {catalog?.products.pageInfo.hasNextPage && <a href={next.pathname + next.search} class="inline-block border rounded px-5 py-2 mt-8">Next page</a>}
-  </section>
-</BaseLayout>
-<script>
-  document.querySelector<HTMLSelectElement>('[data-shop-category]')?.addEventListener('change', (event) => {
-    const select = event.currentTarget as HTMLSelectElement;
-    const target = new URL(select.value || '/shop', window.location.origin);
-    const search = document.querySelector<HTMLInputElement>('main input[name="search"]')?.value.trim();
-    if (search) target.searchParams.set('search', search);
-    window.location.assign(target.pathname + target.search);
-  });
-</script>
+<CollectionPage catalog={catalog} error={error} />

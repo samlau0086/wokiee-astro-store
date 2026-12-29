@@ -1,0 +1,80 @@
+---
+import { Share2, ChevronLeft, ChevronRight } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BlogMeta from '../../components/BlogMeta.astro';
+import BlogRecommendations from '../../components/BlogRecommendations.astro';
+import { getBlogPost, getBlogComments, blogText, blogDate, type BlogComments } from '../../lib/blog';
+import '../../styles/blog.css';
+
+let result: Awaited<ReturnType<typeof getBlogPost>> | undefined;
+try { result = await getBlogPost(Astro.params.slug || ''); }
+catch (error) { console.error('Blog article failed', error); Astro.response.status = 503; }
+const post = result?.post?.status === 'publish' ? result.post : null;
+let comments: BlogComments | undefined;
+let commentsUnavailable = false;
+const commentPage = Math.max(1, Math.floor(Number(Astro.url.searchParams.get('cpage')) || 1));
+if (post) {
+  try { comments = await getBlogComments(post.databaseId, commentPage, Astro.cookies.get('wokiee_auth')?.value); }
+  catch (error) { commentsUnavailable = true; console.error('Blog comments failed', error); }
+}
+if (result && !post) Astro.response.status = 404;
+const title = post ? blogText(post.title) : result ? 'Article not found' : 'Blog temporarily unavailable';
+const recommendations = (result?.popular.nodes || []).filter((item) => item.databaseId !== post?.databaseId).slice(0, 4);
+---
+<BaseLayout title={`${title} — Wokiee`}>
+  <Fragment slot="head">
+    <meta name="description" content={post ? blogText(post.excerpt).slice(0, 180) : title} />
+    {post && <Fragment>
+      <meta property="og:type" content="article" />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={blogText(post.excerpt).slice(0, 180)} />
+      {post.featuredImage?.node && <meta property="og:image" content={post.featuredImage.node.sourceUrl} />}
+      <meta name="twitter:card" content="summary_large_image" />
+    </Fragment>}
+  </Fragment>
+  <div class="blog-container">
+    <Breadcrumb items={[{ label: 'News', href: '/blog' }, { label: title, current: true }]} />
+  </div>
+  {post ? <Fragment>
+    <article class="blog-article">
+      <header class="blog-article-header"><h1>{title}</h1><BlogMeta post={post} /></header>
+      {post.featuredImage?.node && <img class="blog-article-cover" src={post.featuredImage.node.sourceUrl} alt={post.featuredImage.node.altText || title} width={post.featuredImage.node.mediaDetails?.width || 1000} height={post.featuredImage.node.mediaDetails?.height || 850} fetchpriority="high" />}
+      <div class="blog-prose" set:html={post.content || ''}></div>
+      {post.tags.nodes.length > 0 && <p class="blog-tags">Tags {post.tags.nodes.map((tag) => <span>{blogText(tag.name)}</span>)}</p>}
+      <div class="blog-share"><button type="button" class="blog-button" data-blog-share><Share2 size={18} aria-hidden="true" />Share</button><p data-blog-share-status role="status"></p></div>
+      <section class="blog-comments" id="comments" aria-labelledby="blog-comments-title">
+        {commentsUnavailable ? <div role="alert"><h2 id="blog-comments-title">Comments</h2><p>Comments are temporarily unavailable.</p><a href={`${Astro.url.pathname}#comments`} class="blog-all-posts">Try again</a></div> :
+          <Fragment>
+            <h2 id="blog-comments-title">{comments?.open ? 'Leave a Comment' : 'Comments'}</h2>
+            {comments?.requiresLogin ? <p class="blog-comment-notice"><a href={`/account/login?redirect=${encodeURIComponent(Astro.url.pathname)}`}>Sign in</a> to leave a comment.</p> :
+              comments?.open && <form class="blog-comment-form" data-blog-comment-form data-post-id={post.databaseId}>
+                <div class="blog-form-fields">
+                  <label>Name<input name="name" autocomplete="name" maxlength="100" required placeholder="Name" /></label>
+                  <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required placeholder="Email" /></label>
+                </div>
+                <label>Comment<textarea name="comment" rows="5" maxlength="10000" required placeholder="Comment"></textarea></label>
+                <p class="blog-comment-notice">Your email address will not be published. Comments are reviewed before they appear.</p>
+                <button class="blog-button blog-comment-submit" type="submit"><span data-blog-submit-label>Post Comment</span><span class="skeleton blog-submit-skeleton" aria-hidden="true" hidden data-blog-submit-skeleton></span></button>
+                <p role="status" data-blog-comment-status></p>
+              </form>}
+            {comments && !comments.open && <p class="blog-comment-notice">Comments are closed for this article.</p>}
+            <h3 class="blog-comments-count">{comments?.count || 0} {comments?.count === 1 ? 'comment' : 'comments'}</h3>
+            <div class="blog-comment-list">
+              {comments?.comments.map((comment) => <article class="blog-comment" id={`comment-${comment.id}`}>
+                <p><strong>{comment.name}</strong><span> on </span><time datetime={`${comment.date}Z`}>{blogDate(comment.date)}</time></p>
+                <div class="blog-comment-content" set:html={comment.content}></div>
+              </article>)}
+            </div>
+            {comments && comments.pages > 1 && <nav class="blog-pagination" aria-label="Comment pagination">
+              {comments.page > 1 && <a href={`?cpage=${comments.page - 1}#comments`}><ChevronLeft size={18} />Previous comments</a>}
+              {comments.page < comments.pages && <a href={`?cpage=${comments.page + 1}#comments`}>Next comments<ChevronRight size={18} /></a>}
+            </nav>}
+          </Fragment>}
+      </section>
+      <div class="blog-back"><a href="/blog" class="blog-button blog-button-outline"><ChevronLeft size={18} aria-hidden="true" />Back to Blog</a></div>
+    </article>
+    <BlogRecommendations posts={recommendations} heading="Popular Posts" />
+  </Fragment> : <section class="blog-container blog-empty"><h1>{title}</h1><a href="/blog" class="blog-button">Back to Blog</a></section>}
+  <script>import '../../scripts/blog';</script>
+</BaseLayout>

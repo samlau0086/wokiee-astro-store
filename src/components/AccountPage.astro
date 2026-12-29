@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import { LayoutDashboard, ClipboardList, MapPin, Truck, UserRound, LogOut, ArrowLeft, ChevronDown } from '@lucide/astro';
+import '../styles/account.css';
+interface Props { section: string; }
+const { section } = Astro.props;
+const publicPage = ['login', 'register', 'forgot-password', 'reset-password', 'tracking'].includes(section);
+const titles: Record<string, string> = {
+  dashboard: 'My account', orders: 'Orders', addresses: 'Addresses', profile: 'Profile',
+  login: 'Sign in', register: 'Create account', 'forgot-password': 'Reset password',
+  'reset-password': 'Choose a new password', tracking: 'Order tracking',
+};
+const title = section.startsWith('orders/') ? 'Order details' : titles[section];
+const links = [
+  { href: '/account', key: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+  { href: '/account/orders', key: 'orders', label: 'Orders', icon: ClipboardList },
+  { href: '/account/addresses', key: 'addresses', label: 'Addresses', icon: MapPin },
+  { href: '/order-tracking', key: 'tracking', label: 'Order tracking', icon: Truck },
+  { href: '/account/profile', key: 'profile', label: 'Profile', icon: UserRound },
+];
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
+---
+<BaseLayout title={`${title} | Wokiee`}>
+  <section class:list={['account-page', { 'account-public-page': publicPage }]} data-account-page data-section={section}>
+    <Breadcrumb items={section === 'dashboard'
+      ? [{ label: 'Account', current: true }]
+      : [{ label: 'Account', href: '/account' }, { label: title || section, current: true }]} />
+    <h1>{title}</h1>
+    <div class:list={['account-layout', { 'account-public-layout': publicPage }]}>
+      {!publicPage && <aside class="account-sidebar">
+        <nav aria-label="Account navigation">
+          {links.map(({href, key, label, icon: Icon}) => <a href={href} aria-current={section.split('/')[0] === key ? 'page' : undefined}><Icon size={19}/><span>{label}</span></a>)}
+          <button type="button" data-account-logout><LogOut size={19}/>Sign out</button>
+        </nav>
+        <a href="/shop" class="account-back"><ArrowLeft size={16}/>Continue shopping</a>
+      </aside>}
+      <div class="account-main">
+        <p id="account-status" role="status" aria-live="polite" tabindex="-1"></p>
+        <div id="account-content" aria-busy="true">
+          <div class="account-skeleton" role="status" aria-label={`Loading ${title.toLowerCase()}`}>
+            <div aria-hidden="true">
+              {section === 'orders' ? (
+                <div class="skeleton-stack">
+                  <span class="skeleton skeleton-heading"></span>
+                  <div class="skeleton-order-table">
+                    {[0, 1, 2, 3].map(() => <div class="skeleton-order-row">
+                      {[0, 1, 2, 3].map(() => <span class="skeleton skeleton-line"></span>)}
+                    </div>)}
+                  </div>
+                </div>
+              ) : section === 'addresses' ? (
+                <div class="skeleton-stack">
+                  <div class="flex items-center justify-between gap-4"><span class="skeleton skeleton-heading"></span><span class="skeleton skeleton-button"></span></div>
+                  <div class="account-addresses">
+                    {[0, 1].map(() => <div class="account-address skeleton-stack">
+                      <span class="skeleton skeleton-heading"></span>
+                      {[0, 1, 2].map(() => <span class="skeleton skeleton-line"></span>)}
+                      <span class="skeleton skeleton-button"></span>
+                    </div>)}
+                  </div>
+                </div>
+              ) : section === 'dashboard' ? (
+                <div class="skeleton-stack">
+                  <span class="skeleton skeleton-heading"></span><span class="skeleton skeleton-line w-1/2"></span>
+                  <div class="account-overview-links">
+                    {[0, 1, 2].map(() => <div class="skeleton-stack py-6 pr-4"><span class="skeleton skeleton-heading"></span><span class="skeleton skeleton-line"></span></div>)}
+                  </div>
+                </div>
+              ) : section.startsWith('orders/') ? (
+                <div class="skeleton-stack">
+                  <span class="skeleton skeleton-heading"></span><span class="skeleton skeleton-line w-1/2"></span>
+                  {[0, 1].map(() => <div class="skeleton-cart-row">
+                    <span class="skeleton skeleton-product-image"></span>
+                    <div class="skeleton-stack flex-1"><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line w-1/2"></span></div>
+                  </div>)}
+                  <span class="skeleton skeleton-field w-1/2 ml-auto"></span>
+                </div>
+              ) : (
+                <div class="skeleton-stack account-form">
+                  {Array.from({ length: section === 'profile' ? 6 : section === 'register' ? 4 : section === 'forgot-password' ? 1 : 2 }, () => (
+                    <div class="skeleton-stack"><span class="skeleton skeleton-line w-1/4"></span><span class="skeleton skeleton-field"></span></div>
+                  ))}
+                  <span class="skeleton skeleton-button"></span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        <template id="address-select-chevron"><ChevronDown size={16} aria-hidden="true" /></template>
+        <noscript><p>Please enable JavaScript to use your account.</p></noscript>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

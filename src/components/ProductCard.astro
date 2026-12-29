@@ -1,22 +1,64 @@
 ---
+import { Heart, Scale, Eye, ChevronLeft, ChevronRight, ShoppingBag, ArrowUpRight } from '@lucide/astro';
 import { money, type Product } from '../lib/wordpress';
+import { getVariationGroups, matchesVariation } from '../lib/variations';
+import { catalogCardData } from '../lib/catalog-card';
+
 interface Props { product: Product; currency: string }
 const { product, currency } = Astro.props;
 const href = `/product/${encodeURIComponent(product.slug)}`;
+const { groups, variations } = getVariationGroups(product);
+const firstAvailable = variations.find((variation) => variation.stockStatus !== 'OUT_OF_STOCK' && !!variation.price);
+const selectedValues = Object.fromEntries(groups.map((group) => [group.key, firstAvailable?.attributes[group.key] || group.options[0]?.value || '']));
+const inlineOptions = product.__typename === 'VariableProduct' && groups.length > 0 && !product.variations?.pageInfo.hasNextPage;
+const canAdd = product.__typename === 'SimpleProduct' || inlineOptions;
+const soldOut = product.stockStatus === 'OUT_OF_STOCK' || (inlineOptions && !firstAvailable);
+const price = money(inlineOptions && firstAvailable ? firstAvailable.price : product.price, currency);
+const images = [...new Set([product.image?.sourceUrl, ...product.galleryImages.nodes.map((image) => image.sourceUrl)].filter((url): url is string => !!url))];
+const brand = product.attributes?.nodes.find((attribute) => /^(pa_)?(brand|manufacturer)$/i.test(attribute.name))?.options.join(', ');
+const cardData = catalogCardData(product, currency);
 ---
-<article class="group">
-  <a href={href} class="block bg-gray-100 aspect-[3/4] mb-3 overflow-hidden rounded-lg">
-    {product.image ? <img src={product.image.sourceUrl} alt={product.image.altText || product.name} loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" /> :
-      <div class="h-full flex items-center justify-center text-gray-500 text-sm">No product image</div>}
-  </a>
-  <a href={href} class="text-sm font-medium hover:text-brand-blue">{product.name}</a>
-  <div class="text-sm font-semibold text-brand-blue mt-1">
-    {money(product.price, currency)}
-    {Number(product.regularPrice) > Number(product.price) && <del class="text-gray-400 ml-2">{money(product.regularPrice, currency)}</del>}
+<article class="catalog-card" data-catalog-card={JSON.stringify(cardData)}>
+  <div class="catalog-card-media">
+    <div class="catalog-card-visual">
+      <a href={href} class="catalog-card-image-link" aria-label={`View ${product.name}`}>
+        {images.length ? <img src={images[0]} alt={product.image?.altText || product.name} loading="lazy" width="600" height="800" data-card-image /> :
+          <span class="catalog-card-empty">No product image</span>}
+      </a>
+      <div class="catalog-card-tools">
+        <button type="button" class="catalog-card-icon" data-card-save aria-label={`Save ${product.name}`} aria-pressed="false" title="Save to wishlist"><Heart size={21} /></button>
+        <button type="button" class="catalog-card-icon" data-card-compare aria-label={`Compare ${product.name}`} title="Compare products" aria-haspopup="dialog"><Scale size={21} /></button>
+        <button type="button" class="catalog-card-icon" data-card-preview aria-label={`Quick view ${product.name}`} title="Quick view" aria-haspopup="dialog"><Eye size={21} /></button>
+      </div>
+      {images.length > 1 && <div class="catalog-card-gallery" aria-label="Product photos">
+        <button type="button" class="catalog-card-icon" data-card-step="-1" aria-label={`Previous photo of ${product.name}`} title="Previous photo"><ChevronLeft size={20} /></button>
+        <button type="button" class="catalog-card-icon" data-card-step="1" aria-label={`Next photo of ${product.name}`} title="Next photo"><ChevronRight size={20} /></button>
+      </div>}
+    </div>
   </div>
-  {product.__typename === 'SimpleProduct' ?
-    <button data-add-product={product.databaseId} disabled={product.stockStatus === 'OUT_OF_STOCK'} class="mt-3 text-xs border px-3 py-2 rounded disabled:opacity-50">
-      {product.stockStatus === 'OUT_OF_STOCK' ? 'Sold out' : 'Add to cart'}
-    </button> :
-    <a href={href} class="inline-block mt-3 text-xs border px-3 py-2 rounded">View product</a>}
+  <div class="catalog-card-content">
+    {brand && <p class="catalog-card-brand">{brand}</p>}
+    <a href={href} class="catalog-card-name">{product.name}</a>
+    <div class="catalog-card-price" aria-live="polite">
+      <span data-card-price>{price}</span>
+      {Number(product.regularPrice) > Number(product.price) && <del>{money(product.regularPrice, currency)}</del>}
+    </div>
+    {inlineOptions && <div class="catalog-card-options">
+      {groups.map((group, groupIndex) => <fieldset data-card-group={group.key}>
+        <legend class:list={{ 'sr-only': groups.length === 1 }}>{group.name}</legend>
+        <div class="catalog-card-choices">
+          {group.options.map((option) => {
+            const otherValues = groupIndex === 0 ? {} : selectedValues;
+            const available = variations.some((variation) => variation.stockStatus !== 'OUT_OF_STOCK' && !!variation.price && matchesVariation(variation, { ...otherValues, [group.key]: option.value }));
+            return <button type="button" data-card-choice={option.value} aria-pressed={selectedValues[group.key] === option.value ? 'true' : 'false'} disabled={!available} title={`${group.name}: ${option.value}${available ? '' : ' (unavailable)'}`}>{option.value}</button>;
+          })}
+        </div>
+      </fieldset>)}
+    </div>}
+    <div class="catalog-card-purchase">
+      {canAdd ? <button type="button" data-add-product={product.databaseId} data-card-add data-card-variation-id={firstAvailable?.id} disabled={soldOut}>
+        <ShoppingBag size={18} aria-hidden="true" /><span>{soldOut ? 'Sold out' : 'Add to Cart'}</span>
+      </button> : <a href={href}><ArrowUpRight size={18} aria-hidden="true" /><span>View product</span></a>}
+    </div>
+  </div>
 </article>

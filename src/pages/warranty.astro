@@ -1,0 +1,28 @@
+---
+import InformationLayout from '../layouts/InformationLayout.astro';
+import { ShieldCheck, ArrowRight, MessageCircle } from '@lucide/astro';
+export const prerender = true;
+---
+<InformationLayout slug="warranty" description="Learn how to request help with a product fault, damage or warranty enquiry at Wokiee.">
+  <p class="information-lead">Help with your purchase, whenever you need to ask.</p>
+  <div class="information-service-links">
+    <a href="/contact-us"><MessageCircle size={22} />Contact our team<ArrowRight size={18} /></a>
+    <a href="/shipping-returns"><ShieldCheck size={22} />Shipping & Returns<ArrowRight size={18} /></a>
+  </div>
+  <h2>Product support</h2>
+  <p>If you believe an item has a fault, please contact us so we can review the issue. Any product-specific warranty information is provided with the product or in its description. Coverage and available remedies depend on the item, the circumstances and applicable consumer law.</p>
+  <h2>What to include</h2>
+  <ul>
+    <li>Your order number and the email address used at checkout.</li>
+    <li>The product name and the date you noticed the issue.</li>
+    <li>A clear description of the fault and how the item has been used and cared for.</li>
+  </ul>
+  <p>Our team may request photographs or further information during the review. Keep your proof of purchase and any product documentation available.</p>
+  <h2>Damaged or incorrect items</h2>
+  <p>If an item arrives damaged or you receive an incorrect item, contact us promptly with your order details. Keep the packaging and item available while we review your enquiry and explain the next steps.</p>
+  <h2>Care and assessment</h2>
+  <p>Follow the care instructions supplied with your item. We review each enquiry individually, including the product condition and any available manufacturer guidance. Contact us before sending an item back so we can provide the appropriate return instructions.</p>
+  <h2>Your consumer rights</h2>
+  <p>Any voluntary product warranty applies alongside rights available under applicable consumer law. Contact us for help understanding the support available for your purchase.</p>
+  <a href="/contact-us" class="information-action">Start a support enquiry<ArrowRight size={16} /></a>
+</InformationLayout>

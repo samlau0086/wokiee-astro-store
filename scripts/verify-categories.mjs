@@ -21,7 +21,7 @@ try {
   await page.goto('/shop');
   await Promise.all([
     page.waitForURL('**/product-category/sample-tops'),
-    page.getByRole('combobox', { name: 'Product category' }).selectOption('/product-category/sample-tops'),
+    page.locator('.collection-category-choice[href="/product-category/sample-tops"]').click(),
   ]);
   assert.equal(await page.locator('.collection-products article').count(), 2);
   assert.deepEqual(await page.locator('.collection-attribute input[name="attr:size"]').evaluateAll((inputs) => inputs.map((input) => input.value)), ['S', 'M', 'L']);
@@ -98,7 +98,7 @@ try {
     assert.equal(await page.locator('.collection-mobile-filters').getAttribute('open') !== null, width >= 768);
     if (width < 768) {
       await page.locator('.collection-mobile-filters > summary').click();
-      assert.equal(await page.getByRole('combobox', { name: 'Product category' }).isVisible(), true);
+      assert.equal(await page.getByRole('navigation', { name: 'Product categories' }).isVisible(), true);
       await page.locator('.collection-mobile-filters > summary').click();
     }
     await page.locator('.collection-products img').evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
@@ -108,7 +108,7 @@ try {
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/product-category/sample-tops');
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((element) => !element.textContent.trim()));
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((element) => element.hidden));
   const addButton = page.getByRole('button', { name: 'Add to cart', exact: true });
   await addButton.waitFor({ state: 'visible' });
   await addButton.click();

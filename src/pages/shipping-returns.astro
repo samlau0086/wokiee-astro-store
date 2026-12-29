@@ -1,0 +1,24 @@
+---
+import InformationLayout from '../layouts/InformationLayout.astro';
+import { Truck, RotateCcw, ArrowUpRight } from '@lucide/astro';
+export const prerender = true;
+---
+<InformationLayout slug="shipping-returns" description="Find shipping information, track a Wokiee order and contact our team about a return.">
+  <p>From checkout to delivery, find the information you need for your order.</p>
+  <div class="information-service-links">
+    <a href="/order-tracking"><Truck size={22} /><span>Track your order</span><ArrowUpRight size={17} /></a>
+    <a href="/contact-us"><RotateCcw size={22} /><span>Request a return</span><ArrowUpRight size={17} /></a>
+  </div>
+  <h2>Shipping destinations and charges</h2>
+  <p>Enter your delivery address at checkout to see the shipping methods and charges available for your order. Availability depends on the destination and the items in your basket. If no delivery method is shown, <a href="/contact-us">contact us</a> before placing an order.</p>
+  <h2>Dispatch and delivery</h2>
+  <p>For delivery estimates or a time-sensitive purchase, ask our team before ordering. Any estimate provided depends on the selected shipping service and destination. Your order information is available in <a href="/account/orders">My orders</a>.</p>
+  <h2>Track an order</h2>
+  <p>Visit <a href="/order-tracking">Order tracking</a> with your order number and billing email. Tracking details appear once they have been added to the order. Signed-in customers can also view orders in their account.</p>
+  <h2>Request a return</h2>
+  <p><a href="/contact-us">Send a return enquiry</a> with your order number, the item you wish to return and the reason. Our team will explain the applicable return conditions, return address and next steps. Please obtain return instructions before sending an item.</p>
+  <h2>Damaged, faulty or incorrect items</h2>
+  <p>Contact us with your order details and a description of the issue so our team can review it. Keep the item and its packaging while your request is being reviewed.</p>
+  <h2>Refunds and return costs</h2>
+  <p>The available resolution, any return shipping charges and refund timing will be explained when your request is reviewed. Your statutory consumer rights remain applicable.</p>
+</InformationLayout>

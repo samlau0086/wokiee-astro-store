@@ -1,131 +1,17 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProductCard from '../../components/ProductCard.astro';
-import { getCategoryCatalog, money } from '../../lib/wordpress';
-import { categoryFacets, filterCategoryProducts, productPrices } from '../../lib/catalog-filters';
+import CollectionPage from '../../components/CollectionPage.astro';
+import { getCategoryCatalog } from '../../lib/wordpress';
 
-let catalog;
+const slug = Astro.params.slug!;
+let catalog: Awaited<ReturnType<typeof getCategoryCatalog>> = null;
 let error = '';
-try { catalog = await getCategoryCatalog(Astro.params.slug!); }
-catch { error = 'This collection is temporarily unavailable. Please try again.'; Astro.response.status = 503; }
-if (!catalog && !error) Astro.response.status = 404;
-const params = Astro.url.searchParams;
-const facets = categoryFacets(catalog?.products || []);
-const filtered = filterCategoryProducts(catalog?.products || [], params);
-const pageCount = Math.max(1, Math.ceil(filtered.length / 24));
-const requestedPage = Number(params.get('page'));
-const page = Math.min(pageCount, Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1);
-const products = filtered.slice((page - 1) * 24, page * 24);
-const prices = (catalog?.products || []).flatMap((product) => productPrices(product.price));
-const pageLink = (number: number) => {
-  const next = new URLSearchParams(params);
-  next.set('page', String(number));
-  return `${Astro.url.pathname}?${next}`;
-};
+try {
+  catalog = await getCategoryCatalog(slug);
+  if (!catalog) Astro.response.status = 404;
+} catch (cause) {
+  console.error('Collection request failed', { slug, cause });
+  error = 'This collection is temporarily unavailable. Please try again.';
+  Astro.response.status = 503;
+}
 ---
-<BaseLayout title={`${catalog?.category.name || 'Collection'} — Wokiee`}>
-  <section class="collection-page">
-    <nav class="collection-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a><span aria-hidden="true">/</span><a href="/shop">Shop</a>
-      {catalog && <><span aria-hidden="true">/</span><span aria-current="page">{catalog.category.name}</span></>}
-    </nav>
-    {error && <p role="alert">{error}</p>}
-    {!catalog && !error && <h1 class="text-2xl my-12">Collection not found</h1>}
-    {catalog && <>
-      <header class="collection-heading">
-        <h1>{catalog.category.name}</h1>
-        {catalog.category.description && <div set:html={catalog.category.description} />}
-      </header>
-      <div class="collection-toolbar">
-        <p aria-live="polite">{filtered.length} {filtered.length === 1 ? 'product' : 'products'}</p>
-        <label class="collection-sort">Sort by
-          <select form="collection-filters" name="sort" aria-label="Sort products" data-auto-filter>
-            <option value="" selected={!params.get('sort')}>Featured</option>
-            <option value="price-asc" selected={params.get('sort') === 'price-asc'}>Price, low to high</option>
-            <option value="price-desc" selected={params.get('sort') === 'price-desc'}>Price, high to low</option>
-            <option value="name" selected={params.get('sort') === 'name'}>Name, A–Z</option>
-          </select>
-        </label>
-      </div>
-      <div class="collection-layout">
-        <aside class="collection-sidebar" aria-label="Collection filters">
-          <form id="collection-filters" action={Astro.url.pathname} method="get">
-            <details class="collection-mobile-filters" open>
-              <summary>Filters</summary>
-              <div>
-                <fieldset class="collection-filter-section">
-                  <legend>Availability</legend>
-                  {[
-                    ['IN_STOCK', 'In stock'],
-                    ['OUT_OF_STOCK', 'Out of stock'],
-                    ['ON_BACKORDER', 'On backorder'],
-                  ].map(([value, label]) => {
-                    const count = catalog.products.filter((product) => product.stockStatus === value || product.variations?.nodes.some((variation) => variation.stockStatus === value)).length;
-                    return count > 0 || params.getAll('stock').includes(value) ? <label class="collection-checkbox">
-                      <input type="checkbox" name="stock" value={value} checked={params.getAll('stock').includes(value)} data-auto-filter />
-                      <span>{label}</span><span class="ml-auto text-gray-500">{count}</span>
-                    </label> : null;
-                  })}
-                </fieldset>
-                <div class="collection-filter-section">
-                  <label for="collection-category" class="font-medium block mb-3">Category</label>
-                  <select id="collection-category" aria-label="Product category" data-category-navigation>
-                    <option value="/shop">All categories</option>
-                    {catalog.categories.map((category) => <option value={`/product-category/${encodeURIComponent(category.slug)}`} selected={category.databaseId === catalog.category.databaseId}>{category.name} ({category.count || 0})</option>)}
-                  </select>
-                </div>
-                {[...facets].map(([key, facet]) => <fieldset class="collection-filter-section">
-                  <legend>{facet.name}</legend>
-                  <div class="collection-attribute-options">
-                    {[...facet.values].map(([value, count]) => <label class="collection-attribute">
-                      <input class="sr-only" type="checkbox" name={`attr:${key}`} value={value} checked={params.getAll(`attr:${key}`).includes(value)} data-auto-filter />
-                      <span>{value} <span class="text-gray-500">({count})</span></span>
-                    </label>)}
-                  </div>
-                </fieldset>)}
-                <fieldset class="collection-filter-section">
-                  <legend>Price</legend>
-                  {prices.length > 0 && <p class="text-xs text-gray-500 mb-3">Highest price {money(String(Math.max(...prices)), catalog.currency)}</p>}
-                  <div class="collection-price-inputs">
-                    <label>From<input type="number" min="0" step="0.01" name="min" value={params.get('min') || ''} placeholder="0" /></label>
-                    <label>To<input type="number" min="0" step="0.01" name="max" value={params.get('max') || ''} placeholder="Any" /></label>
-                  </div>
-                </fieldset>
-                <div class="collection-filter-section">
-                  <label for="collection-search" class="font-medium block mb-3">Search</label>
-                  <input id="collection-search" type="search" name="search" value={params.get('search') || ''} placeholder="Search this collection" />
-                </div>
-                <button type="submit" class="collection-apply">Apply filters</button>
-                <a href={Astro.url.pathname} class="block text-center text-sm underline py-3">Clear all</a>
-              </div>
-            </details>
-          </form>
-        </aside>
-        <div class="min-w-0">
-          {!products.length && <p class="py-12 text-gray-500">No products match your filters.</p>}
-          <div class="collection-products">
-            {products.map((product) => <ProductCard product={product} currency={catalog.currency} />)}
-          </div>
-          {pageCount > 1 && <nav aria-label="Product pages" class="flex justify-center items-center gap-6 mt-12">
-            {page > 1 && <a href={pageLink(page - 1)} class="border rounded px-4 py-3">Previous</a>}
-            <span class="text-sm">Page {page} of {pageCount}</span>
-            {page < pageCount && <a href={pageLink(page + 1)} class="border rounded px-4 py-3">Next</a>}
-          </nav>}
-        </div>
-      </div>
-    </>}
-  </section>
-</BaseLayout>
-<script>
-  const filters = document.querySelector<HTMLDetailsElement>('.collection-mobile-filters');
-  const mobile = window.matchMedia('(max-width: 767px)');
-  const updateFilterVisibility = () => { if (filters) filters.open = !mobile.matches; };
-  updateFilterVisibility();
-  mobile.addEventListener('change', updateFilterVisibility);
-  document.querySelectorAll<HTMLSelectElement>('[data-category-navigation]').forEach((select) => {
-    select.addEventListener('change', () => { window.location.assign(select.value); });
-  });
-  document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-auto-filter]').forEach((input) => {
-    input.addEventListener('change', () => document.querySelector<HTMLFormElement>('#collection-filters')?.requestSubmit());
-  });
-</script>
+<CollectionPage slug={slug} catalog={catalog} error={error} />

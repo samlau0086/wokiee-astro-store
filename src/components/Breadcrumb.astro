@@ -1,0 +1,29 @@
+---
+import { Home } from '@lucide/astro';
+
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+  current?: boolean;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+---
+<nav aria-label="Breadcrumb" class="site-breadcrumb">
+  <ol>
+    <li>
+      <a href="/" aria-label="Home">
+        <Home size={13} fill="currentColor" aria-hidden="true" />
+      </a>
+    </li>
+    {items.map((item) => (
+      <li aria-current={item.current ? 'page' : undefined}>
+        {item.href && !item.current ? <a href={item.href}>{item.label}</a> : item.label}
+      </li>
+    ))}
+  </ol>
+</nav>

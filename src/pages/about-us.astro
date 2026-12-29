@@ -1,0 +1,16 @@
+---
+import InformationLayout from '../layouts/InformationLayout.astro';
+import { ArrowUpRight } from '@lucide/astro';
+export const prerender = true;
+---
+<InformationLayout slug="about-us" description="Discover Wokiee clothing, footwear and accessories for everyday dressing.">
+  <p class="information-lead">Clothing, footwear and accessories for the way you dress every day.</p>
+  <img class="information-cover" src="/images/about-everyday.jpg" alt="A white everyday cotton T-shirt" width="800" height="1000" fetchpriority="high" />
+  <h2>Find your everyday favourites</h2>
+  <p>Browse our collections by category, compare colours and sizes, and take a closer look through our product galleries. Product descriptions, available options and prices are shown on each product page.</p>
+  <a class="information-action" href="/shop">Explore the shop <ArrowUpRight size={18} /></a>
+  <h2>A closer look before you choose</h2>
+  <p>Where available, size guides, product information and customer reviews offer more detail. Have a question about a specific item? Use Ask a Question on its product page so our team can see exactly which item you mean.</p>
+  <h2>Here to help</h2>
+  <p>Keep track of purchases in your account, save favourites to your wishlist, and use order tracking to check an order. For anything else, <a href="/contact-us">contact our team</a>.</p>
+</InformationLayout>

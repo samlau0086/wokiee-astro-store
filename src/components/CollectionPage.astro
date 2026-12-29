@@ -1,0 +1,182 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import ProductCard from './ProductCard.astro';
+import ProductPagination from './ProductPagination.astro';
+import ProductQuestion from './ProductQuestion.astro';
+import { Check, Minus, Plus } from '@lucide/astro';
+import { money, type getCategoryCatalog } from '../lib/wordpress';
+import { categoryFacets, filterCategoryProducts, productPrices } from '../lib/catalog-filters';
+
+interface Props {
+  slug?: string;
+  catalog: Awaited<ReturnType<typeof getCategoryCatalog>>;
+  error: string;
+}
+const { slug, catalog, error } = Astro.props;
+const params = Astro.url.searchParams;
+const facets = categoryFacets(catalog?.products || []);
+const filtered = filterCategoryProducts(catalog?.products || [], params);
+const pageCount = Math.max(1, Math.ceil(filtered.length / 24));
+const requestedPage = Number(params.get('page'));
+const page = Math.min(pageCount, Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1);
+const products = filtered.slice((page - 1) * 24, page * 24);
+const faqItems = (catalog?.category?.categoryFaq?.items || [])
+  .filter((item) => item?.question?.trim() && item?.answer?.trim());
+const prices = (catalog?.products || []).flatMap((product) => productPrices(product.price));
+const pageLink = (number: number) => {
+  const next = new URLSearchParams(params);
+  next.set('page', String(number));
+  return `${Astro.url.pathname}?${next}`;
+};
+---
+<BaseLayout title={`${catalog?.category?.name || (slug ? 'Collection' : 'Shop')} — Wokiee`}>
+  {catalog?.category && <section
+    class="category-hero"
+    aria-labelledby="category-hero-title"
+    style={catalog.category.image?.sourceUrl ? `--category-hero-image: url("${catalog.category.image.sourceUrl}")` : undefined}
+  >
+    <div class="site-container category-hero-content">
+      <h1 id="category-hero-title">{catalog.category.name}</h1>
+      {catalog.category.description && <div class="category-hero-description" set:html={catalog.category.description} />}
+    </div>
+  </section>}
+  <section class="collection-page">
+    <Breadcrumb items={catalog?.category
+      ? [{ label: 'Shop', href: '/shop' }, { label: catalog.category.name, current: true }]
+      : [{ label: 'Shop', href: slug ? '/shop' : undefined, current: !slug }]} />
+    {error && <p role="alert">{error}</p>}
+    {!catalog && !error && <h1 class="text-2xl my-12">Collection not found</h1>}
+    {catalog && <>
+      {!catalog.category && <header class="collection-heading">
+        <h1>Shop</h1>
+      </header>}
+      <div class="collection-toolbar">
+        <p aria-live="polite">{filtered.length} {filtered.length === 1 ? 'product' : 'products'}</p>
+        <label class="collection-sort">Sort by
+          <select form="collection-filters" name="sort" aria-label="Sort products" data-auto-filter>
+            <option value="" selected={!params.get('sort')}>Featured</option>
+            <option value="price-asc" selected={params.get('sort') === 'price-asc'}>Price, low to high</option>
+            <option value="price-desc" selected={params.get('sort') === 'price-desc'}>Price, high to low</option>
+            <option value="name" selected={params.get('sort') === 'name'}>Name, A–Z</option>
+          </select>
+        </label>
+      </div>
+      <div class="collection-layout">
+        <aside class="collection-sidebar" aria-label="Collection filters">
+          <form id="collection-filters" action={Astro.url.pathname} method="get">
+            <details class="collection-mobile-filters" open>
+              <summary>Filters</summary>
+              <div>
+                <details class="collection-filter-section collection-choice-section" open>
+                  <summary>Availability<Minus class="collection-collapse-minus" size={14} /><Plus class="collection-collapse-plus" size={14} /></summary>
+                  <fieldset aria-label="Availability">
+                  {[
+                    ['IN_STOCK', 'In stock'],
+                    ['OUT_OF_STOCK', 'Out of stock'],
+                    ['ON_BACKORDER', 'On backorder'],
+                  ].map(([value, label]) => {
+                    const count = catalog.products.filter((product) => product.stockStatus === value || product.variations?.nodes.some((variation) => variation.stockStatus === value)).length;
+                    return count > 0 || params.getAll('stock').includes(value) ? <label class="collection-checkbox">
+                      <input class="sr-only" type="checkbox" name="stock" value={value} checked={params.getAll('stock').includes(value)} data-auto-filter />
+                      <span class="collection-choice-circle" aria-hidden="true"><Check size={18} strokeWidth={2} /></span>
+                      <span class="collection-choice-name">{label}</span><span class="collection-choice-count">{count}</span>
+                    </label> : null;
+                  })}
+                  </fieldset>
+                </details>
+                <details class="collection-filter-section collection-choice-section" open>
+                  <summary>Category<Minus class="collection-collapse-minus" size={14} /><Plus class="collection-collapse-plus" size={14} /></summary>
+                  <nav aria-label="Product categories">
+                    <a href="/shop" class="collection-category-choice" aria-current={!catalog.category ? 'page' : undefined}>
+                      <span class="collection-choice-circle" aria-hidden="true"><Check size={18} /></span>
+                      <span class="collection-choice-name">All categories</span>
+                    </a>
+                    {catalog.categories.map((category) => <a
+                      href={`/product-category/${encodeURIComponent(category.slug)}`}
+                      class="collection-category-choice"
+                      aria-current={category.databaseId === catalog.category?.databaseId ? 'page' : undefined}
+                    >
+                      <span class="collection-choice-circle" aria-hidden="true"><Check size={18} strokeWidth={2} /></span>
+                      <span class="collection-choice-name">{category.name}</span>
+                      <span class="collection-choice-count">{category.count || 0}</span>
+                    </a>)}
+                  </nav>
+                </details>
+                {[...facets].map(([key, facet]) => <fieldset class="collection-filter-section">
+                  <legend>{facet.name}</legend>
+                  <div class="collection-attribute-options">
+                    {[...facet.values].map(([value, count]) => <label class="collection-attribute">
+                      <input class="sr-only" type="checkbox" name={`attr:${key}`} value={value} checked={params.getAll(`attr:${key}`).includes(value)} data-auto-filter />
+                      <span>{value} <span class="text-gray-500">({count})</span></span>
+                    </label>)}
+                  </div>
+                </fieldset>)}
+                <fieldset class="collection-filter-section">
+                  <legend>Price</legend>
+                  {prices.length > 0 && <p class="text-base text-gray-500 mb-3">Highest price {money(String(Math.max(...prices)), catalog.currency)}</p>}
+                  <div class="collection-price-inputs">
+                    <label>From<input type="number" min="0" step="0.01" name="min" value={params.get('min') || ''} placeholder="0" /></label>
+                    <label>To<input type="number" min="0" step="0.01" name="max" value={params.get('max') || ''} placeholder="Any" /></label>
+                  </div>
+                </fieldset>
+                <div class="collection-filter-section">
+                  <label for="collection-search" class="font-medium block mb-3">Search</label>
+                  <input id="collection-search" type="search" name="search" value={params.get('search') || ''} placeholder="Search this collection" />
+                </div>
+                <button type="submit" class="collection-apply">Apply filters</button>
+                <a href={Astro.url.pathname} class="block text-center text-base underline py-3">Clear all</a>
+              </div>
+            </details>
+          </form>
+        </aside>
+        <div class="min-w-0">
+          {!products.length && <p class="py-12 text-gray-500">No products match your filters.</p>}
+          <div class="collection-products">
+            {products.map((product) => <ProductCard product={product} currency={catalog.currency} />)}
+          </div>
+          <ProductPagination page={page} pageCount={pageCount} href={pageLink} />
+          {faqItems.length > 0 && <section class="collection-faq" aria-labelledby="collection-faq-title">
+            <header class="collection-faq-header">
+              <h2 id="collection-faq-title">Frequently asked questions</h2>
+              <ProductQuestion categoryId={catalog.category!.databaseId} />
+            </header>
+            {faqItems.map((item) => <details>
+              <summary>
+                <span>{item.question}</span>
+                <Plus class="collection-faq-plus" size={20} aria-hidden="true" />
+                <Minus class="collection-faq-minus" size={20} aria-hidden="true" />
+              </summary>
+              <p>{item.answer}</p>
+            </details>)}
+          </section>}
+        </div>
+      </div>
+    </>}
+  </section>
+</BaseLayout>
+<style>
+  .collection-faq { margin-top: 48px; }
+  .collection-faq-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; margin-bottom: 24px; }
+  .collection-faq-header > h2 { font-size: 24px; font-weight: 600; line-height: 1.4; }
+  .collection-faq details { border-top: 1px solid #e5e7eb; }
+  .collection-faq details:last-child { border-bottom: 1px solid #e5e7eb; }
+  .collection-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; cursor: pointer; list-style: none; font-size: 16px; font-weight: 500; line-height: 1.5; }
+  .collection-faq summary::-webkit-details-marker { display: none; }
+  .collection-faq summary span { min-width: 0; overflow-wrap: anywhere; }
+  .collection-faq summary svg { flex-shrink: 0; }
+  .collection-faq summary:focus-visible { outline: 2px solid #3045ff; outline-offset: 4px; }
+  .collection-faq .collection-faq-minus, .collection-faq details[open] .collection-faq-plus { display: none; }
+  .collection-faq details[open] .collection-faq-minus { display: block; }
+  .collection-faq details > p { padding-bottom: 24px; font-size: 16px; line-height: 1.8; color: #4b5563; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<script>
+  const filters = document.querySelector<HTMLDetailsElement>('.collection-mobile-filters');
+  const mobile = window.matchMedia('(max-width: 767px)');
+  const updateFilterVisibility = () => { if (filters) filters.open = !mobile.matches; };
+  updateFilterVisibility();
+  mobile.addEventListener('change', updateFilterVisibility);
+  document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-auto-filter]').forEach((input) => {
+    input.addEventListener('change', () => document.querySelector<HTMLFormElement>('#collection-filters')?.requestSubmit());
+  });
+</script>

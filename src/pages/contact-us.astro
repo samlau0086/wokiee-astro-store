@@ -1,0 +1,15 @@
+---
+import InformationLayout from '../layouts/InformationLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { Truck, RotateCcw, ArrowUpRight } from '@lucide/astro';
+export const prerender = true;
+---
+<InformationLayout slug="contact-us" description="Contact the Wokiee team about a product, an order, shipping or returns.">
+  <p class="information-lead">How can we help?</p>
+  <p>Send us a message below. For an existing purchase, include your order number and the email address used at checkout.</p>
+  <div class="information-service-links">
+    <a href="/order-tracking"><Truck size={22} /><span>Track your order</span><ArrowUpRight size={17} /></a>
+    <a href="/shipping-returns"><RotateCcw size={22} /><span>Shipping &amp; Returns</span><ArrowUpRight size={17} /></a>
+  </div>
+  <ContactForm />
+</InformationLayout>

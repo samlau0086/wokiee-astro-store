@@ -10,9 +10,9 @@ page.on('pageerror', (error) => errors.push(error.message));
 try {
   await page.goto('/shop');
   await page.getByRole('link', { name: 'Wokiee integration simple', exact: true }).waitFor();
-  await page.waitForFunction(() => document.querySelector('[data-cart-loading]')?.textContent === '');
+  await page.waitForFunction(() => document.querySelector('[data-cart-loading]')?.hidden === true);
   await page.getByRole('link', { name: 'Wokiee integration simple', exact: true }).click();
-  await page.waitForFunction(() => document.querySelector('[data-cart-loading]')?.textContent === '');
+  await page.waitForFunction(() => document.querySelector('[data-cart-loading]')?.hidden === true);
   await page.locator('#product-form button[type="submit"]').click();
   await page.waitForFunction(() => document.querySelector('[data-cart-count]')?.textContent === '1');
   await page.goto('/cart');

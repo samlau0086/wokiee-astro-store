@@ -1,0 +1,340 @@
+---
+import { ThumbsUp, ThumbsDown, MessageCircle, X } from '@lucide/astro';
+interface Props { productId: number }
+const { productId } = Astro.props;
+---
+<section id="reviews" class="reviews" data-product-id={productId}>
+  <div class="reviews-header">
+    <div><h2>Customer Reviews</h2><p data-review-summary role="status" aria-label="Loading reviews" aria-busy="true"><span class="skeleton skeleton-review-summary" aria-hidden="true"></span></p></div>
+    <button type="button" class="review-write" data-review-toggle hidden>Write a review</button>
+  </div>
+  <form class="review-form" hidden>
+    <h3>Write a review</h3>
+    <fieldset><legend>Rating</legend><div class="review-rating">
+      {[1, 2, 3, 4, 5].map((rating) => <label><input class="sr-only" type="radio" name="rating" value={rating} aria-label={`${rating} ${rating === 1 ? 'star' : 'stars'}`} required /><span aria-hidden="true">★</span></label>)}
+    </div></fieldset>
+    <div class="review-fields">
+      <label>Name<input name="name" autocomplete="name" maxlength="100" required /></label>
+      <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+    </div>
+    <label>Review<textarea name="content" rows="5" maxlength="5000" required></textarea></label>
+    <div class="review-photo-field">
+      <span class="review-photo-label">Photos <span class="review-hint">(optional, up to 3 JPEG, PNG or WebP images, 2 MB each)</span></span>
+      <label class="review-dropzone" data-review-dropzone>
+        <input class="sr-only" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="review-photo-help" />
+        <span id="review-photo-help">Drag and drop photos here, or <strong>browse files</strong></span>
+      </label>
+      <ul class="review-photo-list" data-review-photos aria-label="Selected photos"></ul>
+      <p class="review-photo-error" data-review-photo-error role="alert"></p>
+    </div>
+    <label class="review-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+    <div class="review-form-actions"><button type="submit">Submit review</button><button type="button" data-review-cancel>Cancel</button></div>
+  </form>
+  <p data-review-message role="status" aria-live="polite"></p>
+  <div data-review-list></div>
+  <dialog class="review-photo-dialog" aria-label="Customer review photo">
+    <button type="button" class="review-photo-close" aria-label="Close photo" title="Close photo" autofocus><X size={24} aria-hidden="true" /></button>
+    <img class="review-photo-expanded" alt="Customer review photo" />
+    <p class="review-photo-load-error" role="status" hidden>Could not load this photo. Please close and try again.</p>
+  </dialog>
+  <template data-review-icons>
+    <ThumbsUp data-icon="up" size={18} aria-hidden="true" />
+    <ThumbsDown data-icon="down" size={18} aria-hidden="true" />
+    <MessageCircle data-icon="reply" size={18} aria-hidden="true" />
+  </template>
+  <template data-review-reply>
+    <form class="review-form" hidden>
+      <h3>Reply to review</h3>
+      <div class="review-fields">
+        <label>Name<input name="name" autocomplete="name" maxlength="100" required /></label>
+        <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+      </div>
+      <label>Reply<textarea name="content" rows="3" maxlength="5000" required></textarea></label>
+      <label class="review-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <div class="review-form-actions"><button type="submit">Submit reply</button><button type="button" data-reply-cancel>Cancel</button></div>
+      <p data-reply-error role="alert"></p>
+    </form>
+  </template>
+  <button type="button" class="review-more" data-review-more hidden>Load more reviews</button>
+</section>
+<script>
+  interface Review {
+    id: number; author: string; date: string; content: string; rating: number; verified: boolean;
+    images: string[]; votes: { up: number; down: number; selected: number };
+    fullImages?: string[];
+    replies?: { author: string; date: string; content: string }[];
+  }
+  const root = document.querySelector<HTMLElement>('.reviews');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('.review-form')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-review-toggle]')!;
+    const more = root.querySelector<HTMLButtonElement>('[data-review-more]')!;
+    const list = root.querySelector<HTMLElement>('[data-review-list]')!;
+    const message = root.querySelector<HTMLElement>('[data-review-message]')!;
+    const summary = root.querySelector<HTMLElement>('[data-review-summary]')!;
+    const photoInput = form.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const dropzone = form.querySelector<HTMLElement>('[data-review-dropzone]')!;
+    const photoList = form.querySelector<HTMLElement>('[data-review-photos]')!;
+    const photoError = form.querySelector<HTMLElement>('[data-review-photo-error]')!;
+    const nameInput = form.querySelector<HTMLInputElement>('input[name="name"]')!;
+    const emailInput = form.querySelector<HTMLInputElement>('input[name="email"]')!;
+    const storageKey = 'wokiee-review-contact';
+    const icons = root.querySelector<HTMLTemplateElement>('[data-review-icons]')!;
+    const replyTemplate = root.querySelector<HTMLTemplateElement>('[data-review-reply]')!;
+    const photoDialog = root.querySelector<HTMLDialogElement>('.review-photo-dialog')!;
+    const expandedPhoto = photoDialog.querySelector<HTMLImageElement>('img')!;
+    const photoLoadError = photoDialog.querySelector<HTMLElement>('.review-photo-load-error')!;
+    let photoTrigger: HTMLButtonElement | null = null;
+    let previousOverflow = '';
+    const closePhoto = () => photoDialog.close();
+    photoDialog.querySelector('button')!.addEventListener('click', closePhoto);
+    photoDialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        photoDialog.querySelector('button')!.focus();
+      }
+    });
+    photoDialog.addEventListener('click', (event) => {
+      if (event.target === photoDialog) closePhoto();
+    });
+    expandedPhoto.addEventListener('error', () => { photoLoadError.hidden = false; });
+    photoDialog.addEventListener('close', () => {
+      document.body.style.overflow = previousOverflow;
+      expandedPhoto.removeAttribute('src');
+      photoTrigger?.focus({ preventScroll: true });
+    });
+    let photos: File[] = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      if (typeof saved.name === 'string') nameInput.value = saved.name;
+      if (typeof saved.email === 'string') emailInput.value = saved.email;
+    } catch { /* 浏览器禁用存储时仍可正常提交评价。 */ }
+    const renderPhotos = () => {
+      photoList.replaceChildren();
+      photos.forEach((photo, index) => {
+        const item = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = photo.name;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${photo.name}`);
+        remove.addEventListener('click', () => { photos.splice(index, 1); photoError.textContent = ''; renderPhotos(); });
+        item.append(name, remove);
+        photoList.append(item);
+      });
+    };
+    const addPhotos = (files: File[]) => {
+      if (photos.length + files.length > 3 || files.some((file) => file.size > 2 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) {
+        photoError.textContent = 'Choose up to 3 JPEG, PNG or WebP images, each no larger than 2 MB.';
+        return;
+      }
+      photoError.textContent = '';
+      photos.push(...files);
+      renderPhotos();
+    };
+    photoInput.addEventListener('change', () => {
+      addPhotos([...photoInput.files || []]);
+      photoInput.value = '';
+    });
+    for (const eventName of ['dragenter', 'dragover'] as const) {
+      dropzone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropzone.classList.add('is-dragging');
+      });
+    }
+    dropzone.addEventListener('dragleave', (event) => {
+      if (!dropzone.contains(event.relatedTarget as Node | null)) dropzone.classList.remove('is-dragging');
+    });
+    dropzone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dropzone.classList.remove('is-dragging');
+      addPhotos([...event.dataTransfer?.files || []]);
+    });
+    let page = 0;
+    const api = '/api/reviews';
+    const make = (tag: string, text = '', className = '') => {
+      const node = document.createElement(tag); node.textContent = text; node.className = className; return node;
+    };
+    const action = (icon: string, label: string) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.append(icons.content.querySelector(`[data-icon="${icon}"]`)!.cloneNode(true));
+      return button;
+    };
+    const render = (review: Review, canSubmit: boolean) => {
+      const article = make('article', '', 'review-item');
+      const heading = make('div', '', 'review-item-heading');
+      const rating = Math.max(0, Math.min(5, review.rating || 0));
+      const stars = make('span', '', 'review-stars');
+      stars.setAttribute('role', 'img');
+      stars.setAttribute('aria-label', rating ? `${rating} out of 5 stars` : 'No rating');
+      for (let i = 1; i <= 5; i++) {
+        const star = make('span', '★', i <= rating ? 'is-filled' : '');
+        star.setAttribute('aria-hidden', 'true');
+        stars.append(star);
+      }
+      heading.append(stars, make('time', new Date(review.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })));
+      article.append(heading, make('p', `${review.author}${review.verified ? ' · Verified purchase' : ''}`, 'review-author'), make('p', review.content, 'review-content'));
+      if (review.images.length) {
+        const images = make('div', '', 'review-images');
+        review.images.forEach((url, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.setAttribute('aria-label', `Enlarge photo ${index + 1} from ${review.author}`);
+          button.setAttribute('aria-haspopup', 'dialog');
+          const image = document.createElement('img');
+          image.src = url;
+          image.alt = 'Customer review photo';
+          image.loading = 'lazy';
+          button.append(image);
+          button.addEventListener('click', () => {
+            photoTrigger = button;
+            photoLoadError.hidden = true;
+            expandedPhoto.alt = `Photo ${index + 1} from ${review.author}'s review`;
+            expandedPhoto.src = review.fullImages?.[index] || url;
+            previousOverflow = document.body.style.overflow;
+            photoDialog.showModal();
+            document.body.style.overflow = 'hidden';
+          });
+          images.append(button);
+        });
+        article.append(images);
+      }
+      const actions = make('div', '', 'review-votes');
+      const buttons = [1, -1].map((vote) => {
+        const label = vote === 1 ? 'Helpful' : 'Not helpful';
+        const button = action(vote === 1 ? 'up' : 'down', label);
+        const count = make('span');
+        button.append(count);
+        const update = (votes: Review['votes']) => {
+          count.textContent = String(vote === 1 ? votes.up : votes.down);
+          button.setAttribute('aria-label', `${label} (${count.textContent})`);
+          button.setAttribute('aria-pressed', String(votes.selected === vote));
+        };
+        button.addEventListener('click', async () => {
+          buttons.forEach((item) => { item.button.disabled = true; });
+          try {
+            const response = await fetch(`${api}/${review.id}/vote`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ vote: review.votes.selected === vote ? 0 : vote }) });
+            if (!response.ok) throw new Error();
+            review.votes = await response.json(); buttons.forEach((item) => item.update(review.votes));
+          } catch { message.textContent = 'Could not save your vote. Please try again.'; }
+          finally { buttons.forEach((item) => { item.button.disabled = false; }); }
+        });
+        update(review.votes); actions.append(button); return { button, update };
+      });
+      article.append(actions);
+      if (review.replies?.length) {
+        const replies = make('ul', '', 'review-replies');
+        replies.setAttribute('aria-label', 'Replies');
+        for (const reply of review.replies) {
+          const item = make('li');
+          const meta = make('div', '', 'review-item-heading');
+          meta.append(make('strong', reply.author), make('time', new Date(reply.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })));
+          item.append(meta, make('p', reply.content, 'review-content'));
+          replies.append(item);
+        }
+        article.append(replies);
+      }
+      if (canSubmit) {
+        const button = action('reply', 'Reply');
+        const replyForm = replyTemplate.content.firstElementChild!.cloneNode(true) as HTMLFormElement;
+        const replyName = replyForm.querySelector<HTMLInputElement>('[name="name"]')!;
+        const replyEmail = replyForm.querySelector<HTMLInputElement>('[name="email"]')!;
+        const submit = replyForm.querySelector<HTMLButtonElement>('[type="submit"]')!;
+        const cancel = replyForm.querySelector<HTMLButtonElement>('[data-reply-cancel]')!;
+        const errorMessage = replyForm.querySelector<HTMLElement>('[data-reply-error]')!;
+        const status = make('p', '', 'review-reply-status');
+        status.setAttribute('role', 'status');
+        replyForm.id = `review-reply-${review.id}`;
+        button.setAttribute('aria-controls', replyForm.id);
+        const setOpen = (open: boolean) => {
+          replyForm.hidden = !open;
+          button.setAttribute('aria-expanded', String(open));
+          if (open) {
+            if (!replyName.value) replyName.value = nameInput.value;
+            if (!replyEmail.value) replyEmail.value = emailInput.value;
+            replyName.focus();
+          } else button.focus();
+        };
+        button.setAttribute('aria-expanded', 'false');
+        button.addEventListener('click', () => setOpen(replyForm.hidden));
+        cancel.addEventListener('click', () => setOpen(false));
+        replyForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          submit.disabled = cancel.disabled = button.disabled = true;
+          errorMessage.textContent = status.textContent = '';
+          try {
+            const data = new FormData(replyForm);
+            data.set('productId', root.dataset.productId!);
+            data.set('parentId', String(review.id));
+            const response = await fetch(api, { method: 'POST', body: data });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Could not submit your reply.');
+            try { localStorage.setItem(storageKey, JSON.stringify({ name: data.get('name'), email: data.get('email') })); } catch { /* 浏览器存储不可用时仍可提交。 */ }
+            if (!nameInput.value) nameInput.value = String(data.get('name'));
+            if (!emailInput.value) emailInput.value = String(data.get('email'));
+            replyForm.reset();
+            button.disabled = false;
+            setOpen(false);
+            status.textContent = 'Your reply has been submitted for moderation.';
+          } catch (error) {
+            errorMessage.textContent = error instanceof Error ? error.message : 'Could not submit your reply.';
+          } finally {
+            submit.disabled = cancel.disabled = button.disabled = false;
+          }
+        });
+        actions.append(button);
+        article.append(replyForm, status);
+      }
+      list.append(article);
+    };
+    const load = async () => {
+      more.disabled = true;
+      try {
+        const response = await fetch(`${api}?product=${root.dataset.productId}&page=${page + 1}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        page = data.page;
+        summary.textContent = data.total ? `${data.average.toFixed(1)} out of 5 · ${data.total} ${data.total === 1 ? 'review' : 'reviews'}` : 'No reviews yet.';
+        toggle.hidden = !data.canSubmit;
+        if (page === 1 && !data.total) list.append(make('p', 'Be the first to review this product.', 'review-empty'));
+        data.reviews.forEach((review: Review) => render(review, data.canSubmit));
+        more.hidden = page >= data.pages;
+      } catch { summary.textContent = 'Reviews are temporarily unavailable.'; }
+      finally {
+        more.disabled = false;
+        summary.removeAttribute('aria-busy');
+        summary.removeAttribute('aria-label');
+      }
+    };
+    toggle.addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) form.querySelector<HTMLInputElement>('input')?.focus(); });
+    root.querySelector('[data-review-cancel]')?.addEventListener('click', () => { form.hidden = true; toggle.focus(); });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+      submit.disabled = true; message.textContent = '';
+      try {
+        const data = new FormData(form); data.set('productId', root.dataset.productId!);
+        data.delete('images[]');
+        photos.forEach((photo) => data.append('images[]', photo));
+        const response = await fetch(api, { method: 'POST', body: data });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message);
+        const contact = { name: nameInput.value, email: emailInput.value };
+        try { localStorage.setItem(storageKey, JSON.stringify(contact)); } catch { /* 存储不可用时保留当前表单值。 */ }
+        form.reset();
+        nameInput.value = contact.name;
+        emailInput.value = contact.email;
+        photos = [];
+        renderPhotos();
+        photoError.textContent = '';
+        form.hidden = true; message.textContent = 'Thank you! Your review has been submitted for moderation.'; toggle.focus();
+      } catch (error) { message.textContent = error instanceof Error ? error.message : 'Could not submit your review. Please try again.'; }
+      finally { submit.disabled = false; }
+    });
+    void load();
+  }
+</script>

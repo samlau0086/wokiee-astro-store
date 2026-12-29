@@ -1,0 +1,30 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { informationPages, type InformationSlug } from '../lib/information';
+import '../styles/information.css';
+
+interface Props {
+  slug: InformationSlug;
+  description: string;
+}
+const { slug, description } = Astro.props;
+const page = informationPages.find((item) => item.slug === slug)!;
+---
+<BaseLayout title={`${page.title} | Wokiee`}>
+  <meta slot="head" name="description" content={description} />
+  <div class="information-shell">
+    <Breadcrumb items={[{ label: page.title, current: true }]} />
+    <div class="information-layout">
+      <nav class="information-nav" aria-label="Store information">
+        {informationPages.map((item) => (
+          <a href={`/${item.slug}`} aria-current={slug === item.slug ? 'page' : undefined}>{item.title}</a>
+        ))}
+      </nav>
+      <article class:list={['information-article', { 'information-contact': slug === 'contact-us' }]}>
+        <h1>{page.title}</h1>
+        <div class="information-content"><slot /></div>
+      </article>
+    </div>
+  </div>
+</BaseLayout>

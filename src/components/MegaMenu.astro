@@ -1,7 +1,7 @@
-<div class="bg-white border-b border-gray-200 shadow-lg w-full">
-  <div class="max-w-[1440px] mx-auto px-6 py-8 grid grid-cols-5 gap-8 text-xs">
+<div class="mega-menu bg-white border-b border-gray-200 shadow-lg w-full">
+  <div class="site-container py-8 grid grid-cols-5 gap-8 text-base">
     <div>
-      <h4 class="font-bold text-gray-900 mb-3 text-sm">Listing Styles</h4>
+      <h4 class="font-bold text-gray-900 mb-3 text-base">Listing Styles</h4>
       <ul class="space-y-2 text-gray-600">
         <li><a href="#" class="hover:text-brand-blue">Collection with Header Image</a></li>
         <li><a href="#" class="hover:text-brand-blue">Vertical Filtering</a></li>
@@ -12,7 +12,7 @@
       </ul>
     </div>
     <div>
-      <h4 class="font-bold text-gray-900 mb-3 text-sm">Product Page Styles</h4>
+      <h4 class="font-bold text-gray-900 mb-3 text-base">Product Page Styles</h4>
       <ul class="space-y-2 text-gray-600">
         <li><a href="/product-variable" class="hover:text-brand-blue">Thumbnails Vertical</a></li>
         <li><a href="/product-variable" class="hover:text-brand-blue">Thumbnails Horizontal</a></li>
@@ -23,13 +23,13 @@
       </ul>
     </div>
     <div>
-      <h4 class="font-bold text-gray-900 mb-3 text-sm">Product Page Types</h4>
+      <h4 class="font-bold text-gray-900 mb-3 text-base">Product Page Types</h4>
       <ul class="space-y-2 text-gray-600">
         <li><a href="/product-variable" class="hover:text-brand-blue">Standard Product</a></li>
         <li><a href="/product-variable" class="hover:text-brand-blue">Variable Product</a></li>
         <li class="flex items-center gap-2">
           <a href="#" class="hover:text-brand-blue">Grouped Product</a>
-          <span class="bg-orange-400 text-white text-[9px] px-1.5 py-0.5 rounded font-bold">HOT</span>
+          <span class="bg-orange-400 text-white text-base px-1.5 py-0.5 rounded font-bold">HOT</span>
         </li>
         <li><a href="#" class="hover:text-brand-blue">Complimentary Products</a></li>
         <li><a href="#" class="hover:text-brand-blue">Live View Counter</a></li>
@@ -37,7 +37,7 @@
       </ul>
     </div>
     <div>
-      <h4 class="font-bold text-gray-900 mb-3 text-sm">Other Pages</h4>
+      <h4 class="font-bold text-gray-900 mb-3 text-base">Other Pages</h4>
       <ul class="space-y-2 text-gray-600">
         <li><a href="/cart" class="hover:text-brand-blue">Shopping Cart</a></li>
         <li><a href="#" class="hover:text-brand-blue">Wishlist</a></li>
@@ -47,8 +47,8 @@
       </ul>
     </div>
     <div>
-      <h4 class="font-bold text-gray-900 mb-3 text-sm">Top Brands</h4>
-      <div class="grid grid-cols-3 gap-4 items-center text-center font-extrabold text-sm tracking-tight text-gray-800">
+      <h4 class="font-bold text-gray-900 mb-3 text-base">Top Brands</h4>
+      <div class="grid grid-cols-3 gap-4 items-center text-center font-extrabold text-base tracking-tight text-gray-800">
         <div class="p-2 border border-gray-100 rounded">LCN</div>
         <div class="p-2 border border-gray-100 rounded">LKK</div>
         <div class="p-2 border border-gray-100 rounded">NSK</div>
@@ -59,3 +59,13 @@
     </div>
   </div>
 </div>
+
+<style>
+  .mega-menu { white-space: normal; }
+  .mega-menu .site-container > div { min-width: 0; }
+  .mega-menu a { overflow-wrap: anywhere; }
+  .mega-menu li { line-height: 1.5; }
+  @media (max-width: 1200px) {
+    .mega-menu .site-container > div:last-child > div { gap: 8px; }
+  }
+</style>

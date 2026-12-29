@@ -12,12 +12,26 @@ npm run dev
 默认端口为 4321。如果端口已占用，可以运行 `npm run dev -- --port 4322`。
 
 - `/` 为首页，商品与分类来自 WordPress。
-- `/shop` 为商品目录，支持关键词搜索、分类筛选和下一页。
+- 店面界面文字最小字号为 16px，覆盖导航、商品、筛选、账户、博客、表单和弹窗。购物车图标上的数量气泡使用 12px 字号。
+- 页面主体、页头、页脚及大型菜单共用最大 1600px 的外层容器，桌面水平内边距为 24px，较窄屏幕为 16px。文章正文和账户表单保留适合阅读与填写的内部宽度。
+- 桌面页头在宽屏展示联系电话、营业时间和搜索框，在较窄屏幕使用搜索图标以保持导航清晰，顶部社交媒体图标与文字比例一致。
+- 宽屏 Header 的联系入口显示 WhatsApp `+86 186 8218 8709`，点击图标、号码或营业时间会在新标签页打开 WhatsApp 聊天链接。右侧箭头控制下拉，悬停也可展开。下拉包含 WhatsApp 链接、二维码、社媒及邮箱 `support@yourstore.com`。二维码位于 `public/images/whatsapp-86qr.webp`，菜单支持键盘及 Escape 关闭。
+- 桌面和移动端主菜单显示 Home、Shop、Blog、About us、Contact us。About us 和 Contact us 从顶部栏移至主菜单，顶部栏链接为 Shipping & Returns、Payment、Warranty。桌面 Shop 的箭头可展开大型菜单，支持鼠标悬停、点击及键盘操作，背景横贯视口，内容居中排列。移动端保留独立的账户与语言设置区域。
+- `/shop` 为全部商品目录，与类目页共用布局及筛选组件，支持关键词、属性、价格、库存、排序和数字分页。
 - `/product-category/{slug}` 为独立类目页，Shop 选择类目后自动跳转，首页类目图片也直接链接到此页。旧 `/shop?category={ID}` 地址自动跳转并保留关键词。
+- 类目页在 Header 下方显示由 WooCommerce 类目图片提供背景的 Hero 区域，标题与后台类目描述叠加在图片上，面包屑移动到 Hero 下方。未配置类目图片时仍保留纯色 Hero 背景和标题。
 - 类目页按该类目的全部商品生成属性选项与计数，支持属性多选、价格区间、库存、搜索和价格或名称排序，每页 24 件。筛选状态保存在 URL，可刷新或分享，Clear all 清除筛选。不同属性取交集，同一属性多选取并集，可变商品按同一个变体组合校验属性、价格和库存。
-- 类目名称与描述来自 WordPress。桌面端左侧筛选、右侧商品网格，手机端筛选区域默认收起，可点击展开。筛选计数显示类目原始商品数量，包含缺货规格。
+- 类目名称与描述来自 WordPress。桌面端左侧筛选、右侧商品网格，Shop 与类目页共用侧栏宽度，1200px 及以上屏幕为 280px，768–1199px 屏幕为 240px，对应栏间距为 28px 和 24px。手机端筛选区域默认收起，可点击展开。筛选计数显示类目原始商品数量，包含缺货规格。
+- 侧栏 Category 使用列表导航，显示圆形选择标识和右对齐的后台商品数量，当前类目为黑底白勾。点击其他类目直接跳转对应独立页面，All categories 返回 Shop。Availability 使用相同的浅灰圆形未选态与黑底白勾选中态，保留原生 checkbox、多选和键盘操作。两个区域支持标题右侧加减图标展开、收起，手机端位于 Filters 内。
+- Shop 和类目页底部使用 `ProductPagination.astro` 数字分页，顶部细分隔线、居中页码、浅灰圆形当前页及左右箭头。超过可见范围显示省略号，首尾页隐藏对应方向箭头，单页或空结果隐藏分页。每页 24 件，跳页保留重复属性参数、库存、价格、关键词和排序，筛选后回到第一页。Shop 的属性、价格和库存筛选范围为全部商品。
+
+`node scripts/verify-pagination.mjs` 在构建后使用临时模拟后台的 240 件商品验证类目分页，覆盖 1440、390、320 像素宽度、数字与箭头跳转、重复属性筛选参数保持、单页及空结果隐藏、超出范围页码处理。同时在 1440、1044、390、320 像素宽度验证类目选中态、All categories 链接、库存筛选提交与选中样式、区域折叠和横向溢出。脚本不写入真实后台，截图保存到 `.astro/pagination-{宽度}.png` 和 `.astro/category-choices-{宽度}.png`。
+- Shop 和类目页的公开 Catalog、CategoryInfo 查询在连接重置、网络超时或 HTTP 502/503/504 时等待 200 毫秒后重试一次。每次请求超时为 20 秒，持续故障仍返回 503，类目页在服务端记录 slug 与具体错误。此重试仅用于明确启用的匿名只读查询，购物车写入和会话请求沿用原有单次调用。`src/lib/graphql-request.ts` 维护传输策略，`node --experimental-strip-types scripts/verify-graphql-retry.mjs` 验证断连恢复、503 恢复、次数上限及错误边界。
 - `/product/{slug}` 为商品详情，支持简单商品和可变商品。
+- 全站需要面包屑的商品、类目、博客、账户和信息页共用 `Breadcrumb.astro`，使用实心 Home 图标、浅灰竖线与文字。各页面保留对应层级，手机端长名称自动换行，首页图标保留英文无障碍名称与键盘焦点样式。
 - `/cart` 为购物车。
+- 商品卡加购期间，按钮内购物袋图标前显示加载动画，当前卡片保持展开且按钮持续可见。Header 购物车图标前同步显示请求状态，请求完成或失败后恢复。
+- `/blog` 为博客列表，`/blog/{slug}` 为文章详情，内容来自 WordPress「文章」。
 - 原 `/product-variable` 地址跳转到商品目录。
 
 ## 后端配置
@@ -49,25 +63,181 @@ Astro 使用 Node adapter 进行服务端渲染，每次页面请求读取后端
 - 可变商品默认选择按后台顺序排列的第一个可购买完整规格组合，选中后更新价格；售罄规格显示禁用状态，支持键盘选择。规格价格及库存来自 WooCommerce。
 - 配置专属图片的变体使用横向平铺、可换行的 Primary 缩略图作为选择项。缩略图框为 80×80 的正方形，图片按框内高度等比缩放并居中裁切，填满框内区域。选中项显示黑色细边框，颜色名称显示在上方标题中。图片下方隐藏名称，同时保留单选项的无障碍名称和悬停提示。进入页面时默认选中第一个可购买规格，同步显示对应图库的 Primary，左侧缩略图可继续切换细节图。没有专属图片的变体使用父商品图库。变体图库仅在详情查询中加载。
 - 多属性商品按 Color、Size 等属性分组选择，显示各组当前值。按图库在属性值之间的对应关系识别图片属性，文字属性使用平铺按钮和黑色选中态。选择图片属性时切换整套图库，切换文字尺码时保留当前细节图。只有完整且可购买的组合才能加购，更换颜色时会清除在新颜色中缺货的尺码。价格与加购 ID 按真实 WooCommerce 组合变体匹配。
-- 商品详情采用左侧大图与桌面竖排缩略图、右侧购买信息的布局，手机端缩略图横排。支持图片选中状态、数量加减、折叠描述与属性详情，下方展示后台其他商品。
+- 商品详情采用左侧大图与桌面竖排缩略图、右侧购买信息的布局，手机端缩略图横排。支持图片选中状态、数量加减、折叠描述与属性详情，下方展示后台其他商品。手机端滚动到购买按钮上方后显示底部固定加购按钮，关联同一商品表单并保留所选变体和数量；滚回主按钮处自动收起。库存和购物车请求状态同步更新，iPhone 安全区域留白。手机商品页隐藏 Stay in the Loop 订阅弹窗，避免遮挡底部操作。
+- 商品或当前选中的变体在 WooCommerce 开启 `Track stock quantity for this product` 且库存数量在 0 到 50 之间时，购买信息区显示橙色火焰图标和 `Just x left. Order soon!`。可变商品切换规格时同步更新提示，未满足条件时自动隐藏。
 - 商品图库包含多张图片时，桌面端鼠标悬停主图可显示上一张和下一张按钮，键盘聚焦时也会显示；手机端可在主图左右滑动。切换会同步缩略图选中状态，并按当前商品或变体图库循环浏览。
 - 购物车支持增减数量、移除商品、应用和移除优惠码。
 - 购物车抽屉、数量角标、购物车页面共用后端会话。
+- Mini Cart 的 View cart（黑底白字）和 Proceed to checkout 按钮固定在抽屉底部，商品、金额及优惠码区域独立滚动。
 - 金额、折扣和库存校验由 WooCommerce 计算。
 - 结账通过 WooGraphQL 签发的地址转到 WordPress `/checkout/`，使用 WooCommerce 配置的支付、配送、地址、税费和订单功能。
 - 外部商品详情提供外部购买链接。组合商品目前提示用户选择独立商品。
 
-原模板的首页品牌文案、底部信息及部分展示导航仍需按实际商店内容调整。账户、订单管理和付款页面由 WordPress 承载。
+原模板的首页品牌文案、底部信息及部分展示导航仍需按实际商店内容调整。账户与订单管理使用 Astro 店面页面，付款页面由 WooCommerce 承载。
+
+## 邮件订阅弹窗
+
+全站右下角显示 `NewsletterPopup.astro`，桌面采用图片与表单并排布局，手机端隐藏图片。图片复用 `/images/about-everyday.jpg`，社媒复用现有链接。未订阅时关闭弹窗后，间隔 12 小时再次提示，关闭时间通过浏览器本地存储在标签页和会话间共享。成功订阅状态也保存在当前浏览器本地，成功提示为 `Thanks for subscribing`，显示 3 秒后向右滑出，动画结束隐藏；失败保留邮箱并允许重试。遵循系统减少动态效果设置。
+
+通过同源 `/api/newsletter` 提交到 Gravity Forms GraphQL。后台 Forms → Storefront Newsletter → Entries 查看订阅邮箱，Email 字段禁止重复。该功能保存订阅记录，群发邮件服务需另行接入。`wordpress/newsletter-form.json` 可直接导入 Gravity Forms。迁移安装时配置 `WORDPRESS_PATH` 后运行 `php scripts/setup-newsletter.php`，会幂等创建表单、保存表单 ID 并同步 `wokiee-information.php` 插件。此脚本会覆盖目标同名插件，部署前核对独立修改。
+
+## 加载状态
+
+已有的加载提示使用骨架屏，覆盖账户内容、购物车页面与抽屉、商品评价摘要，以及提问发送按钮。账户页按订单、地址、总览和表单结构展示占位，数据返回后由真实内容替换，失败时保留错误提示及原有重试入口。骨架使用共享 CSS 脉冲动画，遵循系统减少动态效果设置，并通过无障碍状态提供英文加载说明。
+
+原本只有按钮禁用状态的操作保持原有交互。购物车验收脚本通过 `[data-cart-loading]` 的 `hidden` 状态判断初次加载成功。
+
+## 客户账户
+
+网站界面默认英文，账户数据持久化到 WordPress 和 WooCommerce。
+
+- `/account` 为账户总览。
+- `/account/orders` 为当前用户订单列表，每页 10 条；`/account/orders/{ID}` 显示订单商品、下单时的地址、金额明细及物流。订单接口始终校验当前用户归属，兼容 WooCommerce CRUD 与 HPOS。
+- `/account/addresses` 支持最多 30 个地址，提供新增、编辑、删除，以及分别设置默认 shipping / billing 地址。首次读取兼容 WooCommerce 已有默认地址，默认地址同步原生 customer 字段供结账使用。删除默认地址后优先使用剩余第一个地址，清空地址簿时同步清空默认地址。版本号及数据库锁避免不同标签页覆盖修改。
+- 新增和编辑地址中的国家与省份使用可搜索下拉框，支持名称、国家代码或省份代码搜索，以及方向键、Enter、Escape 和 Tab 操作。国家选项和已选国家显示本地打包的 SVG 国旗，素材依赖固定版本的 `flag-icons`，选择器在打开地址弹窗时按需加载。切换国家会清空旧省份并重新读取对应选项；WooCommerce 未提供省份列表的国家保留自由输入。
+- 国家优先顺序使用 UNDP《2025 Human Development Report》的 2023 年 HDI 数据，欧美 HDI ≥ 0.900 的国家先按数值降序排列，同分按英文名称排序，其余国家按英文名称排序。固定数据位于 `src/scripts/address-select.ts` 的 `priorityHdi`，不随接口实时变化。数据来源为 [UNDP 完整时间序列 CSV](https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv)。
+- `/account/profile` 支持姓名、显示名、邮箱和密码修改。更改邮箱或密码需要当前密码，修改密码会撤销旧会话并建立新会话。
+- `/account/login`、`/account/register`、`/account/forgot-password` 和 `/account/reset-password` 提供登录、注册和邮件找回密码。新密码至少 12 个字符。Remember me 为 14 天，普通登录为 2 天。注册开关使用 WooCommerce → Settings → Accounts & Privacy → Allow customers to create an account on the My account page。
+- `/order-tracking` 无需登录即可访问，游客填写原生 WooCommerce 订单号与下单时的 billing email 查询订单状态、承运商和运单号。登录后仅填写订单号，服务端通过当前账户校验订单归属，订单 billing email 与账户邮箱不同时也可查询。查询结果仅显示必要订单与物流信息。账户会话检查失败时仍提供游客表单；提交时登录过期会保留订单号并显示 billing email 输入框。
+- Header 的 Account 图标支持桌面 hover、点击、键盘与 Escape 关闭，手机端点击展开。登录后显示当前账户入口与 Sign out。
+- 移动菜单包含独立 Account 分区，以图标和文字展示 Compare、Wishlist、Orders、Profile、Addresses 与 Order tracking。收藏和对比数量读取现有本地数据，并随增删及跨标签页修改同步；点击打开共用的收藏或对比弹窗。游客显示 Create account 和蓝色 Sign in to Wokiee 按钮，后台关闭注册时隐藏注册入口；登录后显示 My account 与 Sign out。登录入口使用本站 WordPress 账户。
+
+后端插件为 `wordpress/wokiee-account.php`，安装到 WordPress 的 `wp-content/mu-plugins/`。本机已安装。迁移时可在配置 `WORDPRESS_PATH` 后执行 `php scripts/setup-accounts.php`，该脚本安装插件并开启 WooCommerce 账户注册。它会覆盖目标目录中同名插件，部署前需核对目标副本有无独立修改。
+
+认证使用 WordPress 原生密码验证、登录 Cookie 签发与 `WP_Session_Tokens` 撤销功能，通过 Astro 同源 `/api/account/*` 代理访问。凭据仅保存在 HttpOnly、SameSite Cookie，所有账户响应禁止公共缓存，写入检查 Origin，认证及公开追踪入口限流。WooGraphQL 请求携带相同身份，沿用其原生登录购物车迁移及 checkoutUrl 结账身份转交。退出时撤销当前会话并清除店面认证和购物车 Cookie。
+
+找回密码邮件由 WordPress `wp_mail` 发送。部署到正式域名时，需设置 WordPress option `wokiee_storefront_url` 或在 `wp-config.php` 中定义 `WOKIEE_STOREFRONT_URL` 为正式店面地址，邮件链接使用该地址。本机默认 `http://127.0.0.1:4322`。正式邮件投递使用商店配置的邮件服务。
+
+WooCommerce 后台订单编辑页的 **Storefront tracking** 可填写 Carrier、Tracking number、Tracking URL。也可读取 WooCommerce Shipment Tracking 常用的 `_wc_shipment_tracking_items` 元数据。已有插件只有运单号而没有 custom tracking link 时，店面显示运单号。后台未录入物流时显示真实订单状态及物流未添加提示。
+
+账户验收脚本为 `scripts/verify-accounts.mjs`，需要 `PHP_BINARY`、`PHP_CONFIG` 和 `WORDPRESS_PATH`，可用 `STOREFRONT_URL` 覆盖前端地址。脚本使用独立标记的临时客户和订单，结束后清理自身数据，检查账户、地址、订单隔离、追踪、登录购物车迁移与结账身份，并保存桌面/手机截图到系统临时目录。
+
+`node scripts/verify-address-selects.mjs` 使用模拟账户接口验证 1440、390、320 像素下的地址新增与编辑、国家优先顺序与字母排序、国旗加载、名称和代码搜索、重音及中文搜索、键盘和触屏操作、国家省份联动、自由输入省份、必填校验及保存代码，截图写入 `.astro/address-dropdown-{宽度}.png`。此脚本不写入后台数据。
+
+`node scripts/verify-tracking.mjs` 使用模拟接口验证桌面和手机端的游客订单号加邮箱查询、登录后免邮箱、错误输入、会话检查失败及提交时过期的处理，截图写入 `.astro/tracking-*.png`。真实后端的游客查询、登录订单归属和不同 billing email 场景包含在 `scripts/verify-accounts.mjs` 中。
+
+## 商品列表卡片
+
+Shop、类目页、首页和详情页推荐区共用 `ProductCard.astro`。卡片采用圆角大图、商品名称、蓝色价格和平铺规格。桌面悬停或键盘聚焦时，图片下沿收起，展示右侧收藏、对比、快速查看图标及底部加购按钮，网格位置保持稳定。触屏设备直接显示这些操作。有多张商品图片时，可用图片左下角箭头切换。
+
+规格选项、价格和库存来自 WooCommerce，默认选中首个可购买完整组合，缺货组合置灰划线。选中后可直接在列表加购，购物车继续使用原有 WooCommerce 会话。尚未完整载入所有变体的商品、外部商品和组合商品通过 View product 进入详情处理。品牌小字读取商品的 Brand 或 Manufacturer 属性，未配置时隐藏。
+
+快速查看在当前页面弹窗复用已加载的图片与规格，支持选择规格和加购，也可进入完整详情。收藏和最多四件商品的对比保存在当前浏览器的 localStorage 中，对比加入第五件时移除最早一件。对比展示选定商品的价格、库存和属性。清除浏览器网站数据会清空这些选择，浏览器禁用存储时仅在当前页面保留。
+
+点击页头心形按钮打开与 Mini Cart 同宽的右侧 Wishlist 抽屉，手机端铺满屏幕。列表提供商品缩略图、名称、价格、库存及加购、商品详情、移除收藏图标按钮，支持 Esc、遮罩关闭、键盘焦点循环及关闭后返回触发位置。打开时通过同源 `/api/wishlist?slug=商品slug` 刷新后台商品数据，兼容旧收藏记录；刷新失败可重试，缺货或已下架商品禁用购买。简单商品直接加购，可变商品默认选中第一个可购买组合，可在抽屉内调整规格后加购。其他商品类型通过详情图标进入商品页。加购成功后切换到 Mini Cart，收藏继续保留，失败时留在 Wishlist 便于重试。
+
+## 商店信息页与联系表单
+
+网站默认以英文展示以下页面，页头、页脚及移动菜单已接入相关入口，页面内可切换其他信息页。
+
+| 页面 | 店面地址 |
+| --- | --- |
+| About us | `/about-us` |
+| Contact us | `/contact-us` |
+| Shipping & Returns | `/shipping-returns` |
+| Payment | `/payment` |
+| Warranty | `/warranty` |
+| Privacy Policy | `/privacy-policy` |
+| Terms & Conditions | `/terms-and-conditions` |
+| Cookies Policy | `/cookies-policy` |
+
+八页为独立的 Astro 前端代码页面，均设置 `export const prerender = true`，执行 `npm run build` 时生成 `dist/client/{slug}/index.html`。页面正文、标题、介绍、布局和表单字段在构建阶段完成渲染，打开页面直接提供 HTML。页面内容维护在 `src/pages/privacy-policy.astro`、`terms-and-conditions.astro`、`cookies-policy.astro`、`about-us.astro`、`contact-us.astro`、`shipping-returns.astro`、`payment.astro`、`warranty.astro`，修改后重新构建和部署。
+
+### 顶部地区与语言菜单
+
+`src/components/LocaleMenu.astro` 提供参考图中的国家币种及语言下拉菜单，桌面位于顶部右侧，手机位于侧边菜单。国家包括 France、Germany、Italy、Spain、United States，语言包括 English、Italiano、Français、Deutsch、العربية。初始选择 United States 和 English。国旗复用本地 `flag-icons`，菜单支持点击、键盘、Esc 和点击外部关闭，选择通过 localStorage 保留并同步其他标签页。
+
+当前菜单保存地区与语言偏好，菜单说明中明确标示实际支持范围。网站正文仍为英文，价格与支付仍使用 WooCommerce 商店真实币种。实际翻译内容、汇率转换和多币种结算尚未实现，需要另行接入后台对应能力。切换偏好不会改写真实商品或订单金额。
+
+顶部已移除 Location，Payment 和 Warranty 链接连接上述静态页，手机与页脚同步。社媒图标在 `src/components/SocialLinks.astro` 统一维护 TikTok、Instagram、YouTube 的名称和地址。尚未提供品牌账号，因此当前链接使用各平台首页，上线时替换为正式账号主页。
+
+`node scripts/verify-locale.mjs` 验证五种屏宽的选择、持久化、国旗、Esc、社媒入口及溢出，测试模拟购物车和账户接口。`node scripts/verify-information-static.mjs` 覆盖全部八个静态信息页。
+
+页面共用 `src/layouts/InformationLayout.astro` 和 `src/styles/information.css`，桌面端使用侧栏导航，手机端横向导航。Contact us 与 Shipping & Returns 有订单追踪及售后入口。About us 使用本地图片 `public/images/about-everyday.jpg`，来源为本机已有示例商品媒体。此前后台建立的页面和结账政策关联属于兼容数据，店面正文以后以前端源文件为准。结账政策链接沿用账户功能的 `WOKIEE_STOREFRONT_URL` 或 `wokiee_storefront_url` 配置。
+
+当前政策和介绍为英文初稿，覆盖现有账户、订单、评价、留言和浏览器存储功能。正式上线前需由商家补充真实经营主体和联系方式，确定配送范围、时效、退货期限、费用及适用条件，并按实际运营及适用法律审阅。初稿没有预设退货天数或配送承诺。
+
+### Gravity Forms 配置
+
+本机已安装 [wokiee-information.php](wordpress/wokiee-information.php) 到 `wp-content/mu-plugins/`，创建 **Storefront Contact** 表单。Contact us 表单使用 `wordpress/contact-form.json` 的本地字段配置静态渲染。顾客提交时，浏览器经同源 `/api/contact` 获取后台当前表单 ID 和约束并调用插件原生 `submitGfForm` mutation。姓名、邮箱、订单号（可选）、主题和留言均存入 **Forms → Entries → Storefront Contact**，后台可查看、搜索、标记已读、添加备注及删除。
+
+表单字段 ID、类型、标签、顺序、必填和长度以本地 `wordpress/contact-form.json` 为前端配置来源。修改字段时同步后台表单配置并重新构建，提交接口会核对字段 ID、类型和可见性，支持 Text、Email 和 Paragraph Text，单页且不使用条件逻辑。需要新增其他字段类型、邮件确认、多页或验证码时，应同时扩展前端渲染与 GraphQL 输入映射。后端确认消息可在 **Settings → Confirmations** 编辑，店面按纯文本显示。该页提交成功后留在当前页。跳转类型确认采用店面默认成功提示。
+
+表单含前端蜜罐和来源校验，前后端均验证输入；Gravity Forms 原生校验及反垃圾扩展继续生效。后台对同一邮箱成功提交设置一分钟间隔，公开 GraphQL 直接提交也会经过此检查。发送期间禁用按钮，失败保留输入并支持重试，成功清空表单。联系方式不会随公共响应返回。
+
+**邮件通知初始关闭**，留言会正常保存 Entries。需要通知时，在 **Forms → Storefront Contact → Settings → Notifications** 启用 **Contact message notification**，将收件人及发件人改为正式地址，并检查 FluentSMTP 投递。预置 Reply-To 使用顾客邮箱，邮件正文包含全部字段，可从邮件客户端回复。此功能不包含双向邮件工单同步。
+
+### 导入和迁移
+
+在新站点启用 Gravity Forms、WPGraphQL、WPGraphQL for Gravity Forms。可在 **Forms → Import/Export → Import Forms** 导入 [contact-form.json](wordpress/contact-form.json)，再到 **设置 → 常规 → Storefront contact form** 选择导入的表单。该 JSON 只有表单配置，不含留言数据。
+
+完整安装使用本 README 的 Local PHP 环境执行 `scripts/setup-information.php`，先配置 `WORDPRESS_PATH`。脚本同步联系表单插件，并在尚未选择有效表单时创建联系表单。重复执行保留已有表单修改。导入现有表单后先选择表单，再运行安装，可避免重复创建。六页 HTML 随前端构建产物一起部署。
+
+`node scripts/verify-information.mjs` 使用 `PHP_BINARY`、`PHP_CONFIG`、`WORDPRESS_PATH` 和可选 `STOREFRONT_URL` 执行验收。检查六页、五种屏宽、404、导航、输入校验、来源和蜜罐校验、失败恢复、真实 GraphQL 提交、后台 Entries 及重复提交限制，结束后清理带随机测试邮箱的记录。真实提交前会检查联系表单通知已关闭。截图保存到 `.astro/information-*.png`。
+
+此脚本为页面布局验收模拟共用页头的空购物车和游客账户状态，联系表单的查询、提交及后台记录检查使用真实服务。
+
+构建后执行 `node scripts/verify-information-static.mjs` 验证六份静态 HTML、完整的本地表单字段，以及后端不可用时六页仍能正常打开。此脚本启动临时生产服务，检查完成后关闭。全站共用的账户及购物车状态仍通过各自接口获取。
+
+## 博客
+
+博客通过 WPGraphQL 读取 WordPress 已发布且未设置密码的文章。桌面列表为左图右文，手机改为上下排列，每页 5 篇，使用 Previous / Next 游标分页。分类名称链接到 `/blog?category={slug}`，支持直接访问及分享筛选地址。文章包含封面、标题、作者、日期、分类、摘要、正文与标签；未设置封面的文章采用文字布局。列表的 Most Discussed 与详情的 Popular Posts 按后台已批准评论数降序读取，详情推荐排除当前文章。正文支持 WordPress 标题、图片、列表、引用和表格，宽表格可横向滚动。Share 优先调用设备分享功能，浏览器不支持时复制文章链接。
+
+在 WordPress 后台的「文章 → 写文章」维护内容，右侧设置特色图片、分类及标签后发布。摘要为空时使用 WordPress 自动生成的摘要。草稿、私密和密码保护文章不会出现在店面博客中，直接访问其详情返回 404。顶部、移动菜单及页脚已有 Blog 入口。
+
+### 评论配置
+
+本机已将 [wokiee-blog.php](wordpress/wokiee-blog.php) 安装到 `wp-content/mu-plugins/`。迁移或更新时同步此文件，依赖 WordPress 原生评论功能。列表及正文使用 WPGraphQL，评论读取和提交使用插件的 REST 接口；浏览器只通过同源 `/api/blog/comments` 提交。姓名、邮箱、正文经过前后端校验，评论邮箱不在公开列表中返回。新评论进入待审核状态，已有的垃圾评论判定继续生效，后台「评论」可审核、回复、标记垃圾或删除，已批准内容按每页 10 条显示。店面按平铺列表展示已批准评论及后台回复。
+
+关闭某篇文章的讨论权限会隐藏提交表单。WordPress「设置 → 讨论」要求登录时，游客显示登录入口，已登录店面用户沿用账户会话提交。相同邮箱一分钟内最多成功提交一次，并保留 WordPress 的重复评论及频率检查。失败保留输入，可再次尝试；发送期间按钮显示骨架。审核通知沿用 WordPress 的邮件配置。
+
+### 演示与验收
+
+本机新增 6 篇原创英文演示文章，slug 以 `sample-` 开头，涉及穿搭、牛仔裤、鞋履护理和配饰。图片复用现有 WordPress 示例商品媒体，文章正文和配图均用于验收，可在后台替换为正式内容。原有文章继续保留。
+
+沿用本文的 Local PHP、php.ini 和数据库端口配置，执行 `scripts/seed-blog-posts.php` 可导入演示文章，需设置 `WORDPRESS_PATH`。脚本以 slug 识别文章，重复执行保留已有内容，使用 `_wokiee_sample_blog` 标记；加 `--repair-images` 只补齐带此标记且缺少特色图片的已有演示文章。
+
+`node scripts/verify-blog.mjs` 需要 `PHP_BINARY`、`PHP_CONFIG`、`WORDPRESS_PATH` 及运行中的前端服务，可用 `STOREFRONT_URL` 覆盖地址。覆盖列表及前后分页、分类、空结果、404、六种屏宽、图片加载和分享复制。评论验收使用独立标记的临时文章，验证真实提交、后台待审核与审核后展示、输入及频率限制、关闭评论、草稿和密码保护、发送骨架与失败恢复，结束后清理自身测试文章和评论。截图保存到 `.astro/blog-*.png`。
+
+## 商品评价
+
+商品页显示已审核的 WooCommerce 评价、评分、图片和投票，列表每次加载 10 条。顾客可填写姓名、邮箱、评分及评价，最多上传 3 张 JPEG、PNG 或 WebP 图片，每张不超过 2 MB。新评价进入待审核状态，可在 WooCommerce 后台的评价管理中审核、删除，在评价编辑页查看图片。评价删除时一并删除其上传图片和投票。
+
+评价表单使用可键盘操作的星级选择，照片可通过拖放或文件选择添加，并可逐张移除。评价提交成功后，姓名和邮箱保存在当前浏览器的 localStorage 中，后续填写评价时自动带出。清除浏览器网站数据会移除这些信息。
+
+点击已发布评价中的照片，可在当前页面弹窗查看大图。弹窗按屏幕尺寸等比显示原图，支持关闭图标、点击遮罩或按 Esc 关闭，关闭后保留浏览位置并将焦点返回对应缩略图。列表继续使用缩略图，点击时才加载大图。
+
+评价列表使用与表单一致的圆形星级图标。每个浏览器可用拇指图标给每条评价投票，按钮旁显示票数。再次点击可取消，也可切换投票。投票身份通过同源 HttpOnly Cookie 保持，清理 Cookie 或更换浏览器会视为新访客。
+
+点击评价下方的对话图标可提交一级回复。回复只需姓名、邮箱和正文，可沿用当前浏览器保存的联系信息。新回复可在 WordPress 后台的「评论」中审核或管理，审核通过后会显示在原评价下方。回复不参与商品评分，提交权限与评价相同。
+
+将 [wokiee-product-reviews.php](wordpress/wokiee-product-reviews.php) 安装到 WordPress `wp-content/mu-plugins/`。插件首次加载时创建投票数据表。前端通过同源接口连接 WordPress，需启用 WooCommerce 商品评价及对应商品的评论。若 WordPress 要求登录评论或 WooCommerce 仅允许已验证购买者评价，当前游客提交入口会隐藏。上传图片保存在 WordPress 媒体库，可由知道图片地址的人直接访问。
 
 ## 商品提问
 
 商品详情的 **Ask a Question** 打开提问抽屉，顾客可填写姓名、邮箱、可选电话和问题。提交后，工单关联当前商品，顾客可以在抽屉内看到提交结果。
 
+类目 FAQ 标题右侧同样提供 **Ask a Question**，复用商品页抽屉及 `/api/questions` 接口，通过 `categoryId` 关联当前商品类目。后台 **WooCommerce → Product Questions** 统一管理商品和类目工单，列表及详情标明 Product / Category，可跳转关联编辑页。状态、邮件回复、回复历史和失败草稿沿用同一逻辑。类目回复邮件包含类目名称及原问题，已有商品工单继续使用原关联。只有已配置有效 FAQ 的类目显示该入口。
+
 将 [wokiee-product-questions.php](wordpress/wokiee-product-questions.php) 安装到 WordPress 的 `wp-content/mu-plugins/`，修改项目副本后同步该文件。本机使用相同路径。前端通过同源接口转发至 WordPress REST API，REST 地址由 `WORDPRESS_GRAPHQL_URL` 推导，要求 GraphQL 路径以 `/graphql` 结尾。
 
-具有 `manage_woocommerce` 权限的人员可在 **WooCommerce → Product Questions** 查看、按状态筛选和管理工单，查看顾客信息、原问题及回复历史，标记 Open 或 Closed，并直接发送邮件。邮件包含回复内容、商品名称和原问题，通过 WordPress `wp_mail` 及网站配置的邮件服务发送。发送成功表示邮件已交给邮件服务，实际投递取决于邮件服务配置。发送失败时后台保留回复草稿一小时。顾客通过邮箱继续回复时，邮件不会自动写回工单。
+具有 `manage_woocommerce` 权限的人员可在 **WooCommerce → Product Questions** 查看、按状态筛选和管理工单，查看顾客信息、原问题及回复历史，标记 Open 或 Closed，并直接发送邮件。邮件包含回复内容、商品或类目名称和原问题，通过 WordPress `wp_mail` 及网站配置的邮件服务发送。发送成功表示邮件已交给邮件服务，实际投递取决于邮件服务配置。发送失败时后台保留回复草稿一小时。顾客通过邮箱继续回复时，邮件不会自动写回工单。
 
-提问数据保存在 WordPress 私有内容中，提交接口验证商品及输入，并对相同邮箱设置一分钟间隔。请在生产环境配置并验证 WordPress 邮件服务。
+问题列表每行的 **Delete permanently** 和详情页底部的同名按钮支持删除商品及类目工单。点击后弹出确认，确认后永久删除问题及其回复历史，并返回列表显示成功提示。操作通过 POST 提交，校验后台权限、nonce 及工单类型，回复正在处理时暂缓删除。删除失败保留问题并显示错误。
+
+提问数据保存在 WordPress 私有内容中，提交接口验证商品或类目关联及输入，并对相同邮箱设置一分钟间隔。请在生产环境配置并验证 WordPress 邮件服务。
+
+沿用 Local PHP 环境设置 `WORDPRESS_PATH` 后执行 `scripts/verify-category-questions.php`，可验证类目提问、关联校验、限流、后台详情、回复历史、状态和原商品流程，同时覆盖列表与详情删除入口、权限及 nonce 拦截、回复锁、删除失败和数据清理。测试邮件通过钩子拦截，临时类目、商品和工单在结束时清理。
+
+## 类目 FAQ
+
+本机已安装 **Category FAQ** 字段组。在 **Products → Categories** 编辑具体类目，在 **Questions & Answers** 点击 **Add question** 添加 Question 和 Answer，支持增删及拖动排序，保存类目后生效。依赖 ACF Pro、WPGraphQL 和 WPGraphQL for ACF。
+
+其他站点可在 **ACF → 工具 → 导入** 选择 [acf-category-faq.json](wordpress/acf-category-faq.json)。也可使用下方 Local PHP 环境配置执行 `scripts/setup-category-faq.php`，该脚本保留已有同 key 配置及内容。JSON 再次导入会更新同 key 字段组，请先核对已有自定义配置。
+
+前端通过 `ProductCategory.categoryFaq.items` 读取问答，按后台顺序显示在该类目产品列表的分页下方。使用可键盘操作的折叠项，答案为纯文本并保留换行。空列表及不完整问答自动隐藏，单页或筛选无结果时仍可查看已配置的 FAQ。`/shop` 全部商品页没有对应类目，因此隐藏类目 FAQ。每个类目单独配置，子类目使用自己的问答。
+
+`node scripts/verify-pagination.mjs` 同时验证 FAQ 位置、顺序、键盘展开收起、换行、文本安全及不同屏宽展示。类目提问使用模拟响应验证关联参数、发送骨架、失败保留输入、重试成功，以及 Escape 关闭和焦点返回。
 
 ## 商品信息折叠项
 
@@ -158,6 +328,12 @@ node dist/server/entry.mjs
 ## 验证
 
 `npm run build` 验证 Astro 构建。`npm run verify:integration` 使用 Playwright 和已安装的 Microsoft Edge 进行端到端验证，Playwright 已列入开发依赖。
+
+`node scripts/verify-skeletons.mjs` 在桌面和手机尺寸下拦截并延迟接口，验证账户各页、购物车页面和抽屉、评价摘要与提问按钮的骨架，以及成功、空数据、失败、重试和减少动态效果状态，截图保存到 `.astro/skeleton-*.png`。随后使用真实后端执行账户、购物车和评价的只读冒烟检查。提问提交使用模拟接口，整个脚本不写入后台数据或发送邮件。
+
+`node scripts/verify-product-cards.mjs` 验证商品卡片的普通与悬停状态、网格高度稳定、尺码及颜色组合、缺货禁用、列表和快速查看中的真实变体加购、收藏保持、对比、图库箭头和触屏操作，并检查五种屏宽。测试使用独立游客会话，截图写入 `.astro/product-card*.png`。
+
+`node scripts/verify-wishlist.mjs` 验证旧收藏兼容、非列表页面打开、五种屏宽的右侧抽屉、键盘与遮罩关闭、真实简单商品和指定变体加购、失败重试、售罄禁用、移除及空状态、多标签页同步。测试使用独立游客会话，截图写入 `.astro/wishlist-*.png`。
 
 运行前端服务后，可执行 `node scripts/verify-categories.mjs` 验证类目页。此脚本依赖上述 8 件示例商品及其价格、库存和尺码，覆盖 Shop 切换跳转、旧地址兼容、属性多选、同一变体价格库存匹配、排序、筛选状态保持、清除筛选、404、加购，以及 1440、1044、768、390、320 像素宽度的布局和图片加载。测试使用独立游客会话，并在 `.astro/` 保存各宽度截图。
 

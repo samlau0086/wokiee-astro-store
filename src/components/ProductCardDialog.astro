@@ -1,0 +1,37 @@
+---
+import { X, ShoppingBag, Trash2, ArrowUpRight, RotateCcw } from '@lucide/astro';
+---
+<dialog class="catalog-dialog" aria-labelledby="catalog-dialog-title" data-catalog-dialog>
+  <header class="catalog-dialog-header">
+    <h2 id="catalog-dialog-title">Quick view</h2>
+    <button type="button" data-catalog-close aria-label="Close product dialog" title="Close" autofocus><X size={24} aria-hidden="true" /></button>
+  </header>
+  <div class="catalog-dialog-content" data-catalog-content></div>
+</dialog>
+<template data-catalog-saved-item>
+  <article class="catalog-saved-item">
+    <a data-saved-link><img data-saved-image loading="lazy" width="300" height="400" /></a>
+    <a class="catalog-card-name" data-saved-name></a>
+    <p class="catalog-card-price" data-saved-price></p>
+    <p class="catalog-saved-stock" data-saved-stock></p>
+    <dl data-saved-attributes></dl>
+    <button type="button" class="catalog-saved-remove" data-saved-remove title="Remove"><X size={16} aria-hidden="true" /><span>Remove</span></button>
+  </article>
+</template>
+<template data-wishlist-item>
+  <article class="wishlist-item">
+    <a class="wishlist-image" data-saved-link><img loading="lazy" width="80" height="100" /></a>
+    <div class="wishlist-detail">
+      <a class="catalog-card-name" data-saved-link data-saved-name></a>
+      <p class="catalog-card-price" data-card-price></p>
+      <p class="catalog-saved-stock" data-saved-stock role="status"></p>
+      <div class="catalog-card-options" data-wishlist-options></div>
+      <div class="wishlist-actions">
+        <button type="button" class="wishlist-icon wishlist-add" data-card-add title="Add to cart" aria-label="Add to cart" disabled><ShoppingBag size={20} aria-hidden="true" /></button>
+        <a class="wishlist-icon" data-wishlist-details title="View product" aria-label="View product"><ArrowUpRight size={20} aria-hidden="true" /></a>
+        <button type="button" class="wishlist-icon" data-wishlist-retry title="Retry" aria-label="Retry refreshing product" hidden><RotateCcw size={20} aria-hidden="true" /></button>
+        <button type="button" class="wishlist-icon" data-saved-remove title="Remove from wishlist" aria-label="Remove from wishlist"><Trash2 size={20} aria-hidden="true" /></button>
+      </div>
+    </div>
+  </article>
+</template>

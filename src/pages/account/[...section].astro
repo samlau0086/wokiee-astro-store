@@ -1,0 +1,7 @@
+---
+import AccountPage from '../../components/AccountPage.astro';
+const section = Astro.params.section || 'dashboard';
+const valid = ['dashboard', 'orders', 'addresses', 'profile', 'login', 'register', 'forgot-password', 'reset-password'].includes(section) || /^orders\/[1-9]\d*$/.test(section);
+if (!valid) return Astro.redirect('/account');
+---
+<AccountPage section={section} />

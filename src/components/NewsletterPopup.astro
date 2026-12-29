@@ -1,0 +1,139 @@
+---
+import { ArrowRight, Mail, X } from '@lucide/astro';
+import SocialLinks from './SocialLinks.astro';
+---
+<aside class="newsletter-popup" data-newsletter-popup aria-labelledby="newsletter-heading" hidden>
+  <button type="button" class="newsletter-close" data-newsletter-close aria-label="Close newsletter"><X size={22} /></button>
+  <img class="newsletter-image" src="/images/about-everyday.jpg" alt="Everyday fashion" width="300" height="340" loading="lazy" />
+  <div class="newsletter-copy">
+    <h2 id="newsletter-heading">Stay in the Loop</h2>
+    <p>Discover new arrivals, exclusive offers, and the latest trends.</p>
+    <form data-newsletter-form>
+      <div class="newsletter-input">
+        <Mail size={21} aria-hidden="true" />
+        <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="Email" aria-label="Email address" />
+        <button type="submit" aria-label="Subscribe"><ArrowRight size={21} /></button>
+      </div>
+      <label class="newsletter-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <p class="newsletter-status" role="status" aria-live="polite" data-newsletter-status></p>
+    </form>
+    <p class="newsletter-terms">By clicking the button you agree to the <a href="/privacy-policy">Privacy Policy</a> and <a href="/terms-and-conditions">Terms and Conditions</a>.</p>
+    <SocialLinks />
+  </div>
+</aside>
+
+<style>
+  .newsletter-popup { position: fixed; right: 24px; bottom: 24px; z-index: 45; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; width: min(660px, calc(100% - 32px)); padding: 32px; border-radius: 8px; background: white; color: #111; box-shadow: 0 8px 40px #0002; max-height: calc(100dvh - 32px); overflow-y: auto; animation: newsletter-enter .35s ease-out both; }
+  .newsletter-popup[hidden] { display: none; }
+  .newsletter-popup[data-closing] { animation: newsletter-exit .35s ease-in both; pointer-events: none; }
+  .newsletter-close { position: absolute; right: 5px; top: 5px; display: grid; place-items: center; width: 32px; height: 32px; }
+  .newsletter-image { width: 100%; height: 100%; min-height: 290px; object-fit: cover; border-radius: 6px; }
+  .newsletter-copy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  h2 { font-size: 28px; line-height: 1.2; font-weight: 500; }
+  p { font-size: 16px; line-height: 1.5; }
+  form { width: 100%; margin-top: 6px; }
+  .newsletter-input { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-left: 12px; background: #f0f0f0; border-radius: 6px; }
+  .newsletter-input svg { flex-shrink: 0; }
+  input[type="email"] { width: 100%; min-width: 0; background: transparent; font-size: 16px; outline: none; }
+  .newsletter-input:focus-within { outline: 2px solid #3045ff; outline-offset: 2px; }
+  .newsletter-input button { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; }
+  button:disabled { opacity: .5; }
+  .newsletter-status { margin-top: 12px; font-size: 16px; }
+  .newsletter-status:empty { display: none; }
+  .newsletter-status[data-error] { color: #b91c1c; }
+  .newsletter-terms { font-size: 16px; }
+  .newsletter-terms a { color: #3045ff; }
+  .newsletter-copy :global(.social-links) { margin-top: auto; gap: 12px; }
+  .newsletter-copy :global(.social-links svg) { width: 24px; height: 24px; }
+  .newsletter-honeypot { position: absolute; left: -10000px; }
+  @keyframes newsletter-enter { from { transform: translateX(calc(100% + 32px)); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes newsletter-exit { to { transform: translateX(calc(100% + 32px)); opacity: 0; } }
+  @media (max-width: 600px) {
+    .newsletter-popup { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); padding: 28px 20px 20px; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+    .newsletter-image { display: none; }
+    h2 { font-size: 24px; }
+    .newsletter-copy { gap: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .newsletter-popup, .newsletter-popup[data-closing] { animation-duration: 1ms; } }
+</style>
+
+<script>
+  const popup = document.querySelector<HTMLElement>('[data-newsletter-popup]')!;
+  const form = popup.querySelector<HTMLFormElement>('form')!;
+  const status = popup.querySelector<HTMLElement>('[data-newsletter-status]')!;
+  const interval = 12 * 60 * 60 * 1000;
+  const dismissedKey = 'wokiee-newsletter-dismissed-at';
+  const subscribedKey = 'wokiee-newsletter-subscribed';
+  let dismissedAt = 0;
+  let subscribed = false;
+  let dismissTimer: ReturnType<typeof setTimeout>;
+  let reminderTimer: ReturnType<typeof setTimeout>;
+  const updateReminder = () => {
+    clearTimeout(reminderTimer);
+    try {
+      subscribed = subscribed || localStorage.getItem(subscribedKey) === '1';
+      dismissedAt = Math.max(dismissedAt, Number(localStorage.getItem(dismissedKey)) || 0);
+    } catch {}
+    if (subscribed) return;
+    const remaining = dismissedAt + interval - Date.now();
+    if (remaining > 0) {
+      reminderTimer = setTimeout(updateReminder, remaining);
+      return;
+    }
+    popup.removeAttribute('data-closing');
+    popup.hidden = false;
+  };
+  const dismiss = () => {
+    clearTimeout(dismissTimer);
+    if (!subscribed) {
+      dismissedAt = Date.now();
+      try { localStorage.setItem(dismissedKey, String(dismissedAt)); } catch {}
+      clearTimeout(reminderTimer);
+      reminderTimer = setTimeout(updateReminder, interval);
+    }
+    if (popup.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+    popup.setAttribute('data-closing', '');
+    setTimeout(() => { popup.hidden = true; }, 350);
+  };
+  updateReminder();
+  window.addEventListener('storage', (event) => {
+    if (event.key === subscribedKey && event.newValue === '1') {
+      subscribed = true;
+      clearTimeout(reminderTimer);
+      if (!popup.hidden) dismiss();
+    } else if (event.key === dismissedKey && event.newValue) {
+      dismissedAt = Number(event.newValue) || 0;
+      if (!popup.hidden) {
+        popup.hidden = true;
+        popup.removeAttribute('data-closing');
+      }
+      updateReminder();
+    }
+  });
+  popup.querySelector('[data-newsletter-close]')!.addEventListener('click', dismiss);
+  popup.addEventListener('keydown', (event) => { if (event.key === 'Escape') dismiss(); });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    if (button.disabled) return;
+    button.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    status.textContent = '';
+    status.removeAttribute('data-error');
+    try {
+      const response = await fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Please try again.');
+      status.textContent = 'Thanks for subscribing';
+      subscribed = true;
+      clearTimeout(reminderTimer);
+      try { localStorage.setItem(subscribedKey, '1'); } catch {}
+      form.querySelector<HTMLInputElement>('[name="email"]')!.readOnly = true;
+      dismissTimer = setTimeout(dismiss, 3000);
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'Please try again.';
+      status.setAttribute('data-error', '');
+      button.disabled = false;
+    } finally { form.removeAttribute('aria-busy'); }
+  });
+</script>

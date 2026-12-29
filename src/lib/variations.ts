@@ -4,6 +4,8 @@ export interface VariationChoice {
   id: number;
   price: string;
   stockStatus: string;
+  stockQuantity?: number | null;
+  manageStock?: string | null;
   attributes: Record<string, string>;
   images: NonNullable<Variation['images']>;
 }
@@ -20,6 +22,8 @@ export function getVariationGroups(product: Product) {
     id: variation.databaseId,
     price: variation.price,
     stockStatus: variation.stockStatus,
+    stockQuantity: variation.stockQuantity,
+    manageStock: variation.manageStock,
     attributes: Object.fromEntries(variation.attributes.nodes.map((attribute) => [normalizeAttributeName(attribute.name), attribute.value || ''])),
     images: variation.images || [],
   }));
