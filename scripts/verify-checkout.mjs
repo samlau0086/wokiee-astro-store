@@ -408,6 +408,8 @@ try {
       assert.equal(reviewPanelBox.width, cartPanelBox.width);
     }
     assert.equal(new URL(page.url()).searchParams.get('step'), 'review');
+    const reviewAddressLines = (await page.locator('[data-review-address]').innerText()).split('\n');
+    assert.deepEqual(reviewAddressLines.slice(-2), ['+1 555-0100', 'shopper@example.net']);
     await page.goBack();
     await page.locator('[data-checkout-panel="2"]').waitFor({ state: 'visible' });
     await page.goForward();

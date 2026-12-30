@@ -750,6 +750,7 @@ if (app) {
       shipping.address_2,
       [shipping.city, shipping.state, shipping.postcode].filter(Boolean).join(', '),
       countryData.countries[shipping.country || ''] || shipping.country,
+      shipping.phone,
       (deliveryForm.elements.namedItem('email') as HTMLInputElement).value,
     ].filter(Boolean).join('\n');
     const selected = cart.payment_methods?.find((method) => method === selectedPayment);
