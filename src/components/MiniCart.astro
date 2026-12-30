@@ -1,5 +1,6 @@
 ---
 import CartContent from './CartContent.astro';
+import { Trash2 } from '@lucide/astro';
 ---
 <div id="mini-cart" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Cart">
   <div class="absolute inset-0 bg-black/40" onclick="closeDrawer('mini-cart')"></div>
@@ -9,5 +10,6 @@ import CartContent from './CartContent.astro';
       <button onclick="closeDrawer('mini-cart')" aria-label="Close cart" class="text-xl p-2">×</button>
     </div>
     <CartContent drawer />
+    <template id="mini-cart-remove-icon"><Trash2 size={20} aria-hidden="true" /></template>
   </div>
 </div>

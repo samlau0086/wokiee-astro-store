@@ -1,0 +1,193 @@
+---
+import '../styles/checkout.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { ChevronDown, LockKeyhole } from '@lucide/astro';
+---
+<BaseLayout title="Checkout — Wokiee">
+  <section class="site-container checkout-page" data-checkout-app aria-busy="true">
+    <template id="address-select-chevron"><ChevronDown size={16} aria-hidden="true" /></template>
+    <Breadcrumb items={[{ label: 'Cart', href: '/cart' }, { label: 'Checkout' }]} />
+    <div class="checkout-heading">
+      <div>
+        <h1>Checkout</h1>
+      </div>
+    </div>
+    <ol class="checkout-steps" aria-label="Checkout progress">
+      <li data-step-indicator="0" aria-current="step"><span>1</span><b>Cart</b></li>
+      <li data-step-indicator="1"><span>2</span><b>Delivery</b></li>
+      <li data-step-indicator="2"><span>3</span><b>Payment</b></li>
+      <li data-step-indicator="3"><span>4</span><b>Review</b></li>
+    </ol>
+    <p class="checkout-status" data-checkout-status data-loading="true" role="status" aria-live="polite">Loading your cart…</p>
+    <div class="checkout-loading" data-checkout-loading role="status" aria-label="Loading checkout" aria-busy="true">
+      <div class="checkout-skeleton-layout" data-checkout-skeleton="0" aria-hidden="true">
+        <div class="checkout-skeleton-items">
+          {[0, 1].map(() => <div class="checkout-skeleton-item">
+            <span class="skeleton checkout-skeleton-thumb"></span>
+            <div class="skeleton-stack"><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line w-1/2"></span></div>
+            <span class="skeleton skeleton-line checkout-skeleton-price"></span>
+          </div>)}
+        </div>
+        <div class="checkout-skeleton-summary skeleton-stack">
+          <span class="skeleton skeleton-heading"></span>
+          {[0, 1, 2].map(() => <span class="skeleton skeleton-line"></span>)}
+          <span class="skeleton skeleton-field"></span>
+        </div>
+      </div>
+      <div class="checkout-skeleton-delivery" data-checkout-skeleton="1" aria-hidden="true" hidden>
+        <span class="skeleton skeleton-heading"></span>
+        <div class="checkout-skeleton-fields">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map(() => <div class="skeleton-stack"><span class="skeleton skeleton-line w-1/2"></span><span class="skeleton skeleton-field"></span></div>)}
+        </div>
+        <span class="skeleton skeleton-button checkout-skeleton-action"></span>
+      </div>
+      <div class="checkout-skeleton-payment" data-checkout-skeleton="2" aria-hidden="true" hidden>
+        <span class="skeleton skeleton-heading"></span>
+        <div class="skeleton-stack">
+          {[0, 1, 2].map(() => <span class="skeleton checkout-skeleton-option"></span>)}
+        </div>
+        <span class="skeleton skeleton-line w-1/4 checkout-skeleton-note-label"></span>
+        <span class="skeleton checkout-skeleton-note"></span>
+      </div>
+      <div class="checkout-skeleton-review" data-checkout-skeleton="3" aria-hidden="true" hidden>
+        <div class="skeleton-stack">
+          <span class="skeleton skeleton-heading"></span>
+          <span class="skeleton checkout-skeleton-review-block"></span>
+          <span class="skeleton checkout-skeleton-review-block"></span>
+        </div>
+        <div class="checkout-skeleton-summary skeleton-stack">
+          <span class="skeleton skeleton-heading"></span>
+          {[0, 1, 2, 3].map(() => <span class="skeleton skeleton-line"></span>)}
+        </div>
+      </div>
+    </div>
+    <div class="checkout-content" data-checkout-content hidden>
+      <section class="checkout-panel" data-checkout-panel="0" aria-labelledby="checkout-cart-title">
+        <div class="checkout-panel-heading">
+          <div><p class="checkout-eyebrow">Step 1 of 4</p><h2 id="checkout-cart-title">Your cart</h2></div>
+          <a href="/shop">Continue shopping</a>
+        </div>
+        <div class="checkout-cart-layout">
+          <div class="checkout-items" data-checkout-items></div>
+          <aside class="checkout-summary" aria-label="Order summary">
+            <h3>Order summary</h3>
+            <dl>
+              <div><dt>Subtotal</dt><dd data-checkout-subtotal>—</dd></div>
+              <div><dt>Discount</dt><dd data-checkout-discount>—</dd></div>
+              <div data-checkout-shipping-row hidden><dt>Delivery</dt><dd data-checkout-shipping>—</dd></div>
+              <div data-checkout-tax-row hidden><dt>Tax</dt><dd data-checkout-tax>—</dd></div>
+              <div class="checkout-total"><dt>Total</dt><dd data-checkout-total>—</dd></div>
+            </dl>
+            <p>Delivery and tax are confirmed with your address.</p>
+          </aside>
+        </div>
+        <div class="checkout-actions checkout-cart-actions">
+          <a class="checkout-button checkout-button-secondary" href="/cart"><span aria-hidden="true">←</span> Return to cart</a>
+          <button class="checkout-button checkout-button-primary" type="button" data-next-step>Continue to delivery <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="checkout-panel" data-checkout-panel="1" aria-labelledby="checkout-delivery-title" hidden>
+        <div class="checkout-panel-heading">
+          <div><p class="checkout-eyebrow">Step 2 of 4</p><h2 id="checkout-delivery-title">Delivery details</h2></div>
+          <span class="checkout-secure">Your details stay private</span>
+        </div>
+        <form data-delivery-form novalidate>
+          <fieldset class="checkout-fields">
+            <legend>Contact information</legend>
+            <label class="checkout-field"><span>Email address</span><input name="email" type="email" autocomplete="email" required /></label>
+            <label class="checkout-field"><span>Phone number</span><input name="phone" type="tel" autocomplete="tel" /></label>
+          </fieldset>
+          <fieldset class="checkout-fields">
+            <legend>Delivery address</legend>
+            <label class="checkout-field"><span>First name</span><input name="first_name" autocomplete="shipping given-name" required /></label>
+            <label class="checkout-field"><span>Last name</span><input name="last_name" autocomplete="shipping family-name" required /></label>
+            <label class="checkout-field checkout-field-wide"><span>Company <span class="checkout-optional">Optional</span></span><input name="company" autocomplete="organization" /></label>
+            <label class="checkout-field checkout-field-wide"><span>Street address</span><input name="address_1" autocomplete="shipping address-line1" required /></label>
+            <label class="checkout-field checkout-field-wide"><span>Apartment, suite, etc. <span class="checkout-optional">Optional</span></span><input name="address_2" autocomplete="shipping address-line2" /></label>
+            <label class="checkout-field"><span>Country or region</span><select name="country" autocomplete="shipping country" required></select></label>
+            <label class="checkout-field"><span>State or province</span><input name="state" autocomplete="shipping address-level1" required /></label>
+            <label class="checkout-field"><span>City</span><input name="city" autocomplete="shipping address-level2" required /></label>
+            <label class="checkout-field"><span>Postal code</span><input name="postcode" autocomplete="shipping postal-code" required /></label>
+          </fieldset>
+          <label class="checkout-check"><input type="checkbox" name="billing_same" checked /><span>Billing address is the same as delivery</span></label>
+          <fieldset class="checkout-fields checkout-billing-fields" data-billing-fields hidden>
+            <legend>Billing address</legend>
+            <label class="checkout-field"><span>First name</span><input name="billing_first_name" autocomplete="billing given-name" /></label>
+            <label class="checkout-field"><span>Last name</span><input name="billing_last_name" autocomplete="billing family-name" /></label>
+            <label class="checkout-field checkout-field-wide"><span>Street address</span><input name="billing_address_1" autocomplete="billing address-line1" /></label>
+            <label class="checkout-field checkout-field-wide"><span>Apartment, suite, etc. <span class="checkout-optional">Optional</span></span><input name="billing_address_2" autocomplete="billing address-line2" /></label>
+            <label class="checkout-field"><span>Country or region</span><select name="billing_country" autocomplete="billing country"></select></label>
+            <label class="checkout-field"><span>State or province</span><input name="billing_state" autocomplete="billing address-level1" /></label>
+            <label class="checkout-field"><span>City</span><input name="billing_city" autocomplete="billing address-level2" /></label>
+            <label class="checkout-field"><span>Postal code</span><input name="billing_postcode" autocomplete="billing postal-code" /></label>
+          </fieldset>
+          <p data-address-save-status role="status"></p>
+          <div class="checkout-delivery-options" data-delivery-options hidden>
+            <h3>Delivery method</h3>
+            <div data-shipping-rates></div>
+          </div>
+          <div class="checkout-actions">
+            <button class="checkout-button checkout-button-secondary" type="button" data-previous-step><span aria-hidden="true">←</span> Back to cart</button>
+            <button class="checkout-button checkout-button-primary" type="submit">Continue to payment <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="checkout-panel" data-checkout-panel="2" aria-labelledby="checkout-payment-title" hidden>
+        <div class="checkout-panel-heading">
+          <div><p class="checkout-eyebrow">Step 3 of 4</p><h2 id="checkout-payment-title">Payment method</h2></div>
+          <span class="checkout-secure"><LockKeyhole size={16} aria-hidden="true" /> Secure checkout</span>
+        </div>
+        <form data-payment-form>
+          <fieldset class="checkout-payment-options">
+            <legend>Choose a payment method</legend>
+            <div data-payment-options></div>
+          </fieldset>
+          <label class="checkout-field checkout-note"><span>Order note <span class="checkout-optional">Optional</span></span><textarea name="customer_note" rows="3" maxlength="500"></textarea></label>
+          <div class="checkout-actions">
+            <button class="checkout-button checkout-button-secondary" type="button" data-previous-step><span aria-hidden="true">←</span> Back to delivery</button>
+            <button class="checkout-button checkout-button-primary" type="submit">Review order <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="checkout-panel" data-checkout-panel="3" aria-labelledby="checkout-confirm-title" hidden>
+        <div class="checkout-panel-heading">
+          <div><p class="checkout-eyebrow">Step 4 of 4</p><h2 id="checkout-confirm-title">Review your order</h2></div>
+        </div>
+        <div class="checkout-review-grid">
+          <div class="checkout-review-details">
+            <section><h3>Delivery</h3><p data-review-delivery></p><p data-review-address></p></section>
+            <section class="checkout-review-payment">
+              <div class="checkout-review-payment-heading"><h3>Payment</h3><LockKeyhole size={18} aria-hidden="true" /></div>
+              <p data-review-payment></p>
+              <div class="checkout-provider-payment" data-provider-payment hidden></div>
+            </section>
+            <div class="checkout-actions">
+              <button class="checkout-button checkout-button-secondary" type="button" data-previous-step><span aria-hidden="true">←</span> Back to payment</button>
+              <button class="checkout-button checkout-button-primary" type="button" data-place-order>Place order <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <aside class="checkout-review-order" aria-label="Order summary">
+            <h3>Order summary</h3>
+            <div data-review-items></div>
+            <dl><div><dt>Subtotal</dt><dd data-review-subtotal>—</dd></div><div><dt>Discount</dt><dd data-review-discount>—</dd></div><div data-review-shipping-row><dt>Delivery</dt><dd data-review-shipping>—</dd></div><div data-review-tax-row hidden><dt>Tax</dt><dd data-review-tax>—</dd></div><div class="checkout-total"><dt>Total</dt><dd data-review-total>—</dd></div></dl>
+          </aside>
+        </div>
+      </section>
+
+      <section class="checkout-panel checkout-confirmation" data-checkout-panel="4" aria-labelledby="checkout-success-title" hidden>
+        <div class="checkout-success-mark" aria-hidden="true">✓</div>
+        <p class="checkout-eyebrow">Order <span data-order-number></span></p>
+        <h2 id="checkout-success-title">Your order is confirmed</h2>
+        <p data-order-message>Your order has been received.</p>
+        <a class="checkout-button checkout-button-primary" href="/order-tracking" data-order-tracking>Track your order <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+  </section>
+  <script>
+    import '../scripts/checkout';
+  </script>
+</BaseLayout>

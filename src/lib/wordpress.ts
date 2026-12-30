@@ -187,8 +187,14 @@ export const cartFields = `
     itemCount
     nodes {
       key quantity total
-      product { node { databaseId name slug image { sourceUrl } } }
-      variation { node { name attributes { nodes { name value } } } }
+      product {
+        node {
+          databaseId name slug image { sourceUrl }
+          ... on SimpleProduct { price attributes { nodes { name options } } }
+          ... on VariableProduct { attributes { nodes { name options } } }
+        }
+      }
+      variation { node { name price attributes { nodes { name value } } } }
     }
   }
 `;

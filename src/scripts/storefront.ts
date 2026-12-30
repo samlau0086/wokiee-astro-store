@@ -4,8 +4,16 @@ interface CartItem {
   key: string;
   quantity: number;
   total: string;
-  product: { node: { name: string; slug: string; image?: { sourceUrl: string } } };
-  variation?: { node?: { name: string } };
+  product: {
+    node: {
+      name: string;
+      slug: string;
+      image?: { sourceUrl: string };
+      price?: string;
+      attributes?: { nodes: { name: string; options?: string[] }[] };
+    };
+  };
+  variation?: { node?: { name: string; price?: string; attributes?: { nodes: { name: string; value: string }[] } } };
 }
 declare global {
   interface Window {
@@ -82,6 +90,61 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, content = '', cl
   return node;
 }
 
+function priceNumber(value: string) {
+  const match = value.match(/-?\d[\d.,\s]*/);
+  if (!match) return null;
+  const number = match[0].replace(/\s/g, '');
+  const lastDot = number.lastIndexOf('.');
+  const lastComma = number.lastIndexOf(',');
+  const decimalPosition = Math.max(lastDot, lastComma);
+  const decimalDigits = number.length - decimalPosition - 1;
+  const decimalSeparator = decimalDigits > 0 && decimalDigits <= 2
+    ? number[decimalPosition]
+    : '';
+  const normalized = [...number].filter((character, index) => {
+    if (character !== '.' && character !== ',') return true;
+    return character === decimalSeparator && index === decimalPosition;
+  }).join('');
+  const normalizedAmount = decimalSeparator ? normalized.replace(decimalSeparator, '.') : normalized;
+  const amount = Number(normalizedAmount);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+function formatPriceLike(value: number, source: string) {
+  const match = source.match(/-?\d[\d.,\s]*/);
+  if (!match) return value.toFixed(2);
+  const formatted = new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+  return source.replace(match[0], formatted);
+}
+
+function updateShippingProgress(view: HTMLElement) {
+  const scope = view.closest<HTMLElement>('.cart-page') || view;
+  const label = scope.querySelector<HTMLElement>('[data-cart-shipping-label]');
+  const progress = scope.querySelector<HTMLElement>('[data-cart-shipping-progress]');
+  const track = scope.querySelector<HTMLElement>('.cart-shipping-track');
+  const subtotalText = text(cart!.subtotal);
+  const subtotal = priceNumber(subtotalText);
+  if (!label || !progress || !track || subtotal === null) return;
+  const threshold = 50;
+  const percent = Math.min(100, Math.max(0, subtotal / threshold * 100));
+  const remaining = Math.max(0, threshold - subtotal);
+  progress.style.width = `${percent}%`;
+  track.setAttribute('aria-valuenow', String(Math.min(threshold, subtotal)));
+  label.textContent = remaining > 0
+    ? `Spend ${formatPriceLike(remaining, subtotalText)} more to get free shipping`
+    : "You've unlocked free shipping";
+}
+
+function updateCheckoutAvailability(view: HTMLElement) {
+  const checkoutButton = view.querySelector<HTMLButtonElement>('[data-checkout]');
+  if (!checkoutButton) return;
+  const termsAccepted = view.querySelector<HTMLInputElement>('[data-cart-terms]')?.checked ?? true;
+  checkoutButton.disabled = busy || !cart?.contents.itemCount || !termsAccepted;
+}
+
 function renderCart() {
   if (!cart) return;
   document.querySelectorAll('[data-cart-count]').forEach((node) => {
@@ -92,41 +155,81 @@ function renderCart() {
     loading.hidden = true;
     loading.replaceChildren();
     loading.removeAttribute('aria-busy');
-    view.querySelector('[data-cart-subtotal]')!.textContent = text(cart!.subtotal);
-    view.querySelector('[data-cart-discount]')!.textContent = text(cart!.discountTotal);
-    view.querySelector('[data-cart-total]')!.textContent = text(cart!.total);
-    view.querySelector<HTMLButtonElement>('[data-checkout]')!.disabled = busy || !cart!.contents.itemCount;
+    view.querySelectorAll<HTMLElement>('[data-cart-content]').forEach((content) => {
+      content.hidden = false;
+    });
+    const subtotal = view.querySelector<HTMLElement>('[data-cart-subtotal]');
+    const discount = view.querySelector<HTMLElement>('[data-cart-discount]');
+    const total = view.querySelector<HTMLElement>('[data-cart-total]');
+    if (subtotal) subtotal.textContent = text(cart!.subtotal);
+    if (discount) discount.textContent = text(cart!.discountTotal);
+    if (total) total.textContent = text(cart!.total);
+    updateCheckoutAvailability(view);
+    updateShippingProgress(view);
     const items = view.querySelector('[data-cart-items]')!;
     items.replaceChildren();
-    if (!cart!.contents.nodes.length) items.append(element('p', 'Your cart is empty.', 'text-base text-gray-500'));
+    view.dataset.cartEmpty = String(!cart!.contents.nodes.length);
+    if (!cart!.contents.nodes.length) items.append(element('p', 'Your cart is empty.', 'cart-empty-message'));
+    const drawer = view.classList.contains('cart-view-drawer');
+    const removeIcon = drawer ? document.querySelector<HTMLTemplateElement>('#mini-cart-remove-icon') : null;
     for (const item of cart!.contents.nodes) {
-      const row = element('div', '', 'flex gap-4 border-b pb-4');
+      const row = element('div', '', 'cart-item');
       const product = item.product.node;
-      if (product.image) {
-        const image = element('img', '', 'w-16 h-20 object-cover rounded');
+      const productCell = element('div', '', 'cart-item-product');
+      if (product.image?.sourceUrl) {
+        const image = element('img', '', 'cart-item-image');
         image.src = product.image.sourceUrl;
         image.alt = product.name;
-        row.append(image);
+        productCell.append(image);
+      } else if (drawer) {
+        productCell.append(element('div', '', 'cart-item-image'));
       }
-      const detail = element('div', '', 'flex-1 min-w-0 space-y-2 text-base');
-      const link = element('a', item.variation?.node?.name || product.name, 'font-semibold');
+      const detail = element('div', '', 'cart-item-details');
+      if (drawer) {
+        const brand = product.attributes?.nodes
+          .find((attribute) => /^(pa_)?(brand|manufacturer)$/i.test(attribute.name))?.options?.join(', ');
+        if (brand) detail.append(element('p', brand, 'cart-drawer-item-brand'));
+      }
+      const link = element('a', product.name, 'cart-item-name');
       link.href = `/product/${encodeURIComponent(product.slug)}`;
-      detail.append(link, element('p', item.total));
-      const controls = element('div', '', 'flex items-center gap-3');
-      const minus = element('button', '−', 'border rounded px-3 py-1');
+      detail.append(link);
+      if (drawer) {
+        const unitPrice = item.variation?.node?.price || product.price;
+        if (unitPrice) detail.append(element('p', unitPrice, 'cart-drawer-item-unit'));
+      }
+      for (const attribute of item.variation?.node?.attributes?.nodes || []) {
+        if (attribute.value) detail.append(element('p', `${attribute.name}: ${attribute.value}`, 'cart-item-variation'));
+      }
+      productCell.append(detail);
+      const controls = element('div', '', 'cart-item-quantity');
+      const minus = element('button', '−');
       minus.ariaLabel = 'Decrease quantity';
+      minus.type = 'button';
       minus.disabled = busy;
       minus.onclick = () => void act({ action: 'update', key: item.key, quantity: item.quantity - 1 });
-      const plus = element('button', '+', 'border rounded px-3 py-1');
+      const plus = element('button', '+');
       plus.ariaLabel = 'Increase quantity';
+      plus.type = 'button';
       plus.disabled = busy;
       plus.onclick = () => void act({ action: 'update', key: item.key, quantity: item.quantity + 1 });
-      const remove = element('button', 'Remove', 'text-gray-500 underline');
+      const remove = element('button', '×', 'cart-item-remove');
       remove.disabled = busy;
+      remove.type = 'button';
+      remove.ariaLabel = 'Remove';
       remove.onclick = () => void act({ action: 'update', key: item.key, quantity: 0 });
-      controls.append(minus, element('span', String(item.quantity)), plus, remove);
-      detail.append(controls);
-      row.append(detail);
+      controls.append(minus, element('span', String(item.quantity)), plus);
+      const lineTotal = element('strong', item.total, 'cart-item-price');
+      lineTotal.setAttribute('aria-label', `Item total ${text(item.total)}`);
+      if (drawer) {
+        if (removeIcon) remove.replaceChildren(removeIcon.content.cloneNode(true));
+        remove.title = 'Remove';
+        const actions = element('div', '', 'cart-drawer-item-actions');
+        actions.append(controls, remove);
+        detail.append(actions, lineTotal);
+        row.append(productCell);
+      } else {
+        row.append(productCell, controls, lineTotal, remove);
+      }
       items.append(row);
     }
     const coupons = view.querySelector('[data-cart-coupons]')!;
@@ -136,6 +239,10 @@ function renderCart() {
       remove.disabled = busy;
       remove.onclick = () => void act({ action: 'removeCoupon', code: coupon.code });
       coupons.append(remove);
+    }
+    const note = view.querySelector<HTMLTextAreaElement>('[data-cart-note]');
+    if (note && note.value !== sessionStorage.getItem('cart-order-note')) {
+      note.value = sessionStorage.getItem('cart-order-note') || '';
     }
   });
 }
@@ -429,6 +536,15 @@ document.querySelectorAll<HTMLFormElement>('[data-coupon-form]').forEach((form) 
 });
 document.querySelectorAll<HTMLButtonElement>('[data-checkout]').forEach((button) => {
   button.onclick = () => void act({ action: 'checkout' });
+});
+document.querySelectorAll<HTMLInputElement>('[data-cart-terms]').forEach((input) => {
+  input.addEventListener('change', () => {
+    const view = input.closest<HTMLElement>('[data-cart-view]');
+    if (view) updateCheckoutAvailability(view);
+  });
+});
+document.querySelectorAll<HTMLTextAreaElement>('[data-cart-note]').forEach((note) => {
+  note.addEventListener('input', () => sessionStorage.setItem('cart-order-note', note.value));
 });
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {

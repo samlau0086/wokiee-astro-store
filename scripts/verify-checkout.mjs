@@ -1,0 +1,348 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const baseURL = process.env.STOREFRONT_URL || 'http://127.0.0.1:4322';
+const errors = [];
+const countries = {
+  countries: { US: 'United States', FR: 'France', CN: 'China' },
+  states: { US: { CA: 'California', NY: 'New York' }, FR: {}, CN: { GD: 'Guangdong / 广东' } },
+};
+const item = {
+  key: 'test-item-key',
+  name: 'Everyday Canvas Backpack',
+  quantity: 2,
+  images: [{ src: 'https://store.local/wp-content/uploads/backpack.jpg', alt: 'Canvas backpack' }],
+  prices: { price: '4850' },
+  variation: { attributes: [{ name: 'Color', value: 'Black' }] },
+};
+const cart = {
+  items: [item],
+  items_count: 2,
+  needs_shipping: true,
+  needs_payment: true,
+  has_calculated_shipping: false,
+  billing_address: { country: 'US', email: '', phone: '' },
+  shipping_address: { country: 'US' },
+  shipping_rates: [],
+  payment_methods: ['bacs', 'cod'],
+  totals: {
+    currency_code: 'USD',
+    currency_minor_unit: 2,
+    total_items: '9700',
+    total_discount: '0',
+    total_shipping: '0',
+    total_tax: '0',
+    total_price: '9700',
+  },
+};
+const checkout = {
+  order_id: 0,
+  order_number: '0',
+  payment_method: 'bacs',
+  billing_address: cart.billing_address,
+  shipping_address: cart.shipping_address,
+  __experimentalCart: structuredClone(cart),
+};
+const shippingRates = [{
+  package_id: 0,
+  name: 'Shipment',
+  shipping_rates: [
+    { rate_id: 'flat_rate:1', name: 'Standard delivery', price: '0', selected: false },
+    { rate_id: 'flat_rate:2', name: 'Express delivery', price: '3500', selected: false },
+  ],
+}];
+
+async function chooseAddressOption(page, field, query, code) {
+  const search = page.locator(`#address-${field}-search`);
+  await search.fill(query);
+  const option = page.locator(`#address-${field}-search-options [data-value="${code}"]`);
+  if (page.viewportSize().width < 600) await option.tap();
+  else await option.click();
+}
+
+try {
+  for (const { width, signedIn } of [
+    { width: 1440, signedIn: false },
+    { width: 390, signedIn: false },
+    { width: 320, signedIn: false },
+    { width: 390, signedIn: true },
+  ]) {
+    const context = await browser.newContext({
+      baseURL,
+      viewport: { width, height: 960 },
+      ignoreHTTPSErrors: true,
+      hasTouch: width < 600,
+    });
+    await context.addInitScript(() => {
+      sessionStorage.setItem('cart-order-note', 'Leave the package by the side door.');
+      localStorage.setItem('wokiee-newsletter-dismissed-at', String(Date.now()));
+    });
+    const page = await context.newPage();
+    page.on('pageerror', (error) => errors.push(error.message));
+    let liveCart = structuredClone(cart);
+    const storedAddress = {
+      id: 'stored-shipping', label: 'Home', first_name: 'Stored', last_name: 'Customer',
+      address_1: '8 Saved Street', address_2: '', company: '', country: 'US', state: 'NY',
+      city: 'New York', postcode: '10001', phone: '555-0199',
+    };
+    let addressBook = { version: 1, addresses: [storedAddress], shipping: storedAddress.id, billing: storedAddress.id };
+    let addressWrites = 0;
+    let releaseInitialCheckout;
+    const initialCheckoutGate = new Promise((resolve) => { releaseInitialCheckout = resolve; });
+    await context.route('**/api/checkout', async (route) => {
+      if (route.request().method() === 'GET') {
+        await initialCheckoutGate;
+        await route.fulfill({ json: { ...checkout, __experimentalCart: structuredClone(liveCart) } });
+        return;
+      }
+      const body = route.request().postDataJSON();
+      if (body.action === 'updateCustomer') {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        liveCart = {
+          ...liveCart,
+          ...body,
+          has_calculated_shipping: true,
+          shipping_rates: structuredClone(shippingRates),
+        };
+        await route.fulfill({ json: structuredClone(liveCart) });
+        return;
+      }
+      if (body.action === 'selectShippingRate') {
+        liveCart = {
+          ...liveCart,
+          totals: { ...liveCart.totals, total_shipping: '0', total_price: '9700' },
+          shipping_rates: shippingRates.map((shippingPackage) => ({
+            ...shippingPackage,
+            shipping_rates: shippingPackage.shipping_rates.map((rate) => ({
+              ...rate,
+              selected: rate.rate_id === body.rate_id,
+            })),
+          })),
+        };
+        await route.fulfill({ json: structuredClone(liveCart) });
+        return;
+      }
+      if (body.action === 'placeOrder') {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        assert.equal(body.payment_method, 'bacs');
+        assert.equal(body.expected_total, '9700');
+        assert.equal(body.billing_address.email, 'shopper@example.net');
+        assert.equal(body.customer_note, 'Leave the package by the side door.');
+        await route.fulfill({
+          json: {
+            order_number: '1042',
+            status: 'processing',
+            payment_result: { payment_status: 'success', redirect_url: null },
+          },
+        });
+        return;
+      }
+      await route.fulfill({ status: 400, json: { error: 'Unexpected checkout action.' } });
+    });
+    await context.route('**/api/account/**', async (route) => {
+      const action = new URL(route.request().url()).pathname.split('/').at(-1);
+      if (action === 'addresses') {
+        assert.equal(signedIn, true, 'Guests must not request the account address book');
+        await route.fulfill({ json: addressBook });
+        return;
+      }
+      if (action === 'address') {
+        assert.equal(signedIn, true);
+        const body = route.request().postDataJSON();
+        assert.equal(body.version, addressBook.version);
+        assert.equal(body.operation, 'save');
+        const saved = { ...body, id: body.id || `saved-${++addressWrites}` };
+        addressBook = {
+          version: addressBook.version + 1,
+          addresses: [...addressBook.addresses.filter((address) => address.id !== saved.id), saved],
+          shipping: body.default_shipping ? saved.id : addressBook.shipping,
+          billing: body.default_billing ? saved.id : addressBook.billing,
+        };
+        await route.fulfill({ json: addressBook });
+        return;
+      }
+      await route.fulfill({
+        json: action === 'countries' ? countries : {
+          user: signedIn ? { id: 42, email: 'shopper@example.net' } : null, registration: true,
+        },
+      });
+    });
+    await context.route('**/api/cart', async (route) => {
+      await route.fulfill({
+        json: {
+          cart: {
+            total: '$97.00',
+            subtotal: '$97.00',
+            discountTotal: '$0.00',
+            appliedCoupons: [],
+            contents: { itemCount: 2, nodes: [] },
+          },
+        },
+      });
+    });
+    await context.route('**/backpack.jpg', async (route) => {
+      await route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#d7dde7"/><path d="M34 47h52v54H34zM43 47V36a17 17 0 0 1 34 0v11" fill="#223d68" stroke="#17253e" stroke-width="5"/></svg>',
+      });
+    });
+
+    const directDelivery = width === 320;
+    await page.goto(directDelivery ? '/checkout?step=delivery' : '/checkout');
+    await page.locator(`[data-checkout-skeleton="${directDelivery ? 1 : 0}"]`).waitFor({ state: 'visible' });
+    await page.screenshot({ path: `.astro/checkout-${width}-loading.png`, fullPage: true });
+    releaseInitialCheckout();
+    if (directDelivery) {
+      await page.locator('[data-checkout-panel="1"]').waitFor({ state: 'visible' });
+      assert.equal(new URL(page.url()).searchParams.get('step'), 'delivery');
+      await page.getByRole('button', { name: 'Back to cart' }).click();
+    }
+    await page.locator('[data-checkout-panel="0"]').waitFor({ state: 'visible' });
+    assert.equal(new URL(page.url()).searchParams.get('step'), 'cart');
+    assert.equal(await page.locator('[data-checkout-loading]').isVisible(), false);
+    assert.equal(await page.locator('.checkout-item').count(), 1);
+    const firstStepActions = page.locator('[data-checkout-panel="0"] .checkout-actions');
+    const cartPanelBox = await page.locator('[data-checkout-panel="0"]').boundingBox();
+    const continueButton = firstStepActions.locator('[data-next-step]');
+    const returnToCart = firstStepActions.getByRole('link', { name: 'Return to cart' });
+    assert.equal(await returnToCart.getAttribute('href'), '/cart');
+    assert.ok(await returnToCart.evaluate((link, button) => (
+      link.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING
+    ), await continueButton.elementHandle()));
+    assert.ok(await returnToCart.evaluate((link) => link.classList.contains('checkout-button-secondary')));
+    assert.match(await returnToCart.textContent(), /^\s*←\s*Return to cart\s*$/);
+    const returnBox = await returnToCart.boundingBox();
+    const continueBox = await continueButton.boundingBox();
+    if (width > 600) assert.ok(returnBox.x < continueBox.x);
+    else assert.ok(returnBox.y < continueBox.y);
+    await mkdir('.astro', { recursive: true });
+    await page.screenshot({ path: `.astro/checkout-${width}-cart.png`, fullPage: true });
+    await page.locator('[data-next-step]').click();
+    await page.locator('[data-checkout-panel="1"]').waitFor({ state: 'visible' });
+    const deliveryPanelBox = await page.locator('[data-checkout-panel="1"]').boundingBox();
+    if (width > 760) {
+      assert.equal(deliveryPanelBox.x, cartPanelBox.x);
+      assert.equal(deliveryPanelBox.width, cartPanelBox.width);
+    }
+    assert.equal(new URL(page.url()).searchParams.get('step'), 'delivery');
+    await page.goBack();
+    await page.locator('[data-checkout-panel="0"]').waitFor({ state: 'visible' });
+    assert.equal(new URL(page.url()).searchParams.get('step'), 'cart');
+    await page.goForward();
+    await page.locator('[data-checkout-panel="1"]').waitFor({ state: 'visible' });
+    const delivery = page.locator('[data-delivery-form]');
+    if (signedIn) {
+      assert.equal(await delivery.locator('[name="first_name"]').inputValue(), 'Stored');
+      assert.equal(await delivery.locator('[name="state"]').inputValue(), 'NY');
+      assert.equal(await delivery.locator('[name="email"]').inputValue(), 'shopper@example.net');
+      assert.equal(await delivery.locator('[name="phone"]').inputValue(), '555-0199');
+    }
+    const countrySearch = delivery.locator('#address-country-search');
+    await countrySearch.fill('no-such-country');
+    await delivery.locator('.address-select-empty:visible').waitFor();
+    await countrySearch.press('Escape');
+    await chooseAddressOption(page, 'country', 'France', 'FR');
+    assert.equal(await delivery.locator('select[name="state"]').count(), 0);
+    await delivery.locator('input[name="state"]').fill('Île-de-France');
+    await chooseAddressOption(page, 'country', 'CN', 'CN');
+    assert.equal(await delivery.locator('[name="state"]').inputValue(), '');
+    await chooseAddressOption(page, 'state', '广东', 'GD');
+    await countrySearch.fill('united');
+    await countrySearch.press('Enter');
+    assert.equal(await delivery.locator('[name="country"]').inputValue(), 'US');
+    const stateSearch = delivery.locator('#address-state-search');
+    assert.equal(await stateSearch.evaluate((input) => input.checkValidity()), false);
+    await stateSearch.fill('new y');
+    await stateSearch.press('ArrowDown');
+    await stateSearch.press('Enter');
+    assert.equal(await delivery.locator('[name="state"]').inputValue(), 'NY');
+    await delivery.locator('[name="email"]').fill('shopper@example.net');
+    await delivery.locator('[name="phone"]').fill('555-0100');
+    await delivery.locator('[name="first_name"]').fill('Taylor');
+    await delivery.locator('[name="last_name"]').fill('Customer');
+    await delivery.locator('[name="address_1"]').fill('12 Market Street');
+    await chooseAddressOption(page, 'state', 'California', 'CA');
+    await delivery.locator('[name="city"]').fill('Oakland');
+    await delivery.locator('[name="postcode"]').fill('94612');
+    if (!signedIn) {
+      await delivery.locator('[name="billing_same"]').uncheck();
+      await delivery.locator('[name="billing_address_1"]').fill('99 Invoice Street');
+      await chooseAddressOption(page, 'billing_country', 'France', 'FR');
+      await delivery.locator('input[name="billing_state"]').fill('Île-de-France');
+      await chooseAddressOption(page, 'billing_country', 'US', 'US');
+      await chooseAddressOption(page, 'billing_state', 'NY', 'NY');
+      await page.reload();
+      await page.locator('[data-checkout-panel="1"]').waitFor({ state: 'visible' });
+      assert.equal(new URL(page.url()).searchParams.get('step'), 'delivery');
+      assert.equal(await delivery.locator('[name="address_1"]').inputValue(), '12 Market Street');
+      assert.equal(await delivery.locator('[name="state"]').inputValue(), 'CA');
+      assert.equal(await delivery.locator('[name="email"]').inputValue(), 'shopper@example.net');
+      assert.equal(await delivery.locator('[name="phone"]').inputValue(), '555-0100');
+      assert.equal(await delivery.locator('[name="billing_same"]').isChecked(), false);
+      assert.equal(await delivery.locator('[name="billing_address_1"]').inputValue(), '99 Invoice Street');
+      assert.equal(await delivery.locator('#address-country-search').inputValue(), 'United States');
+      assert.equal(await delivery.locator('#address-state-search').inputValue(), 'California');
+      assert.equal(await delivery.locator('#address-billing_state-search').inputValue(), 'New York');
+      await delivery.locator('[name="billing_same"]').check();
+    }
+    await page.getByRole('button', { name: /Continue to payment/ }).click();
+    await page.locator('[data-checkout-skeleton="1"]').waitFor({ state: 'visible' });
+    await page.locator('.checkout-rate input').first().waitFor({ state: 'visible' });
+    if (signedIn) {
+      assert.equal(addressWrites, 1);
+      assert.equal(addressBook.shipping, addressBook.billing);
+      assert.equal(addressBook.addresses.find((address) => address.id === addressBook.shipping).address_1, '12 Market Street');
+      assert.equal(await page.evaluate(() => localStorage.getItem('wokiee-guest-checkout-addresses')), null);
+    }
+    assert.equal(await page.locator('[data-payment-form] [name="customer_note"]').inputValue(), 'Leave the package by the side door.');
+    await page.screenshot({ path: `.astro/checkout-${width}-delivery.png`, fullPage: true });
+    await page.locator('.checkout-rate input').first().check();
+    await page.getByRole('button', { name: /Continue to payment/ }).click();
+    await page.locator('[data-checkout-panel="2"]').waitFor({ state: 'visible' });
+    const paymentPanelBox = await page.locator('[data-checkout-panel="2"]').boundingBox();
+    if (width > 760) {
+      assert.equal(paymentPanelBox.x, cartPanelBox.x);
+      assert.equal(paymentPanelBox.width, cartPanelBox.width);
+    }
+    assert.equal(new URL(page.url()).searchParams.get('step'), 'payment');
+    await page.screenshot({ path: `.astro/checkout-${width}-payment.png`, fullPage: true });
+    await page.getByRole('button', { name: /Review order/ }).click();
+    await page.locator('[data-checkout-panel="3"]').waitFor({ state: 'visible' });
+    const reviewPanelBox = await page.locator('[data-checkout-panel="3"]').boundingBox();
+    if (width > 760) {
+      assert.equal(reviewPanelBox.x, cartPanelBox.x);
+      assert.equal(reviewPanelBox.width, cartPanelBox.width);
+    }
+    assert.equal(new URL(page.url()).searchParams.get('step'), 'review');
+    await page.goBack();
+    await page.locator('[data-checkout-panel="2"]').waitFor({ state: 'visible' });
+    await page.goForward();
+    await page.locator('[data-checkout-panel="3"]').waitFor({ state: 'visible' });
+    await page.screenshot({ path: `.astro/checkout-${width}-review.png`, fullPage: true });
+    assert.match(await page.locator('[data-review-payment]').innerText(), /Direct bank transfer/);
+    await page.locator('[data-place-order]').click();
+    await page.locator('[data-checkout-skeleton="3"]').waitFor({ state: 'visible' });
+    await page.locator('[data-checkout-panel="4"]').waitFor({ state: 'visible' });
+    assert.equal(new URL(page.url()).searchParams.get('step'), 'complete');
+    assert.match(await page.locator('[data-order-number]').innerText(), /1042/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `checkout must not overflow at ${width}px`);
+    await page.screenshot({ path: `.astro/checkout-${width}.png`, fullPage: true });
+    const trackingLink = page.getByRole('link', { name: 'Track your order' });
+    assert.equal(await trackingLink.getAttribute('href'), '/order-tracking?order=1042');
+    await trackingLink.click();
+    await page.locator('#account-tracking-form').waitFor({ state: 'visible' });
+    assert.equal(new URL(page.url()).pathname, '/order-tracking');
+    assert.equal(await page.locator('#account-tracking-form [name="order"]').inputValue(), '1042');
+    assert.equal(await page.locator('#account-tracking-form [name="email"]').isVisible(), !signedIn);
+    if (!signedIn) {
+      assert.equal(await page.locator('#account-tracking-form [name="email"]').inputValue(), 'shopper@example.net');
+    }
+    await context.close();
+  }
+  assert.deepEqual(errors, []);
+  console.log('Checkout UI passed at 1440px, 390px and 320px. Search dropdowns, manual states, address persistence, delivery, payment, confirmation and overflow checks passed.');
+} finally {
+  await browser.close();
+}

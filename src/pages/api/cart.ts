@@ -57,12 +57,11 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
         }`, { input: { codes: [input.code] } }, cookies);
         break;
       case 'checkout': {
-        const data = await graphql<{ customer: { checkoutUrl: string }; cart: { contents: { itemCount: number } } }>(
-          'query Checkout { customer { checkoutUrl } cart { contents { itemCount } } }', {}, cookies,
+        const data = await graphql<{ cart: { contents: { itemCount: number } } }>(
+          'query Checkout { cart { contents { itemCount } } }', {}, cookies,
         );
         if (!data.cart.contents.itemCount) throw new Error('Your cart is empty.');
-        if (!data.customer.checkoutUrl) throw new Error('Checkout is unavailable.');
-        return new Response(JSON.stringify({ checkoutUrl: data.customer.checkoutUrl }), { headers });
+        return new Response(JSON.stringify({ checkoutUrl: '/checkout?step=delivery' }), { headers });
       }
       default:
         throw new Error('Unsupported cart action.');

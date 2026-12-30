@@ -1,13 +1,21 @@
 ---
+import { ArrowLeft, Truck } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CartContent from '../components/CartContent.astro';
 ---
-<BaseLayout title="Cart — Wokiee">
-  <section class="site-container py-10">
-    <div class="max-w-[852px]">
-    <a href="/shop" class="text-base text-brand-blue">Continue shopping</a>
-    <h1 class="text-3xl font-bold my-6">Cart</h1>
-    <CartContent />
+<BaseLayout title="Your Cart — Wokiee">
+  <section class="site-container cart-page">
+    <a href="/shop" class="cart-continue"><ArrowLeft size={18} strokeWidth={2} />Continue shopping</a>
+    <h1>Your Cart</h1>
+    <div class="cart-shipping" aria-live="polite">
+      <div class="cart-shipping-copy">
+        <Truck size={21} strokeWidth={1.8} aria-hidden="true" />
+        <span data-cart-shipping-label>Spend $50.00 to get free shipping</span>
+      </div>
+      <div class="cart-shipping-track" role="progressbar" aria-label="Free shipping progress" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
+        <span data-cart-shipping-progress></span>
+      </div>
     </div>
+    <CartContent />
   </section>
 </BaseLayout>

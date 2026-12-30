@@ -8,11 +8,14 @@ import MobileMenu from '../components/MobileMenu.astro';
 import SearchPopup from '../components/SearchPopup.astro';
 import ProductCardDialog from '../components/ProductCardDialog.astro';
 import NewsletterPopup from '../components/NewsletterPopup.astro';
+import MobileBottomNav from '../components/MobileBottomNav.astro';
 
 interface Props {
   title?: string;
 }
 const { title = 'Wokiee — All-in-One E-Commerce Store' } = Astro.props;
+const isCheckout = Astro.url.pathname === '/checkout';
+const isAccountPage = Astro.url.pathname === '/account' || Astro.url.pathname.startsWith('/account/') || Astro.url.pathname === '/order-tracking';
 ---
 
 <!doctype html>
@@ -26,18 +29,19 @@ const { title = 'Wokiee — All-in-One E-Commerce Store' } = Astro.props;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
-  <body data-page-kind={Astro.url.pathname.startsWith('/product/') ? 'product' : undefined} class="bg-white text-gray-900 font-sans antialiased flex flex-col min-h-screen">
+  <body data-page-kind={Astro.url.pathname.startsWith('/product/') ? 'product' : undefined} class:list={['bg-white text-gray-900 font-sans antialiased flex flex-col min-h-screen', { 'has-mobile-bottom-nav': !isCheckout }]}>
     <Header />
     <main class="flex-1">
       <slot />
     </main>
-    <Footer />
+    {!isCheckout && <Footer />}
+    {!isCheckout && <MobileBottomNav />}
 
     <MiniCart />
     <MobileMenu />
     <SearchPopup />
     <ProductCardDialog />
-    <NewsletterPopup />
+    {!isCheckout && !isAccountPage && <NewsletterPopup />}
     <p id="store-status" role="status" aria-live="polite" class="hidden fixed bottom-5 left-4 right-4 mx-auto max-w-lg z-[60] rounded bg-black text-white p-4 text-base shadow-lg"></p>
     <script>
       import '../scripts/storefront';

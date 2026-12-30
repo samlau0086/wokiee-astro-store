@@ -102,7 +102,7 @@ final class Wokiee_Account {
 			return self::fail( 'Method not allowed.', 405 );
 		}
 		$data = $request->get_json_params() ?: [];
-		if ( in_array( $action, [ 'login', 'register', 'forgot-password', 'reset-password', 'tracking' ], true ) ) {
+		if ( in_array( $action, [ 'login', 'register', 'forgot-password', 'reset-password', 'verify-email', 'tracking' ], true ) ) {
 			$identity = strtolower( self::text( $data, $action === 'reset-password' ? 'login' : 'email' ) );
 			if ( $action === 'tracking' && get_current_user_id() && ! $identity ) {
 				$identity = 'customer-' . get_current_user_id();
@@ -110,7 +110,7 @@ final class Wokiee_Account {
 			if ( self::limited( $action . '|' . $identity, $action === 'tracking' ? 30 : 15 ) ) {
 				return self::fail( 'Too many attempts. Please try again in 15 minutes.', 429 );
 			}
-		} elseif ( $action !== 'session' && ! get_current_user_id() ) {
+		} elseif ( ! in_array( $action, [ 'session', 'countries' ], true ) && ! get_current_user_id() ) {
 			return self::fail( 'Please sign in to continue.', 401 );
 		}
 		switch ( $action ) {
@@ -131,13 +131,31 @@ final class Wokiee_Account {
 				if ( ! is_email( $email ) || strlen( $password ) < 12 || strlen( $password ) > 256 ) {
 					return self::fail( 'Enter a valid email and a password of 12 to 256 characters.' );
 				}
+				$confirmation = is_string( $data['confirm_password'] ?? null ) ? $data['confirm_password'] : '';
+				if ( ! hash_equals( $password, $confirmation ) ) {
+					return self::fail( 'The passwords do not match.' );
+				}
 				$id = wc_create_new_customer( $email, '', $password, [
 					'first_name' => self::text( $data, 'first_name' ), 'last_name' => self::text( $data, 'last_name' ),
 				] );
 				if ( is_wp_error( $id ) ) {
 					return self::fail( 'An account could not be created with these details. Try signing in or resetting your password.' );
 				}
-				return self::session( get_user_by( 'id', $id ) );
+				$user = get_user_by( 'id', $id );
+				$token = wp_generate_password( 48, false, false );
+				update_user_meta( $id, '_wokiee_email_verification_token', wp_hash( $token ) );
+				update_user_meta( $id, '_wokiee_email_verification_expires', time() + DAY_IN_SECONDS );
+				$sent = wp_mail(
+					$email,
+					'Verify your Wokiee account',
+					self::verification_message( $token, $user )
+				);
+				$response = self::session( $user );
+				$response['message'] = $sent
+					? 'Account created. A verification link has been sent to your email.'
+					: 'Account created. We could not send the verification email. Please contact support.';
+				$response['verificationSent'] = (bool) $sent;
+				return $response;
 			case 'logout':
 				$cookie = wp_parse_auth_cookie( rawurldecode( $_SERVER['HTTP_X_WOKIEE_AUTH'] ?? '' ), 'logged_in' );
 				if ( $cookie ) {
@@ -164,6 +182,19 @@ final class Wokiee_Account {
 				reset_password( $user, $password );
 				WP_Session_Tokens::get_instance( $user->ID )->destroy_all();
 				return [ 'message' => 'Your password has been reset. You can now sign in.' ];
+			case 'verify-email':
+				$login = self::text( $data, 'login' );
+				$key = self::text( $data, 'key' );
+				$user = $login ? get_user_by( 'login', $login ) : false;
+				$stored = $user ? (string) get_user_meta( $user->ID, '_wokiee_email_verification_token', true ) : '';
+				$expires = $user ? (int) get_user_meta( $user->ID, '_wokiee_email_verification_expires', true ) : 0;
+				if ( ! $user || ! $key || ! $stored || $expires < time() || ! hash_equals( $stored, wp_hash( $key ) ) ) {
+					return self::fail( 'This email verification link is invalid or has expired.' );
+				}
+				delete_user_meta( $user->ID, '_wokiee_email_verification_token' );
+				delete_user_meta( $user->ID, '_wokiee_email_verification_expires' );
+				update_user_meta( $user->ID, '_wokiee_email_verified', 1 );
+				return [ 'message' => 'Your email address has been verified.' ];
 			case 'profile':
 				return self::save_profile( $data );
 			case 'countries':
@@ -204,6 +235,12 @@ final class Wokiee_Account {
 		$base = defined( 'WOKIEE_STOREFRONT_URL' ) ? WOKIEE_STOREFRONT_URL : get_option( 'wokiee_storefront_url', 'http://127.0.0.1:4322' );
 		$url = add_query_arg( [ 'key' => $key, 'login' => $login ], rtrim( $base, '/' ) . '/account/reset-password' );
 		return "A password reset was requested for your Wokiee account.\n\n" . $url . "\n\nIf you did not request this, you can ignore this email.\n";
+	}
+
+	private static function verification_message( $token, $user ) {
+		$base = defined( 'WOKIEE_STOREFRONT_URL' ) ? WOKIEE_STOREFRONT_URL : get_option( 'wokiee_storefront_url', 'http://127.0.0.1:4322' );
+		$url = add_query_arg( [ 'key' => $token, 'login' => $user->user_login ], rtrim( $base, '/' ) . '/account/verify-email' );
+		return "Thanks for creating a Wokiee account.\n\nVerify your email address by opening this link:\n" . $url . "\n\nThe account can be used before verification. If you did not create this account, you can ignore this email.\n";
 	}
 
 	private static function save_profile( $data ) {

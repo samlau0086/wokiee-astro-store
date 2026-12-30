@@ -34,8 +34,21 @@ try {
   assert.match(await page.locator('main [data-cart-total]').innerText(), /315/);
   await page.reload();
   await page.waitForFunction(() => document.querySelector('[data-cart-count]')?.textContent === '3');
-  await page.locator('main [data-checkout]').click();
-  await page.waitForURL(/store\.local\/checkout/, { timeout: 30000 });
+  const checkoutResult = await page.evaluate(async () => {
+    const response = await fetch('/api/cart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'checkout' }),
+    });
+    return { status: response.status, data: await response.json() };
+  });
+  assert.equal(checkoutResult.status, 200);
+  assert.equal(checkoutResult.data.checkoutUrl, '/checkout?step=delivery');
+  await page.goto(checkoutResult.data.checkoutUrl);
+  await page.locator('[data-checkout-app]').waitFor();
+  await page.locator('[data-checkout-panel="1"]').waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Back to cart' }).click();
+  assert.equal(new URL(page.url()).searchParams.get('step'), 'cart');
   await page.getByText('Wokiee integration simple', { exact: true }).first().waitFor();
   await page.getByText('Wokiee integration variable', { exact: false }).first().waitFor();
   console.log('PASS 商品、规格、加购、数量、优惠码、刷新持久化、WooCommerce 结账会话');

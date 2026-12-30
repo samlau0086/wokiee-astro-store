@@ -19,7 +19,7 @@ export function sortCountries(countries: Record<string, string>) {
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('en').trim();
 
 export function enhanceAddressSelect(select: HTMLSelectElement, withFlags = false) {
-  const originalLabel = select.closest('label')!;
+  const originalLabel = select.closest<HTMLElement>('label, .checkout-field, .account-field')!;
   const label = document.createElement('div');
   label.className = originalLabel.className;
   label.append(...originalLabel.childNodes);
@@ -78,7 +78,7 @@ export function enhanceAddressSelect(select: HTMLSelectElement, withFlags = fals
   let active = -1;
   let opened = false;
   let positionEvents: AbortController | undefined;
-  const dialog = select.closest('dialog')!;
+  const dialog = select.closest('dialog');
   const lifecycle = new AbortController();
 
   function setFlag(element: HTMLElement, code: string) {
@@ -128,9 +128,9 @@ export function enhanceAddressSelect(select: HTMLSelectElement, withFlags = fals
 
   function positionPanel() {
     const bounds = control.getBoundingClientRect();
-    const dialogBounds = dialog.getBoundingClientRect();
-    const below = Math.min(dialogBounds.bottom, innerHeight) - bounds.bottom - 12;
-    const above = bounds.top - Math.max(dialogBounds.top, 0) - 12;
+    const dialogBounds = dialog?.getBoundingClientRect();
+    const below = Math.min(dialogBounds?.bottom ?? innerHeight, innerHeight) - bounds.bottom - 12;
+    const above = bounds.top - Math.max(dialogBounds?.top ?? 0, 0) - 12;
     const upwards = below < 220 && above > below;
     panel.classList.toggle('is-above', upwards);
     panel.style.maxHeight = `${Math.max(80, Math.min(260, upwards ? above : below))}px`;
@@ -144,7 +144,7 @@ export function enhanceAddressSelect(select: HTMLSelectElement, withFlags = fals
     positionPanel();
     renderOptions();
     positionEvents = new AbortController();
-    dialog.addEventListener('scroll', positionPanel, { signal: positionEvents.signal });
+    document.addEventListener('scroll', positionPanel, { capture: true, signal: positionEvents.signal });
     window.addEventListener('resize', positionPanel, { signal: positionEvents.signal });
   }
 
@@ -204,12 +204,18 @@ export function enhanceAddressSelect(select: HTMLSelectElement, withFlags = fals
     const item = (event.target as HTMLElement).closest<HTMLElement>('[role="option"]');
     if (item) choose(item.dataset.value!);
   });
-  select.addEventListener('change', close);
-  dialog.addEventListener('cancel', (event) => {
+  select.addEventListener('change', close, { signal: lifecycle.signal });
+  dialog?.addEventListener('cancel', (event) => {
     if (!opened) return;
     event.preventDefault();
     close();
   }, { signal: lifecycle.signal });
   syncValue();
-  return () => { close(); lifecycle.abort(); };
+  return () => {
+    close();
+    lifecycle.abort();
+    wrapper.remove();
+    select.hidden = false;
+    select.required = required;
+  };
 }

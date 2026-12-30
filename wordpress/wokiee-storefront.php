@@ -75,4 +75,15 @@ add_action( 'graphql_register_types', function () {
 			return function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : null;
 		},
 	] );
+	register_graphql_field( 'RootQuery', 'storefrontCheckoutCartToken', [
+		'type' => 'String',
+		'resolve' => function () {
+			if ( ! function_exists( 'WC' ) || ! WC()->session || ! class_exists( '\Automattic\WooCommerce\StoreApi\Utilities\CartTokenUtils' ) ) {
+				return null;
+			}
+			return \Automattic\WooCommerce\StoreApi\Utilities\CartTokenUtils::get_cart_token(
+				(string) WC()->session->get_customer_id()
+			);
+		},
+	] );
 } );

@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { graphql } from '../../../lib/wordpress';
 
 const cookieOptions = { httpOnly: true, sameSite: 'lax' as const, secure: import.meta.env.PROD, path: '/' };
-const actions = new Set(['session', 'login', 'register', 'logout', 'forgot-password', 'reset-password', 'profile', 'countries', 'addresses', 'address', 'orders', 'tracking']);
+const actions = new Set(['session', 'login', 'register', 'logout', 'forgot-password', 'reset-password', 'verify-email', 'profile', 'countries', 'addresses', 'address', 'orders', 'tracking']);
 const attempts = new Map<string, { count: number; expires: number }>();
 
 export const ALL: APIRoute = async ({ request, url, cookies, params, clientAddress }) => {
@@ -12,7 +12,7 @@ export const ALL: APIRoute = async ({ request, url, cookies, params, clientAddre
   if (!actions.has(action)) return reply({ message: 'Not found.' }, 404);
   if (!['GET', 'POST'].includes(request.method)) return reply({ message: 'Method not allowed.' }, 405);
   if (request.method === 'POST' && request.headers.get('origin') !== url.origin) return reply({ message: 'Invalid request origin.' }, 403);
-  if (['login', 'register', 'forgot-password', 'reset-password', 'tracking'].includes(action)) {
+  if (['login', 'register', 'forgot-password', 'reset-password', 'verify-email', 'tracking'].includes(action)) {
     const now = Date.now();
     for (const [key, entry] of attempts) if (entry.expires <= now) attempts.delete(key);
     const key = `${clientAddress}:${action}`;
@@ -28,7 +28,7 @@ export const ALL: APIRoute = async ({ request, url, cookies, params, clientAddre
     target.search = url.search;
     const auth = cookies.get('wokiee_auth')?.value;
     // 登录及密码重置忽略旧会话；物流查询携带可选登录身份，游客仍可访问。
-    const publicAction = ['login', 'register', 'forgot-password', 'reset-password'].includes(action);
+    const publicAction = ['login', 'register', 'forgot-password', 'reset-password', 'verify-email'].includes(action);
     const outgoing: Record<string, string> = { 'Content-Type': 'application/json' };
     if (auth && !publicAction) outgoing['x-wokiee-auth'] = auth;
     const body = request.method === 'POST' ? await request.text() : undefined;

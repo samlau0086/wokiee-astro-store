@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://127.0.0.1:4322/checkout?step=delivery",
+ "root": null,
+ "kind": "product",
+ "category": "checkout",
+ "primary": "Place order",
+ "rounds": 3,
+ "start": "2026-12-30T02:38:24.131Z",
+ "by": "gate.mjs --start"
+}

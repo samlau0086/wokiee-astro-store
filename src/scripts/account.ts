@@ -1,3 +1,5 @@
+import { readGuestCheckoutAddresses } from './checkout-addresses';
+
 interface Customer { id: number; email: string; first_name: string; last_name: string; display_name: string; }
 interface Address {
   id: string; label: string; first_name: string; last_name: string; company: string;
@@ -155,7 +157,7 @@ function redirectAfterLogin() {
   } catch { location.assign('/account'); }
 }
 
-function renderAuth(section: string, registration = true) {
+async function renderAuth(section: string, registration = true) {
   if (!content) return;
   if (section === 'register' && !registration) {
     content.innerHTML = '<p>Account registration is currently closed.</p><a class="account-text-link" href="/account/login">Sign in</a>';
@@ -165,27 +167,54 @@ function renderAuth(section: string, registration = true) {
   let footer = '';
   let button = '';
   if (section === 'login') {
+    const tabs = registration
+      ? `<div class="account-auth-tabs" role="tablist" aria-label="Account access"><a role="tab" data-account-auth-tab aria-selected="true" href="/account/login${location.search}">Sign in</a><a role="tab" data-account-auth-tab aria-selected="false" href="/account/register${location.search}">Create account</a></div>`
+      : '';
     fields = field('email', 'Email', '', 'email', true, 'username') + passwordField('password', 'Password', true)
       + '<div class="account-form-row"><label class="account-checkbox"><input type="checkbox" name="remember">Remember me</label><a href="/account/forgot-password">Forgot password?</a></div>';
     button = 'Sign in';
-    footer = registration ? 'New to Wokiee? <a href="/account/register">Create account</a>' : '';
+    footer = '';
+    fields = tabs + fields;
   } else if (section === 'register') {
+    const tabs = `<div class="account-auth-tabs" role="tablist" aria-label="Account access"><a role="tab" data-account-auth-tab aria-selected="false" href="/account/login${location.search}">Sign in</a><a role="tab" data-account-auth-tab aria-selected="true" href="/account/register${location.search}">Create account</a></div>`;
     fields = `<div class="account-fields">${field('first_name', 'First name', '', 'text', true, 'given-name')}${field('last_name', 'Last name', '', 'text', true, 'family-name')}</div>`
-      + field('email', 'Email', '', 'email', true, 'email') + passwordField('password', 'Password (12 characters minimum)');
+      + field('email', 'Email', '', 'email', true, 'email') + passwordField('password', 'Password (12 characters minimum)') + passwordField('confirm_password', 'Confirm password');
     button = 'Create account';
-    footer = 'Already have an account? <a href="/account/login">Sign in</a>';
+    footer = '';
+    fields = tabs + fields;
   } else if (section === 'forgot-password') {
     fields = '<p class="account-muted" style="margin-bottom:20px">Enter your account email to receive a password reset link.</p>' + field('email', 'Email', '', 'email', true, 'email');
     button = 'Send reset link';
     footer = '<a href="/account/login">Back to sign in</a>';
-  } else {
+  } else if (section === 'reset-password') {
     fields = passwordField('password', 'New password (12 characters minimum)') + passwordField('confirm_password', 'Confirm new password');
     button = 'Reset password';
     footer = '<a href="/account/login">Back to sign in</a>';
+  } else {
+    content.innerHTML = '<p class="account-muted">We are verifying your email address.</p>';
+    try {
+      const query = new URLSearchParams(location.search);
+      const result = await api<{ message?: string }>('verify-email', { key: query.get('key'), login: query.get('login') });
+      history.replaceState(null, '', location.pathname);
+      content.innerHTML = `<div class="account-empty"><h2>Email verified</h2><p class="account-muted">${escape(result.message || 'Your email address has been verified.')}</p><a class="account-button" href="/account">Continue to account</a></div>`;
+    } catch (error) {
+      history.replaceState(null, '', location.pathname);
+      content.innerHTML = `<div class="account-empty"><h2>Verification failed</h2><p class="account-muted">${escape((error as Error).message)}</p><a class="account-text-link" href="/account/login">Back to sign in</a></div>`;
+    }
+    return;
   }
   content.innerHTML = `<form id="account-auth-form" class="account-form">${fields}<button class="account-button" type="submit">${button}</button><p class="account-form-footer">${footer}</p></form>`;
+  content.querySelectorAll<HTMLAnchorElement>('[data-account-auth-tab]').forEach((tab) => {
+    tab.addEventListener('click', (event) => {
+      event.preventDefault();
+      const target = tab.pathname.endsWith('/register') ? 'register' : 'login';
+      if (target === section) return;
+      switchAuthTab(target, registration, tab.href);
+    });
+  });
   bindForm('account-auth-form', async (data, form) => {
     data.remember = !!data.remember;
+    if (section === 'register' && data.password !== data.confirm_password) throw new Error('The passwords do not match.');
     if (section === 'reset-password') {
       if (data.password !== data.confirm_password) throw new Error('The passwords do not match.');
       const query = new URLSearchParams(location.search);
@@ -195,6 +224,7 @@ function renderAuth(section: string, registration = true) {
     const result = await api<{ message?: string; cartWarning?: string }>(section, data);
     if (section === 'login' || section === 'register') {
       if (result.cartWarning) sessionStorage.setItem('account-cart-warning', result.cartWarning);
+      if (section === 'register' && result.message) sessionStorage.setItem('account-verification-notice', result.message);
       redirectAfterLogin();
     } else {
       notify(result.message || 'Your request has been received.');
@@ -206,6 +236,25 @@ function renderAuth(section: string, registration = true) {
     }
   });
 }
+
+function switchAuthTab(section: 'login' | 'register', registration: boolean, href?: string) {
+  if (!page || !content || (section === 'register' && !registration)) return;
+  if (href) history.pushState(null, '', href);
+  page.dataset.section = section;
+  const title = section === 'login' ? 'Sign in' : 'Create account';
+  page.querySelector('h1')!.textContent = title;
+  const breadcrumb = page.querySelector<HTMLElement>('.site-breadcrumb [aria-current="page"]');
+  if (breadcrumb) breadcrumb.textContent = title;
+  document.title = `${title} | Wokiee`;
+  void renderAuth(section, registration);
+}
+
+window.addEventListener('popstate', () => {
+  const section = location.pathname.endsWith('/register') ? 'register' : location.pathname.endsWith('/login') ? 'login' : null;
+  if (section && page?.dataset.section !== section) {
+    void switchAuthTab(section, true);
+  }
+});
 
 function orderBadge(order: Order) {
   return `<span class="account-badge" data-state="${escape(order.statusKey)}">${escape(order.status)}</span>`;
@@ -275,8 +324,10 @@ function renderProfile() {
 
 function renderTracking(orderNumber = new URLSearchParams(location.search).get('order') || '') {
   if (!content) return;
+  const addresses = customer ? undefined : readGuestCheckoutAddresses();
+  const billingEmail = addresses?.billing.email || addresses?.shipping.email || '';
   content.innerHTML = `<form id="account-tracking-form" class="account-form"><p class="account-muted" style="margin-bottom:24px">${customer ? 'Enter your order number.' : 'Enter your order number and the billing email used at checkout.'}</p>
-    ${field('order', 'Order number', orderNumber, 'text', true, 'off')}${customer ? '' : field('email', 'Billing email', '', 'email', true, 'email')}
+    ${field('order', 'Order number', orderNumber, 'text', true, 'off')}${customer ? '' : field('email', 'Billing email', billingEmail, 'email', true, 'email')}
     <button type="submit" class="account-button">Track order</button></form><div id="account-tracking-result" aria-live="polite"></div>`;
   bindForm('account-tracking-form', async (data) => {
     const output = document.getElementById('account-tracking-result')!;
@@ -378,13 +429,13 @@ async function startAccount() {
       throw error;
     });
     customer = session.user;
-    const authPage = ['login', 'register', 'forgot-password', 'reset-password'].includes(section);
+    const authPage = ['login', 'register', 'forgot-password', 'reset-password', 'verify-email'].includes(section);
     if (!customer && !authPage && section !== 'tracking') {
       location.replace(`/account/login?redirect=${encodeURIComponent(location.pathname + location.search)}`);
       return;
     }
     if (customer && ['login', 'register'].includes(section)) { redirectAfterLogin(); return; }
-    if (authPage) renderAuth(section, session.registration);
+    if (authPage) await renderAuth(section, session.registration);
     else if (section === 'tracking') renderTracking();
     else if (section === 'orders') await renderOrders();
     else if (section.startsWith('orders/')) await renderOrder(section.split('/')[1]);
@@ -396,6 +447,8 @@ async function startAccount() {
     }
     const warning = sessionStorage.getItem('account-cart-warning');
     if (warning) { notify(warning, true); sessionStorage.removeItem('account-cart-warning'); }
+    const verificationNotice = sessionStorage.getItem('account-verification-notice');
+    if (verificationNotice) { notify(verificationNotice); sessionStorage.removeItem('account-verification-notice'); }
   } catch (error) {
     content.innerHTML = '<p>We could not load this page.</p><button class="account-button" type="button" id="account-retry">Try again</button>';
     document.getElementById('account-retry')?.addEventListener('click', () => location.reload());

@@ -13,8 +13,25 @@ const errors = [];
 
 try {
   for (const width of [1440, 390]) {
-    for (const mode of ['guest', 'member', 'session-unavailable', 'session-unauthorized', 'session-expired']) {
+    for (const mode of ['guest', 'guest-saved-email', 'guest-corrupt-storage', 'guest-storage-blocked', 'member', 'session-unavailable', 'session-unauthorized', 'session-expired']) {
       const context = await browser.newContext({ baseURL, ignoreHTTPSErrors: true, viewport: { width, height: 1000 } });
+      await context.addInitScript(({ mode, email }) => {
+        const key = 'wokiee-guest-checkout-addresses';
+        if (mode === 'guest-saved-email' || mode === 'session-expired') {
+          localStorage.setItem(key, JSON.stringify({
+            version: 1, billingSame: false,
+            shipping: { email: 'other@example.test' }, billing: { email },
+          }));
+        }
+        if (mode === 'guest-corrupt-storage') localStorage.setItem(key, '{invalid');
+        if (mode === 'guest-storage-blocked') {
+          const getItem = Storage.prototype.getItem;
+          Storage.prototype.getItem = function (name) {
+            if (name === key) throw new Error('Storage unavailable');
+            return getItem.call(this, name);
+          };
+        }
+      }, { mode, email });
       let expired = mode === 'session-expired';
       const member = ['member', 'session-expired'].includes(mode);
       const submissions = [];
@@ -44,6 +61,8 @@ try {
       assert.equal(await form.getByRole('textbox', { name: 'Order number', exact: true }).inputValue(), '123');
       assert.equal(await emailInput.count(), member ? 0 : 1);
       if (!member) {
+        assert.equal(await emailInput.inputValue(), mode === 'guest-saved-email' ? email : '');
+        assert.equal(submissions.length, 0);
         await emailInput.fill('wrong@example.test');
         await submit.click();
         await page.locator('#account-status').getByText(/could not find/).waitFor();
@@ -52,6 +71,7 @@ try {
       await submit.click();
       if (mode === 'session-expired') {
         await emailInput.waitFor();
+        assert.equal(await emailInput.inputValue(), email);
         assert.equal(await form.getByRole('textbox', { name: 'Order number', exact: true }).inputValue(), '123');
         assert.equal(Object.hasOwn(submissions[0], 'email'), false);
         await emailInput.fill(email);
@@ -63,7 +83,7 @@ try {
       await page.screenshot({ path: `.astro/tracking-${mode}-${width}.png`, fullPage: true });
       await context.close();
     }
-    console.log(`PASS ${width}px 游客查询、登录免邮箱、错误输入、会话不可用/401/提交过期、订单号保留及页面布局`);
+    console.log(`PASS ${width}px 账单邮箱回填、损坏/禁用存储、游客查询、登录免邮箱、会话过期及页面布局`);
   }
   assert.deepEqual(errors, [], '浏览器不能出现脚本错误');
 } finally {

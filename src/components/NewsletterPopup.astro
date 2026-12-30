@@ -58,7 +58,8 @@ import SocialLinks from './SocialLinks.astro';
 </style>
 
 <script>
-  const popup = document.querySelector<HTMLElement>('[data-newsletter-popup]')!;
+  const popup = document.querySelector<HTMLElement>('[data-newsletter-popup]');
+  if (popup) {
   const form = popup.querySelector<HTMLFormElement>('form')!;
   const status = popup.querySelector<HTMLElement>('[data-newsletter-status]')!;
   const interval = 12 * 60 * 60 * 1000;
@@ -136,4 +137,5 @@ import SocialLinks from './SocialLinks.astro';
       button.disabled = false;
     } finally { form.removeAttribute('aria-busy'); }
   });
+  }
 </script>

@@ -5,11 +5,11 @@ import { LayoutDashboard, ClipboardList, MapPin, Truck, UserRound, LogOut, Arrow
 import '../styles/account.css';
 interface Props { section: string; }
 const { section } = Astro.props;
-const publicPage = ['login', 'register', 'forgot-password', 'reset-password', 'tracking'].includes(section);
+const publicPage = ['login', 'register', 'forgot-password', 'reset-password', 'verify-email', 'tracking'].includes(section);
 const titles: Record<string, string> = {
   dashboard: 'My account', orders: 'Orders', addresses: 'Addresses', profile: 'Profile',
   login: 'Sign in', register: 'Create account', 'forgot-password': 'Reset password',
-  'reset-password': 'Choose a new password', tracking: 'Order tracking',
+  'reset-password': 'Choose a new password', 'verify-email': 'Verify your email', tracking: 'Order tracking',
 };
 const title = section.startsWith('orders/') ? 'Order details' : titles[section];
 const links = [

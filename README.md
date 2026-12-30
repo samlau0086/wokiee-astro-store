@@ -17,6 +17,7 @@ npm run dev
 - 桌面页头在宽屏展示联系电话、营业时间和搜索框，在较窄屏幕使用搜索图标以保持导航清晰，顶部社交媒体图标与文字比例一致。
 - 宽屏 Header 的联系入口显示 WhatsApp `+86 186 8218 8709`，点击图标、号码或营业时间会在新标签页打开 WhatsApp 聊天链接。右侧箭头控制下拉，悬停也可展开。下拉包含 WhatsApp 链接、二维码、社媒及邮箱 `support@yourstore.com`。二维码位于 `public/images/whatsapp-86qr.webp`，菜单支持键盘及 Escape 关闭。
 - 桌面和移动端主菜单显示 Home、Shop、Blog、About us、Contact us。About us 和 Contact us 从顶部栏移至主菜单，顶部栏链接为 Shipping & Returns、Payment、Warranty。桌面 Shop 的箭头可展开大型菜单，支持鼠标悬停、点击及键盘操作，背景横贯视口，内容居中排列。移动端保留独立的账户与语言设置区域。
+- 768px 以下显示底部固定导航，依次为 Home、Shop、Compare、Wishlist、Cart。Home 和 Shop 跳转页面，其余打开现有抽屉并同步数量角标。底栏采用参考图的紧凑图标与 12px 标签，兼容手机安全区域，商品页固定加购按钮位于底栏上方，结账页隐藏底栏。
 - `/shop` 为全部商品目录，与类目页共用布局及筛选组件，支持关键词、属性、价格、库存、排序和数字分页。
 - `/product-category/{slug}` 为独立类目页，Shop 选择类目后自动跳转，首页类目图片也直接链接到此页。旧 `/shop?category={ID}` 地址自动跳转并保留关键词。
 - 类目页在 Header 下方显示由 WooCommerce 类目图片提供背景的 Hero 区域，标题与后台类目描述叠加在图片上，面包屑移动到 Hero 下方。未配置类目图片时仍保留纯色 Hero 背景和标题。
@@ -29,7 +30,13 @@ npm run dev
 - Shop 和类目页的公开 Catalog、CategoryInfo 查询在连接重置、网络超时或 HTTP 502/503/504 时等待 200 毫秒后重试一次。每次请求超时为 20 秒，持续故障仍返回 503，类目页在服务端记录 slug 与具体错误。此重试仅用于明确启用的匿名只读查询，购物车写入和会话请求沿用原有单次调用。`src/lib/graphql-request.ts` 维护传输策略，`node --experimental-strip-types scripts/verify-graphql-retry.mjs` 验证断连恢复、503 恢复、次数上限及错误边界。
 - `/product/{slug}` 为商品详情，支持简单商品和可变商品。
 - 全站需要面包屑的商品、类目、博客、账户和信息页共用 `Breadcrumb.astro`，使用实心 Home 图标、浅灰竖线与文字。各页面保留对应层级，手机端长名称自动换行，首页图标保留英文无障碍名称与键盘焦点样式。
-- `/cart` 为购物车。
+- `/cart` 为购物车，按商品、数量和金额分列展示，显示基于 50 美元免运费门槛的进度。顾客可编辑订单备注、应用优惠码并查看订单金额，条款默认勾选，取消勾选会禁用结账按钮。购物车备注在当前标签页暂存，并带入 Astro checkout 的订单备注。
+- `/checkout` 为 Astro 四步结账页，提供商品与金额复核、配送地址、WooCommerce 配送方式、支付方式及订单确认。初始化和异步操作按当前步骤展示 skeleton loading，支持减少动态效果设置。
+- 结账步骤同步 URL 查询参数 `?step=cart`、`?step=delivery`、`?step=payment`、`?step=review`，下单成功后为 `?step=complete`。Mini Cart 与 Cart 的结账入口直接进入 delivery，页面保留返回 cart 步骤按钮。已加载页面内的前进、后退即时切换步骤。刷新配送页会回填地址，直接访问 payment 或刷新 review 时重新校验地址和配送，进入支付方式选择；缺少有效信息时回到 delivery，成功状态仅在订单提交成功后展示。
+- 各 checkout 步骤的内容区域共用相同最大宽度和左右边界。确认页采用付款与配送信息主列、商品及金额摘要侧栏，移动端纵向排列。信用卡托管输入框位于付款主列，金额摘要包含 WooCommerce 返回的税费。
+- 下单成功页的 Track your order 按钮进入 `/order-tracking` 并预填本次订单号。游客查单表单自动读取当前浏览器保存的 checkout 账单邮箱，顾客可修改后提交查询。已登录顾客仍可从账户菜单进入订单列表。
+- Checkout 中游客填写的配送地址、账单地址、邮箱和电话自动保存至当前浏览器的 localStorage，下次访问自动回填。已登录顾客读取账户默认地址，确认配送地址时保存到账户地址簿并设为对应默认地址，复用已有相同地址。游客本地地址与账户地址独立，浏览器禁止存储时显示提示。地址保存沿用账户接口的身份验证和地址簿版本检查。
+- Checkout 的配送及账单地址国家、省份选项复用账户地址页的搜索下拉组件，支持名称或代码搜索、键盘选择和触屏操作。国家变化时刷新省份选项，无省份选项的国家继续手动填写省份；回填及提交使用后台对应代码。
 - 商品卡加购期间，按钮内购物袋图标前显示加载动画，当前卡片保持展开且按钮持续可见。Header 购物车图标前同步显示请求状态，请求完成或失败后恢复。
 - `/blog` 为博客列表，`/blog/{slug}` 为文章详情，内容来自 WordPress「文章」。
 - 原 `/product-variable` 地址跳转到商品目录。
@@ -48,6 +55,7 @@ WORDPRESS_GRAPHQL_URL=https://store.local/graphql
 
 - 从 WooCommerce 读取 `storefrontCurrency`。
 - 启用 WooGraphQL 的 `customer.checkoutUrl`，转交游客购物车会话。
+- 提供 Store API checkout 所需的购物车令牌 GraphQL 字段，令牌由 Astro 服务端读取并存入 HttpOnly Cookie。
 - 安装 WPGraphQL Smart Cache 时，购物车、Customer 查询和携带 WooGraphQL 会话头的请求跳过公共结果缓存，避免加购后读取过期的空购物车。
 - 为 `ProductVariation` 提供 `storefrontGallery`，按 Primary 主图、Variation gallery 其余图片的顺序返回原图、缩略图和替代文本，重复图片去重。读取 WooCommerce 原生图库 API，后台重新排序或替换 Primary 后，下次访问商品详情即可读取新配置。
 
@@ -66,14 +74,28 @@ Astro 使用 Node adapter 进行服务端渲染，每次页面请求读取后端
 - 商品详情采用左侧大图与桌面竖排缩略图、右侧购买信息的布局，手机端缩略图横排。支持图片选中状态、数量加减、折叠描述与属性详情，下方展示后台其他商品。手机端滚动到购买按钮上方后显示底部固定加购按钮，关联同一商品表单并保留所选变体和数量；滚回主按钮处自动收起。库存和购物车请求状态同步更新，iPhone 安全区域留白。手机商品页隐藏 Stay in the Loop 订阅弹窗，避免遮挡底部操作。
 - 商品或当前选中的变体在 WooCommerce 开启 `Track stock quantity for this product` 且库存数量在 0 到 50 之间时，购买信息区显示橙色火焰图标和 `Just x left. Order soon!`。可变商品切换规格时同步更新提示，未满足条件时自动隐藏。
 - 商品图库包含多张图片时，桌面端鼠标悬停主图可显示上一张和下一张按钮，键盘聚焦时也会显示；手机端可在主图左右滑动。切换会同步缩略图选中状态，并按当前商品或变体图库循环浏览。
-- 购物车支持增减数量、移除商品、应用和移除优惠码。
+- 购物车支持增减数量、移除商品、应用和移除优惠码。购物车页面提供免运费进度、订单备注、条款确认和结账摘要，Mini Cart 保留紧凑布局。
 - 购物车抽屉、数量角标、购物车页面共用后端会话。
+- Mini Cart 商品项左侧显示商品图片，右侧显示品牌、单价、规格、数量控件、删除按钮和蓝色商品小计。品牌和单价根据 WooCommerce 返回的数据展示。
 - Mini Cart 的 View cart（黑底白字）和 Proceed to checkout 按钮固定在抽屉底部，商品、金额及优惠码区域独立滚动。
 - 金额、折扣和库存校验由 WooCommerce 计算。
-- 结账通过 WooGraphQL 签发的地址转到 WordPress `/checkout/`，使用 WooCommerce 配置的支付、配送、地址、税费和订单功能。
+- `/checkout` 页面由 Astro 渲染，通过同源 `/api/checkout` 代理访问 WooCommerce Store API。WooCommerce 返回当前可用配送和支付方式并计算税费、优惠及最终金额，订单在后台创建。支付网关继续由 WooCommerce 处理，网关要求的卡片组件或支付数据由对应网关集成提供，店面不会采集或保存卡号。
 - 外部商品详情提供外部购买链接。组合商品目前提示用户选择独立商品。
 
 原模板的首页品牌文案、底部信息及部分展示导航仍需按实际商店内容调整。账户与订单管理使用 Astro 店面页面，付款页面由 WooCommerce 承载。
+
+## PayPal、信用卡与钱包支付
+
+Astro 结账接入 **Payment Plugins for PayPal WooCommerce**。本机检查时插件使用 Sandbox，PayPal 和信用卡网关已启用。支付选择显示后台标题，并为 PayPal、Google Pay、Apple Pay 显示插件配套图标，为信用卡及 WooCommerce 通用网关显示对应类别图标。确认订单后展示 PayPal 按钮或 PayPal CardFields 信用卡托管输入框。Google Pay、Apple Pay 在后台启用并通过 SDK 商户、浏览器和设备资格检查后显示。顾客完成授权后，WooCommerce 插件处理 capture / authorize、3DS、订单状态和 webhook。信用卡号、有效期和安全码直接提交给 PayPal。
+
+- `wordpress/wokiee-paypal.php` 安装到 WordPress 的 `wp-content/mu-plugins/`，本机已同步。部署时与现有 `wokiee-storefront.php`、`wokiee-account.php` 一起安装，修改仓库副本后同步。保留第三方 PayPal 插件原始文件。
+- 集成通过 Store API 购物车扩展读取公开 Client ID、环境、币种和可用网关。Astro 同源 `/api/checkout` 使用 HttpOnly 购物车令牌转交 PayPal 建单请求，复用插件原生 `cart/order`，并将生成的 PayPal 订单绑定到当前购物车、网关和金额。最终提交携带授权订单 ID，服务端复核绑定与金额。
+- PayPal 应用密钥继续由后台插件保管。部署时在 WooCommerce 支付设置中连接实际商户，选择正确环境并启用所需网关。Google Pay 和 Apple Pay 还需完成 PayPal 对应能力的开通。Apple Pay 需为实际前端支付域名完成验证，正式支付域名使用 HTTPS。
+- `public/.well-known/apple-developer-merchantid-domain-association` 复用已安装 PayPal 插件附带的验证文件，前端验证路径已检查返回 200。部署后需在 PayPal 完成实际店面域名注册；插件更新验证文件时同步此副本。
+- 支付 iframe 的高度由 PayPal SDK 自适应管理。CardFields 通过 SDK 样式清除 iframe 内部 body 的默认 6px padding，输入框本身绘制边框，避免外框和内部内容的高度不一致。
+- `node scripts/verify-paypal.mjs` 使用模拟 SDK 和接口验证 1440、1024、768、390、320 像素下的 PayPal、信用卡、Google Pay、Apple Pay 授权流程、托管输入框、信用卡失败重试、Google Pay 3DS 回调及不可用钱包隐藏。检查 SDK wrapper 高度保持、iframe 内部输入框完整可见，并覆盖 URL、刷新、历史导航和付款区域与摘要的布局关系。脚本不实际扣款。`node scripts/verify-checkout.mjs` 覆盖结账流程、delivery 直接访问、步骤 URL、历史导航和地址回填。
+
+本机已验证真实 Sandbox 建单，以及真实 PayPal SDK 的支付方式资格检查和 CardFields iframe 渲染。真实扣款、3DS 挑战完成、webhook 回写，以及 Google Pay、Apple Pay 真机交易仍需使用对应 Sandbox 买家、测试卡和已开通的钱包配置验收。
 
 ## 邮件订阅弹窗
 
@@ -83,7 +105,7 @@ Astro 使用 Node adapter 进行服务端渲染，每次页面请求读取后端
 
 ## 加载状态
 
-已有的加载提示使用骨架屏，覆盖账户内容、购物车页面与抽屉、商品评价摘要，以及提问发送按钮。账户页按订单、地址、总览和表单结构展示占位，数据返回后由真实内容替换，失败时保留错误提示及原有重试入口。骨架使用共享 CSS 脉冲动画，遵循系统减少动态效果设置，并通过无障碍状态提供英文加载说明。
+已有的加载提示使用骨架屏，覆盖账户内容、购物车页面与抽屉、商品评价摘要，以及提问发送按钮。账户页首次读取会话时按订单、地址、总览和表单结构展示占位，数据返回后由真实内容替换，失败时保留错误提示及原有重试入口。登录和注册 Tab 在当前页面即时切换，不重新读取会话或显示切换骨架。骨架使用共享 CSS 脉冲动画，遵循系统减少动态效果设置，并通过无障碍状态提供英文加载说明。
 
 原本只有按钮禁用状态的操作保持原有交互。购物车验收脚本通过 `[data-cart-loading]` 的 `hidden` 状态判断初次加载成功。
 
@@ -97,14 +119,15 @@ Astro 使用 Node adapter 进行服务端渲染，每次页面请求读取后端
 - 新增和编辑地址中的国家与省份使用可搜索下拉框，支持名称、国家代码或省份代码搜索，以及方向键、Enter、Escape 和 Tab 操作。国家选项和已选国家显示本地打包的 SVG 国旗，素材依赖固定版本的 `flag-icons`，选择器在打开地址弹窗时按需加载。切换国家会清空旧省份并重新读取对应选项；WooCommerce 未提供省份列表的国家保留自由输入。
 - 国家优先顺序使用 UNDP《2025 Human Development Report》的 2023 年 HDI 数据，欧美 HDI ≥ 0.900 的国家先按数值降序排列，同分按英文名称排序，其余国家按英文名称排序。固定数据位于 `src/scripts/address-select.ts` 的 `priorityHdi`，不随接口实时变化。数据来源为 [UNDP 完整时间序列 CSV](https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv)。
 - `/account/profile` 支持姓名、显示名、邮箱和密码修改。更改邮箱或密码需要当前密码，修改密码会撤销旧会话并建立新会话。
-- `/account/login`、`/account/register`、`/account/forgot-password` 和 `/account/reset-password` 提供登录、注册和邮件找回密码。新密码至少 12 个字符。Remember me 为 14 天，普通登录为 2 天。注册开关使用 WooCommerce → Settings → Accounts & Privacy → Allow customers to create an account on the My account page。
+- `/account/login`、`/account/register`、`/account/forgot-password`、`/account/reset-password` 和 `/account/verify-email` 提供登录、注册、邮件找回密码及邮箱验证。未登录时，Sign in 和 Create account 在同一组 Tab 中切换，页面内即时更新并支持浏览器前进和后退。注册需要两次输入一致的密码，创建账户后通过 WordPress `wp_mail` 自动发送验证链接。邮箱未验证不影响登录和账户使用，验证链接默认有效 24 小时。新密码至少 12 个字符。Remember me 为 14 天，普通登录为 2 天。注册开关使用 WooCommerce → Settings → Accounts & Privacy → Allow customers to create an account on the My account page。
 - `/order-tracking` 无需登录即可访问，游客填写原生 WooCommerce 订单号与下单时的 billing email 查询订单状态、承运商和运单号。登录后仅填写订单号，服务端通过当前账户校验订单归属，订单 billing email 与账户邮箱不同时也可查询。查询结果仅显示必要订单与物流信息。账户会话检查失败时仍提供游客表单；提交时登录过期会保留订单号并显示 billing email 输入框。
 - Header 的 Account 图标支持桌面 hover、点击、键盘与 Escape 关闭，手机端点击展开。登录后显示当前账户入口与 Sign out。
+- 账户操作页和订单追踪页不显示订阅弹窗，避免遮挡账户表单及提交状态。
 - 移动菜单包含独立 Account 分区，以图标和文字展示 Compare、Wishlist、Orders、Profile、Addresses 与 Order tracking。收藏和对比数量读取现有本地数据，并随增删及跨标签页修改同步；点击打开共用的收藏或对比弹窗。游客显示 Create account 和蓝色 Sign in to Wokiee 按钮，后台关闭注册时隐藏注册入口；登录后显示 My account 与 Sign out。登录入口使用本站 WordPress 账户。
 
 后端插件为 `wordpress/wokiee-account.php`，安装到 WordPress 的 `wp-content/mu-plugins/`。本机已安装。迁移时可在配置 `WORDPRESS_PATH` 后执行 `php scripts/setup-accounts.php`，该脚本安装插件并开启 WooCommerce 账户注册。它会覆盖目标目录中同名插件，部署前需核对目标副本有无独立修改。
 
-认证使用 WordPress 原生密码验证、登录 Cookie 签发与 `WP_Session_Tokens` 撤销功能，通过 Astro 同源 `/api/account/*` 代理访问。凭据仅保存在 HttpOnly、SameSite Cookie，所有账户响应禁止公共缓存，写入检查 Origin，认证及公开追踪入口限流。WooGraphQL 请求携带相同身份，沿用其原生登录购物车迁移及 checkoutUrl 结账身份转交。退出时撤销当前会话并清除店面认证和购物车 Cookie。
+认证使用 WordPress 原生密码验证、登录 Cookie 签发与 `WP_Session_Tokens` 撤销功能，通过 Astro 同源 `/api/account/*` 代理访问。凭据仅保存在 HttpOnly、SameSite Cookie，所有账户响应禁止公共缓存，写入检查 Origin，认证及公开追踪入口限流。国家与省份列表为公开只读数据，供游客填写 Astro checkout 地址；地址簿、订单及个人资料仍要求登录。WooGraphQL 请求携带相同身份，沿用其原生登录购物车迁移；Astro checkout 使用对应 WooCommerce 会话签发 Store API 令牌并完成订单提交。退出时撤销当前会话并清除店面认证和购物车 Cookie。
 
 找回密码邮件由 WordPress `wp_mail` 发送。部署到正式域名时，需设置 WordPress option `wokiee_storefront_url` 或在 `wp-config.php` 中定义 `WOKIEE_STOREFRONT_URL` 为正式店面地址，邮件链接使用该地址。本机默认 `http://127.0.0.1:4322`。正式邮件投递使用商店配置的邮件服务。
 
@@ -331,6 +354,8 @@ node dist/server/entry.mjs
 
 `node scripts/verify-skeletons.mjs` 在桌面和手机尺寸下拦截并延迟接口，验证账户各页、购物车页面和抽屉、评价摘要与提问按钮的骨架，以及成功、空数据、失败、重试和减少动态效果状态，截图保存到 `.astro/skeleton-*.png`。随后使用真实后端执行账户、购物车和评价的只读冒烟检查。提问提交使用模拟接口，整个脚本不写入后台数据或发送邮件。
 
+`node scripts/verify-cart-ui.mjs` 使用模拟购物车数据验证桌面和手机布局、条款默认勾选及结账按钮联动、50 美元免运费进度、数量更新、订单备注暂存和横向溢出，截图写入 `.astro/cart-{宽度}.png`。
+
 `node scripts/verify-product-cards.mjs` 验证商品卡片的普通与悬停状态、网格高度稳定、尺码及颜色组合、缺货禁用、列表和快速查看中的真实变体加购、收藏保持、对比、图库箭头和触屏操作，并检查五种屏宽。测试使用独立游客会话，截图写入 `.astro/product-card*.png`。
 
 `node scripts/verify-wishlist.mjs` 验证旧收藏兼容、非列表页面打开、五种屏宽的右侧抽屉、键盘与遮罩关闭、真实简单商品和指定变体加购、失败重试、售罄禁用、移除及空状态、多标签页同步。测试使用独立游客会话，截图写入 `.astro/wishlist-*.png`。
@@ -356,6 +381,6 @@ php scripts/fixtures.php cleanup 商品ID 变体ID 优惠码ID
 
 测试覆盖商品与规格、加购、数量修改、优惠码、刷新保持、结账会话、移除商品、空结果、404、会话隔离、请求来源校验以及桌面和移动端横向溢出检查。
 
-本机 WooCommerce 原先启用了“即将上线”模式，本次对接已将 `woocommerce_coming_soon` 设置为 `no`，使游客可以进入结账页。支付方式目前未启用，需要按实际商店需求在 WooCommerce 后台配置。端到端测试覆盖结账页的购物车展示，实际订单与付款验证需要先配置支付方式。
+本机 WooCommerce 原先启用了“即将上线”模式，本次对接已将 `woocommerce_coming_soon` 设置为 `no`，使游客可以进入结账页。本机 PayPal 插件已连接 Sandbox，PayPal 和信用卡网关已启用，正式收款前需在 WooCommerce 后台配置正式商户并完成实际付款验收。
 
 当前依赖审计报告 7 项问题，其中 2 项 critical、4 项 high、1 项 moderate，涉及 Astro 4 及其依赖。修复方案包含核心依赖跨大版本升级，需要单独进行兼容性验证。此任务保留现有 Astro 主版本。

@@ -51,6 +51,11 @@ if ( $action === 'seed' ) {
 	echo wp_json_encode( [ 'email' => $billing_email ] );
 } elseif ( $action === 'reset-key' ) {
 	echo wp_json_encode( [ 'key' => get_password_reset_key( $user ), 'login' => $user->user_login ] );
+} elseif ( $action === 'verification-key' ) {
+	$key = wp_generate_password( 48, false, false );
+	update_user_meta( $user->ID, '_wokiee_email_verification_token', wp_hash( $key ) );
+	update_user_meta( $user->ID, '_wokiee_email_verification_expires', time() + DAY_IN_SECONDS );
+	echo wp_json_encode( [ 'key' => $key, 'login' => $user->user_login ] );
 } elseif ( $action === 'verify' ) {
 	$customer = new WC_Customer( $user->ID );
 	echo wp_json_encode( [ 'shipping' => $customer->get_shipping(), 'billing' => $customer->get_billing() ] );

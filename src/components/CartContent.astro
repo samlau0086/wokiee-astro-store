@@ -1,9 +1,9 @@
 ---
+import '../styles/cart.css';
 interface Props { drawer?: boolean }
 const { drawer = false } = Astro.props;
 ---
-<div data-cart-view class:list={drawer ? 'flex flex-col flex-1 min-h-0' : 'space-y-5'}>
-  <div class:list={drawer ? 'p-5 flex-1 min-h-0 overflow-y-auto space-y-5' : 'space-y-5'}>
+<div data-cart-view class:list={drawer ? 'cart-view cart-view-drawer' : 'cart-view'}>
   <div data-cart-loading role="status" aria-label="Loading cart" aria-busy="true" class="text-base text-gray-500">
     <div aria-hidden="true" class="skeleton-stack">
       {[0, 1].map(() => <div class="skeleton-cart-row">
@@ -16,21 +16,60 @@ const { drawer = false } = Astro.props;
       </div>)}
     </div>
   </div>
-  <div data-cart-items class="space-y-4"></div>
-  <div class="border-t pt-4 space-y-2 text-base">
-    <div class="flex justify-between"><span>Subtotal</span><span data-cart-subtotal>—</span></div>
-    <div class="flex justify-between"><span>Discount</span><span data-cart-discount>—</span></div>
-    <div class="flex justify-between font-bold"><span>Total</span><span data-cart-total>—</span></div>
-    <p class="text-base text-gray-500">Shipping, taxes, and the final total are calculated at checkout.</p>
-  </div>
-  <div data-cart-coupons class="space-y-2 text-base"></div>
-  <form data-coupon-form class="flex gap-2">
-    <input name="code" required aria-label="Coupon code" placeholder="Coupon code" class="border rounded px-3 py-2 min-w-0 flex-1 text-base" />
-    <button class="border rounded px-4 py-2 text-base">Apply</button>
-  </form>
-  </div>
-  <div class:list={drawer ? 'shrink-0 border-t p-5 space-y-3 bg-white' : 'mt-5'}>
-    {drawer && <a href="/cart" class="flex items-center justify-center w-full min-h-12 bg-black hover:bg-gray-800 text-white py-3 px-4 rounded font-semibold text-base">View cart</a>}
-    <button data-checkout disabled class="w-full min-h-12 bg-brand-green text-white py-3 px-4 rounded font-semibold text-base disabled:opacity-50">Proceed to checkout</button>
-  </div>
+
+  {drawer ? (
+    <>
+      <div data-cart-content hidden class="cart-drawer-content">
+        <div data-cart-items class="cart-drawer-items"></div>
+        <div class="cart-drawer-totals">
+          <div><span>Subtotal</span><span data-cart-subtotal>—</span></div>
+          <div><span>Discount</span><span data-cart-discount>—</span></div>
+          <div class="cart-drawer-total"><span>Total</span><span data-cart-total>—</span></div>
+          <p>Shipping, taxes, and the final total are calculated at checkout.</p>
+        </div>
+        <div data-cart-coupons class="cart-drawer-coupons"></div>
+        <form data-coupon-form class="cart-coupon-form">
+          <input name="code" required aria-label="Coupon code" placeholder="Coupon code" />
+          <button type="submit">Apply</button>
+        </form>
+      </div>
+      <div data-cart-content hidden class="cart-drawer-actions">
+        <a href="/cart" class="cart-drawer-view-button">View cart</a>
+        <a href="/checkout?step=delivery" class="cart-drawer-checkout">Proceed to checkout</a>
+      </div>
+    </>
+  ) : (
+    <div data-cart-content hidden class="cart-page-content">
+      <div class="cart-table-heading" aria-hidden="true">
+        <span>Product</span><span>Quantity</span><span>Total</span><span></span>
+      </div>
+      <div data-cart-items class="cart-items"></div>
+      <div class="cart-lower">
+        <label class="cart-instructions">
+          <span>Order special instructions</span>
+          <textarea data-cart-note rows="4" maxlength="500" placeholder="Order special instructions"></textarea>
+        </label>
+        <section class="cart-summary" aria-label="Cart summary">
+          <div class="cart-coupon-section">
+            <label for="cart-coupon-code">Discount</label>
+            <form data-coupon-form class="cart-coupon-form">
+              <input id="cart-coupon-code" name="code" required aria-label="Discount code" placeholder="Discount code" />
+              <button type="submit">Apply</button>
+            </form>
+            <div data-cart-coupons class="cart-applied-coupons"></div>
+          </div>
+          <div class="cart-summary-total">
+            <span>Subtotal</span>
+            <strong data-cart-total>—</strong>
+          </div>
+          <p class="cart-tax-note"><a href="/shipping-returns">Shipping</a>, taxes, and the final total are calculated at checkout.</p>
+          <label class="cart-terms">
+            <input type="checkbox" data-cart-terms checked />
+            <span>I agree with the <a href="https://wokiee-currency.myshopify.com/" target="_blank" rel="noreferrer">Terms and Conditions.</a></span>
+          </label>
+          <button class="cart-checkout-button" type="button" data-checkout disabled>✓ <span>Check Out</span></button>
+        </section>
+      </div>
+    </div>
+  )}
 </div>
