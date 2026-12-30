@@ -1055,7 +1055,7 @@ if (app) {
         navigateStep(0, true);
         setLoading(false);
         content.hidden = false;
-        setStatus('Your cart is empty. Add an item before checkout.');
+        setStatus('');
         renderAll();
         const next = app!.querySelector<HTMLButtonElement>('[data-next-step]')!;
         next.textContent = 'Shop products';

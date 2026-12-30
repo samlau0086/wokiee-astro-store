@@ -419,6 +419,10 @@ try {
     await page.locator('[data-place-order]').click();
     await page.locator('[data-checkout-skeleton="3"]').waitFor({ state: 'visible' });
     await page.locator('[data-checkout-panel="4"]').waitFor({ state: 'visible' });
+    assert.deepEqual(await page.locator('.checkout-success-mark').evaluate((mark) => {
+      const style = getComputedStyle(mark);
+      return [style.color, style.borderTopColor];
+    }), ['rgb(22, 163, 74)', 'rgb(22, 163, 74)']);
     assert.equal(new URL(page.url()).searchParams.get('step'), 'complete');
     assert.match(await page.locator('[data-order-number]').innerText(), /1042/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `checkout must not overflow at ${width}px`);
@@ -433,6 +437,12 @@ try {
     if (!signedIn) {
       assert.equal(await page.locator('#account-tracking-form [name="email"]').inputValue(), 'shopper@example.net');
     }
+    liveCart = { ...liveCart, items: [], items_count: 0 };
+    await page.goto('/checkout?step=cart');
+    await page.locator('[data-checkout-loading]').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('[data-checkout-status]').textContent(), '');
+    assert.match(await page.locator('[data-checkout-items]').innerText(), /Your cart is empty\./);
+    assert.equal(await page.locator('[data-next-step]').innerText(), 'Shop products');
     await context.close();
   }
   assert.deepEqual(errors, []);
