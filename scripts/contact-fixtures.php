@@ -10,7 +10,7 @@ $tag = $argv[2] ?? '';
 if ( ! preg_match( '/^[a-f0-9-]{36}$/', $tag ) ) {
     throw new RuntimeException( '需要随机验收标记。' );
 }
-$id = wokiee_contact_form_id();
+$id = ( $argv[3] ?? '' ) === 'return' ? wokiee_return_form_id() : wokiee_contact_form_id();
 $form = GFAPI::get_form( $id );
 if ( ! $form ) {
     throw new RuntimeException( '联系表单不存在。' );
@@ -34,7 +34,7 @@ if ( is_wp_error( $entries ) ) {
 }
 if ( 'inspect' === $action ) {
     echo wp_json_encode( array_map( function ( $entry ) {
-        return array_intersect_key( $entry, array_flip( [ 'id', 'form_id', 'status', '1', '2', '3', '4', '5' ] ) );
+        return array_intersect_key( $entry, array_flip( [ 'id', 'form_id', 'status', '1', '2', '3', '4', '5', '6' ] ) );
     }, $entries ) );
 } elseif ( 'cleanup' === $action ) {
     foreach ( $entries as $entry ) {

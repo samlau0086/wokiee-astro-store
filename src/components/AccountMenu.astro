@@ -1,12 +1,25 @@
 ---
-import { UserRound, ClipboardList, MapPin, Truck, LogOut } from '@lucide/astro';
+import { UserRound, ClipboardList, MapPin, Truck, LogOut, X } from '@lucide/astro';
+
+interface Props {
+  placement?: 'header' | 'bottom';
+}
+
+const { placement = 'header' } = Astro.props;
+const popupId = placement === 'bottom' ? 'mobile-account-popup' : 'account-popup';
 ---
 
-<div class="account-menu" data-account-menu>
-  <button type="button" class="account-trigger p-1" aria-label="Account" aria-expanded="false" aria-controls="account-popup" title="Account" data-account-trigger>
-    <UserRound size={21} strokeWidth={1.8} />
+<div class:list={['account-menu', `account-menu--${placement}`]} data-account-menu>
+  <button type="button" class="account-trigger p-1" aria-label="Account" aria-expanded="false" aria-controls={popupId} title="Account" data-account-trigger>
+    <UserRound size={placement === 'bottom' ? 22 : 21} strokeWidth={1.8} />
+    {placement === 'bottom' && <span>Account</span>}
   </button>
-  <div id="account-popup" class="account-popup" hidden>
+  <div id={popupId} class="account-popup" hidden>
+    {placement === 'bottom' && (
+      <button type="button" class="account-popup-close" aria-label="Close account menu" title="Close account menu" data-account-close>
+        <X size={20} strokeWidth={1.8} />
+      </button>
+    )}
     <p class="account-popup-title" data-account-greeting>Account</p>
     <div data-account-guest>
       <a class="account-button" href="/account/login">Sign in</a>

@@ -1,13 +1,23 @@
 ---
-import { contactFields } from '../lib/contact';
+import { getEnquiryFields, enquiryDefinitions, type EnquiryKind } from '../lib/contact';
+import { ArrowRight } from '@lucide/astro';
+interface Props { kind?: EnquiryKind; }
+const { kind = 'contact' } = Astro.props;
+const contactFields = getEnquiryFields(kind);
 ---
-  <form id="contact-form" class="contact-form">
+  <form id="contact-form" class="contact-form" data-endpoint={kind === 'return' ? '/api/returns' : '/api/contact'}>
     <div class="contact-fields">
       {contactFields.map((field) => (
-        <div class:list={['contact-field', { 'contact-field-wide': field.type === 'TEXTAREA' }]}>
+        <div class:list={['contact-field', { 'contact-field-wide': ['TEXTAREA', 'SELECT'].includes(field.type) }]}
+          hidden={!!field.condition} data-condition-field={field.condition?.fieldId} data-condition-value={field.condition?.value}>
           <label for={`contact-${field.databaseId}`}>{field.label}{field.isRequired && <span aria-hidden="true"> *</span>}</label>
-          {field.type === 'TEXTAREA' ? (
-            <textarea id={`contact-${field.databaseId}`} name={String(field.databaseId)} rows={7} required={field.isRequired} maxlength={field.maxLength || 5000} aria-describedby={`contact-error-${field.databaseId}`}></textarea>
+          {field.type === 'SELECT' ? (
+            <select id={`contact-${field.databaseId}`} name={String(field.databaseId)} required={field.isRequired} aria-describedby={`contact-error-${field.databaseId}`}>
+              <option value="">Select a reason</option>
+              {field.choices.map((choice) => <option value={choice.value}>{choice.text}</option>)}
+            </select>
+          ) : field.type === 'TEXTAREA' ? (
+            <textarea id={`contact-${field.databaseId}`} name={String(field.databaseId)} rows={5} required={field.isRequired && !field.condition} disabled={!!field.condition} maxlength={field.maxLength || 5000} aria-describedby={`contact-error-${field.databaseId}`}></textarea>
           ) : (
             <input id={`contact-${field.databaseId}`} name={String(field.databaseId)} type={field.type === 'EMAIL' ? 'email' : 'text'} required={field.isRequired}
               maxlength={field.maxLength || (field.type === 'EMAIL' ? 254 : 200)}
@@ -22,7 +32,7 @@ import { contactFields } from '../lib/contact';
       <label for="contact-website">Website</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off" />
     </div>
     <p class="contact-privacy">We use the information you provide to respond to your enquiry. Read our <a href="/privacy-policy">Privacy Policy</a>.</p>
-    <button type="submit" class="contact-submit">Send message</button>
+    <button type="submit" class="contact-submit">{enquiryDefinitions[kind].forms[0].button.text}<ArrowRight size={18} aria-hidden="true" /></button>
     <p id="contact-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
     <noscript><p>Please enable JavaScript to send this form.</p></noscript>
   </form>

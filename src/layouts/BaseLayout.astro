@@ -41,7 +41,7 @@ const isAccountPage = Astro.url.pathname === '/account' || Astro.url.pathname.st
     <MobileMenu />
     <SearchPopup />
     <ProductCardDialog />
-    {!isCheckout && !isAccountPage && <NewsletterPopup />}
+    {!isCheckout && !isAccountPage && Astro.url.pathname !== '/request-return' && <NewsletterPopup />}
     <p id="store-status" role="status" aria-live="polite" class="hidden fixed bottom-5 left-4 right-4 mx-auto max-w-lg z-[60] rounded bg-black text-white p-4 text-base shadow-lg"></p>
     <script>
       import '../scripts/storefront';

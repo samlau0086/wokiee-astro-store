@@ -9,6 +9,10 @@ function wokiee_contact_form_id() {
     return absint( get_option( 'wokiee_contact_form_id', 0 ) );
 }
 
+function wokiee_return_form_id() {
+    return absint( get_option( 'wokiee_return_form_id', 0 ) );
+}
+
 // WordPress 与 WooCommerce 的政策入口和后台 View 都使用店面地址。
 add_filter( 'page_link', function ( $url, $post_id ) {
     $pages = get_option( 'wokiee_information_pages', [] );
@@ -21,6 +25,18 @@ add_filter( 'page_link', function ( $url, $post_id ) {
 }, 10, 2 );
 
 add_action( 'admin_init', function () {
+    register_setting( 'general', 'wokiee_return_form_id', [
+        'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 0,
+    ] );
+    add_settings_field( 'wokiee_return_form_id', 'Storefront return form', function () {
+        $forms = class_exists( 'GFAPI' ) ? GFAPI::get_forms() : [];
+        echo '<select name="wokiee_return_form_id"><option value="0">Select a form</option>';
+        foreach ( $forms as $form ) {
+            printf( '<option value="%d" %s>%s</option>', absint( $form['id'] ),
+                selected( wokiee_return_form_id(), $form['id'], false ), esc_html( $form['title'] ) );
+        }
+        echo '</select>';
+    }, 'general' );
     register_setting( 'general', 'wokiee_contact_form_id', [
         'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 0,
     ] );
@@ -63,6 +79,17 @@ add_action( 'graphql_register_types', function () {
             return \WPGraphQL\GF\Data\Factory::resolve_form( $id, $context );
         },
     ] );
+    register_graphql_field( 'RootQuery', 'storefrontReturnForm', [
+        'type' => 'GfForm',
+        'resolve' => function ( $source, $args, $context ) {
+            $id = wokiee_return_form_id();
+            $form = $id ? GFAPI::get_form( $id ) : false;
+            if ( ! $form || empty( $form['is_active'] ) || ! empty( $form['is_trash'] ) ) {
+                return null;
+            }
+            return \WPGraphQL\GF\Data\Factory::resolve_form( $id, $context );
+        },
+    ] );
     register_graphql_field( 'RootQuery', 'storefrontContactForm', [
         'type' => 'GfForm',
         'resolve' => function ( $source, $args, $context ) {
@@ -78,7 +105,7 @@ add_action( 'graphql_register_types', function () {
 
 // 即使直接调用公开 GraphQL，也沿用相同的提交频率限制。
 add_filter( 'gform_validation', function ( $result ) {
-    if ( (int) $result['form']['id'] !== wokiee_contact_form_id() ) {
+    if ( ! in_array( (int) $result['form']['id'], [ wokiee_contact_form_id(), wokiee_return_form_id() ], true ) ) {
         return $result;
     }
     foreach ( $result['form']['fields'] as $field ) {
@@ -95,7 +122,7 @@ add_filter( 'gform_validation', function ( $result ) {
     return $result;
 } );
 add_action( 'gform_after_submission', function ( $entry, $form ) {
-    if ( (int) $form['id'] !== wokiee_contact_form_id() ) {
+    if ( ! in_array( (int) $form['id'], [ wokiee_contact_form_id(), wokiee_return_form_id() ], true ) ) {
         return;
     }
     foreach ( $form['fields'] as $field ) {

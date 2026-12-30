@@ -1,0 +1,35 @@
+{
+  "version": "2.9",
+  "forms": [{
+    "title": "Storefront Returns",
+    "description": "Submit a return request for review.",
+    "labelPlacement": "top_label",
+    "button": { "type": "text", "text": "Submit return request" },
+    "enableHoneypot": false,
+    "is_active": true,
+    "fields": [
+      { "id": 1, "type": "text", "label": "Name", "isRequired": true, "maxLength": 100 },
+      { "id": 2, "type": "email", "label": "Order email", "isRequired": true, "emailConfirmEnabled": false },
+      { "id": 3, "type": "text", "label": "Order number", "isRequired": true, "maxLength": 100 },
+      { "id": 4, "type": "text", "label": "Items and quantities to return", "isRequired": true, "maxLength": 500 },
+      { "id": 5, "type": "select", "label": "Reason for return", "isRequired": true, "placeholder": "Select a reason", "choices": [
+        { "text": "Size does not fit", "value": "Size does not fit" },
+        { "text": "Item arrived damaged or faulty", "value": "Item arrived damaged or faulty" },
+        { "text": "Received the wrong item", "value": "Received the wrong item" },
+        { "text": "Item not as described", "value": "Item not as described" },
+        { "text": "Changed my mind", "value": "Changed my mind" },
+        { "text": "Other Reason", "value": "Other Reason" }
+      ] },
+      { "id": 6, "type": "textarea", "label": "Other reason details", "isRequired": true, "maxLength": 3000,
+        "conditionalLogic": { "actionType": "show", "logicType": "all", "rules": [{ "fieldId": "5", "operator": "is", "value": "Other Reason" }] } }
+    ],
+    "confirmations": {
+      "storefront_return_confirmation": {
+        "id": "storefront_return_confirmation", "name": "Return request received", "isDefault": true, "type": "message",
+        "message": "Your return request has been received. Our team will review your details and reply to your email with the next steps."
+      }
+    },
+    "notifications": {},
+    "personalData": { "preventIP": true }
+  }]
+}

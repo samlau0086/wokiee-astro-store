@@ -17,7 +17,7 @@ npm run dev
 - 桌面页头在宽屏展示联系电话、营业时间和搜索框，在较窄屏幕使用搜索图标以保持导航清晰，顶部社交媒体图标与文字比例一致。
 - 宽屏 Header 的联系入口显示 WhatsApp `+86 186 8218 8709`，点击图标、号码或营业时间会在新标签页打开 WhatsApp 聊天链接。右侧箭头控制下拉，悬停也可展开。下拉包含 WhatsApp 链接、二维码、社媒及邮箱 `support@yourstore.com`。二维码位于 `public/images/whatsapp-86qr.webp`，菜单支持键盘及 Escape 关闭。
 - 桌面和移动端主菜单显示 Home、Shop、Blog、About us、Contact us。About us 和 Contact us 从顶部栏移至主菜单，顶部栏链接为 Shipping & Returns、Payment、Warranty。桌面 Shop 的箭头可展开大型菜单，支持鼠标悬停、点击及键盘操作，背景横贯视口，内容居中排列。移动端保留独立的账户与语言设置区域。
-- 768px 以下显示底部固定导航，依次为 Home、Shop、Compare、Wishlist、Cart。Home 和 Shop 跳转页面，其余打开现有抽屉并同步数量角标。底栏采用参考图的紧凑图标与 12px 标签，兼容手机安全区域，商品页固定加购按钮位于底栏上方，结账页隐藏底栏。
+- 768px 以下显示底部固定导航，依次为 Home、Shop、Account、Wishlist、Cart，顶部隐藏 Account 和 Wishlist 图标。Home 和 Shop 跳转页面，Account 复用账户菜单并在底栏上方向上展开，Wishlist 和 Cart 打开现有抽屉并同步数量角标。底栏采用参考图的紧凑图标与 12px 标签，兼容手机安全区域，商品页固定加购按钮位于底栏上方，结账页隐藏底栏。`node scripts/verify-mobile-nav.mjs` 验证导航顺序、顶部图标显隐、账户菜单、抽屉交互及响应式布局。
 - `/shop` 为全部商品目录，与类目页共用布局及筛选组件，支持关键词、属性、价格、库存、排序和数字分页。
 - `/product-category/{slug}` 为独立类目页，Shop 选择类目后自动跳转，首页类目图片也直接链接到此页。旧 `/shop?category={ID}` 地址自动跳转并保留关键词。
 - 类目页在 Header 下方显示由 WooCommerce 类目图片提供背景的 Hero 区域，标题与后台类目描述叠加在图片上，面包屑移动到 Hero 下方。未配置类目图片时仍保留纯色 Hero 背景和标题。
@@ -93,7 +93,29 @@ Astro 结账接入 **Payment Plugins for PayPal WooCommerce**。本机检查时�
 - PayPal 应用密钥继续由后台插件保管。部署时在 WooCommerce 支付设置中连接实际商户，选择正确环境并启用所需网关。Google Pay 和 Apple Pay 还需完成 PayPal 对应能力的开通。Apple Pay 需为实际前端支付域名完成验证，正式支付域名使用 HTTPS。
 - `public/.well-known/apple-developer-merchantid-domain-association` 复用已安装 PayPal 插件附带的验证文件，前端验证路径已检查返回 200。部署后需在 PayPal 完成实际店面域名注册；插件更新验证文件时同步此副本。
 - 支付 iframe 的高度由 PayPal SDK 自适应管理。CardFields 通过 SDK 样式清除 iframe 内部 body 的默认 6px padding，输入框本身绘制边框，避免外框和内部内容的高度不一致。
+- 本机 Chrome 手机模拟曾在 393px 宽、DPR 3 时出现支付 iframe 视口失配，信用卡外框为 361×48px，内部视口仅为 120×16px。同一标签页切换为 393px 宽、DPR 1 的响应式预览后，现有字段立即完整显示，PayPal 按钮内部视口与外框同为 346×48px。遇到同比例裁切时可先以 DPR 1 做对照，再以真实手机验证。该对照仅验证本机预览显示，真实手机及高 DPR 设备仍需独立验收。
+- 2026 年 12 月 30 日核查本机 Chrome 版本为 `159.0.8154.113`。Chromium 官方缺陷 [590532657](https://issues.chromium.org/issues/590532657) 记录了设备模拟 DPR 与宿主显示器 DPR 不同时，跨站 iframe 按错误比例布局和绘制的问题；[595375533](https://issues.chromium.org/issues/595375533) 记录了 Windows 下 DPR 2、3 的对应现象，并被合并至主单。修复变更 [8975977](https://chromium-review.googlesource.com/8975977) 已于 2026 年 12 月 29 日 19:35 UTC 合并到主分支，提交位置为 `1783861`，修改 Blink 对跨进程 iframe 的原始 DPR 传递。全设备验收需保留各预设的原始尺寸、DPR、手机模式和方向，使用真实 PayPal SDK 验证 iframe 内容及交互。下面的模拟 SDK 脚本仅覆盖所列流程回归范围。
 - `node scripts/verify-paypal.mjs` 使用模拟 SDK 和接口验证 1440、1024、768、390、320 像素下的 PayPal、信用卡、Google Pay、Apple Pay 授权流程、托管输入框、信用卡失败重试、Google Pay 3DS 回调及不可用钱包隐藏。检查 SDK wrapper 高度保持、iframe 内部输入框完整可见，并覆盖 URL、刷新、历史导航和付款区域与摘要的布局关系。脚本不实际扣款。`node scripts/verify-checkout.mjs` 覆盖结账流程、delivery 直接访问、步骤 URL、历史导航和地址回填。
+- `node scripts/verify-paypal-devices.mjs` 使用本机已安装的 Chrome 有界面模式加载真实 PayPal SDK，覆盖截图列出的 13 个 DevTools 预设。尺寸、DPR、User-Agent、mobile 和 touch 参数依据脚本中固定版本的 DevTools 源码，包含普通设备横竖屏、两款折叠屏外屏及展开尺寸、Nest Hub Max 横屏，共 58 个支付显示检查项。每项检查页面溢出、支付 iframe 内外视口尺寸及控件边界，信用卡显示通过后继续检查字段聚焦。购物车、地址和订单提交接口由测试会话拦截，付款提交被阻止，后台仅提供只读公开支付配置。截图和逐项测量结果写入 `.astro/paypal-devices/`，任何失败使脚本以非零状态退出。可通过环境变量 `PAYPAL_DEVICE_FILTER` 按设备名称筛选，`PAYPAL_HEADLESS=1` 仅用于额外的无界面对照。模拟检查覆盖所列参数，铰链、屏幕姿态、刘海安全区及真机 Safari/Chrome 仍需独立验收。
+- 此前在 Chrome `159.0.8154.113` 执行真实 SDK 矩阵，13 个设备、58 项均复现支付 iframe 内外宽度失配，显示验收未通过。58 项页面均无横向溢出。各 DPR 下外框高度均为 48px，内部视口高度分别为 DPR 2 时 36px、DPR 2.25 时 32px、DPR 2.625 时 27px、DPR 3 时 24px。该版本的 DevTools 设备模拟仍有上述浏览器缺陷。
+
+### 本机修复版预览
+
+项目临时目录 `.astro/browser-fix/chrome-win/` 已放置官方 Chromium Windows x64 快照 `1784171`，版本为 `162.0.8248.0`，包含上述引擎修复。下载文件依据 Google Storage 元数据核对 MD5，值为 `y3k+4wvqfcwzJnrHwENHhw==`。该快照是开发预览构建。
+
+运行本机前端服务后，双击根目录的 `checkout-preview.cmd`，使用此 Chromium 打开 `http://127.0.0.1:4322/checkout?step=delivery`。预览配置保存在 `.astro/browser-fix/profile/`，首次使用需在该窗口重新加购并填写测试地址。可在该窗口打开 DevTools 选择原设备预设。浏览器文件和独立配置目录由 `.gitignore` 排除。
+
+真实 SDK 复测可指定浏览器路径与报告目录。
+
+```powershell
+$env:PAYPAL_BROWSER_EXECUTABLE=(Resolve-Path .astro/browser-fix/chrome-win/chrome.exe).Path
+$env:PAYPAL_OUTPUT_DIRECTORY=".astro/paypal-fixed-final"
+node scripts/verify-paypal-devices.mjs
+```
+
+脚本检查原始 DPR、iframe 内外尺寸、控件边界、信用卡字段触屏聚焦及控件底边的截图像素，保存逐项原始数据和控件截图。支付组件首次就绪后默认固定页面位置持续观察 60 秒，每秒采样尺寸，每 10 秒保存视口截图，期间出现一次尺寸失配即判为失败，观察继续至结束。报告保留完整时间线及 iframe 导航事件，避免首帧正常掩盖后续退化。`PAYPAL_OBSERVATION_SECONDS` 可调整观察时长，`PAYPAL_MODE_FILTER=portrait` 可限定竖屏，`PAYPAL_WORKERS` 可设置 1 至 8 个独立测试上下文并发，默认单个。`PAYPAL_DESKTOP_ONLY=1` 切换为 1440px 宽、DPR 1 和 1.5 的桌面补充检查。浏览器目录缺失时，官方快照地址为 [Chromium Windows x64 1784171](https://storage.googleapis.com/chromium-browser-snapshots/Win_x64/1784171/chrome-win.zip)，解压到 `.astro/browser-fix/` 后应存在 `chrome-win/chrome.exe`。
+
+2026 年 12 月 30 日此前的短时复测中，13 个设备、58 项、145 张控件底边截图、4 项桌面补充及 6 次在线 DPR 切换检查通过。这些检查在首次尺寸正常后即进入截图与交互，未覆盖延时退化。原始报告位于 `.astro/paypal-fixed-final/results.json`、`.astro/paypal-fixed-desktop/results.json` 和 `.astro/paypal-fixed-switch/results.json`，仅代表上述短时验收范围。用户反馈等待后仍出现截断，因此已补充上述完整观察窗口。真机浏览器、折叠姿态与铰链、安全区及实际交易仍需独立验收。
 
 本机已验证真实 Sandbox 建单，以及真实 PayPal SDK 的支付方式资格检查和 CardFields iframe 渲染。真实扣款、3DS 挑战完成、webhook 回写，以及 Google Pay、Apple Pay 真机交易仍需使用对应 Sandbox 买家、测试卡和已开通的钱包配置验收。
 
@@ -121,7 +143,7 @@ Astro 结账接入 **Payment Plugins for PayPal WooCommerce**。本机检查时�
 - `/account/profile` 支持姓名、显示名、邮箱和密码修改。更改邮箱或密码需要当前密码，修改密码会撤销旧会话并建立新会话。
 - `/account/login`、`/account/register`、`/account/forgot-password`、`/account/reset-password` 和 `/account/verify-email` 提供登录、注册、邮件找回密码及邮箱验证。未登录时，Sign in 和 Create account 在同一组 Tab 中切换，页面内即时更新并支持浏览器前进和后退。注册需要两次输入一致的密码，创建账户后通过 WordPress `wp_mail` 自动发送验证链接。邮箱未验证不影响登录和账户使用，验证链接默认有效 24 小时。新密码至少 12 个字符。Remember me 为 14 天，普通登录为 2 天。注册开关使用 WooCommerce → Settings → Accounts & Privacy → Allow customers to create an account on the My account page。
 - `/order-tracking` 无需登录即可访问，游客填写原生 WooCommerce 订单号与下单时的 billing email 查询订单状态、承运商和运单号。登录后仅填写订单号，服务端通过当前账户校验订单归属，订单 billing email 与账户邮箱不同时也可查询。查询结果仅显示必要订单与物流信息。账户会话检查失败时仍提供游客表单；提交时登录过期会保留订单号并显示 billing email 输入框。
-- Header 的 Account 图标支持桌面 hover、点击、键盘与 Escape 关闭，手机端点击展开。登录后显示当前账户入口与 Sign out。
+- Header 的 Account 图标支持桌面 hover、点击、键盘与 Escape 关闭；手机端从底栏 Account 点击展开账户菜单。移动端弹层在底栏上方水平居中，左右各留 16px，最大宽度 448px，右上角提供 X 关闭按钮，关闭后焦点返回 Account 图标；较矮屏幕内可滚动。登录后显示当前账户入口与 Sign out。
 - 账户操作页和订单追踪页不显示订阅弹窗，避免遮挡账户表单及提交状态。
 - 移动菜单包含独立 Account 分区，以图标和文字展示 Compare、Wishlist、Orders、Profile、Addresses 与 Order tracking。收藏和对比数量读取现有本地数据，并随增删及跨标签页修改同步；点击打开共用的收藏或对比弹窗。游客显示 Create account 和蓝色 Sign in to Wokiee 按钮，后台关闭注册时隐藏注册入口；登录后显示 My account 与 Sign out。登录入口使用本站 WordPress 账户。
 
@@ -158,13 +180,28 @@ Shop、类目页、首页和详情页推荐区共用 `ProductCard.astro`。卡�
 | About us | `/about-us` |
 | Contact us | `/contact-us` |
 | Shipping & Returns | `/shipping-returns` |
+| Request a return | `/request-return` |
 | Payment | `/payment` |
 | Warranty | `/warranty` |
 | Privacy Policy | `/privacy-policy` |
 | Terms & Conditions | `/terms-and-conditions` |
 | Cookies Policy | `/cookies-policy` |
 
-八页为独立的 Astro 前端代码页面，均设置 `export const prerender = true`，执行 `npm run build` 时生成 `dist/client/{slug}/index.html`。页面正文、标题、介绍、布局和表单字段在构建阶段完成渲染，打开页面直接提供 HTML。页面内容维护在 `src/pages/privacy-policy.astro`、`terms-and-conditions.astro`、`cookies-policy.astro`、`about-us.astro`、`contact-us.astro`、`shipping-returns.astro`、`payment.astro`、`warranty.astro`，修改后重新构建和部署。
+九页为独立的 Astro 前端代码页面，均设置 `export const prerender = true`，执行 `npm run build` 时生成 `dist/client/{slug}/index.html`。页面正文、标题、介绍、布局和表单字段在构建阶段完成渲染，打开页面直接提供 HTML。页面内容维护在 `src/pages/privacy-policy.astro`、`terms-and-conditions.astro`、`cookies-policy.astro`、`about-us.astro`、`contact-us.astro`、`shipping-returns.astro`、`request-return.astro`、`payment.astro`、`warranty.astro`，修改后重新构建和部署。信息页内容区域沿用全站 `--site-max-width` 与 `--site-gutter`，侧栏左边界及正文右边界分别与页头、面包屑的内容边界对齐，正文填满剩余列宽。
+
+信息页在页头下方、面包屑上方共用照片背景 Hero，展示当前页面的唯一主标题和传给 `InformationLayout.astro` 的 `description` 简介。Hero 文字继续沿用全站容器边界，手机端自适应换行及图片裁切。背景文件为 `public/images/information-hero.webp`，使用 Unsplash 服饰陈列照片作为示意素材，可替换为商店自有横幅图片。共享样式维护在 `src/styles/information.css`。[原始图片来源](https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2400&q=85)
+
+### 退货申请
+
+Shipping & Returns 的 Request a return 与 Send a return enquiry 进入独立的 `/request-return` 页面，信息页侧栏也提供入口。表单包含姓名、订单邮箱、订单号、退货商品及数量，以及退货原因下拉框。预置 Size does not fit、Item arrived damaged or faulty、Received the wrong item、Item not as described、Changed my mind 和 Other Reason。仅选择 Other Reason 时显示必填的 Other reason details 文本框；切换为预置原因时隐藏并停用文本框，接口忽略其旧内容，成功提交后重置。界面沿用店面英文与信息页布局。此页隐藏订阅弹窗，避免遮挡表单。
+
+退货申请复用 `ContactForm.astro` 的字段渲染与提交反馈，通过独立的 `/api/returns` 接口调用 Gravity Forms GraphQL，记录保存到后台 **Forms → Entries → Storefront Returns**。字段定义与可导入配置为 `wordpress/return-form.json`。提交时校验来源、蜜罐、必填、邮箱和长度，并核对后台字段配置；失败保留输入，成功清空表单。同一邮箱的联系与退货提交共用一分钟频率限制。
+
+已有退货表单运行 `scripts/setup-information.php --update-return-fields` 将字段 5 升级为下拉框、字段 6 升级为 Other Reason 条件必填文本框。已有 Entry 保留原字段值，后台同步使用 Gravity Forms 条件逻辑。新增表单直接采用此配置。
+
+运行 `scripts/setup-information.php` 会同步 `wordpress/wokiee-information.php` 并幂等建立联系与退货表单，本机退货表单 ID 为 3。迁移时使用下方 Local PHP 配置或部署环境 PHP，并设置 `WORDPRESS_PATH`；也可导入 `return-form.json` 后在 WordPress 设置 → 常规 → Storefront return form 选择对应表单。修改仓库插件后同步安装目录。退货申请由商店人工审核，后续联系通过商店客服处理；新建退货表单没有配置邮件通知，需要通知时在 Gravity Forms 后台配置。
+
+`node scripts/verify-returns.mjs` 使用 `PHP_BINARY`、`PHP_CONFIG`、`WORDPRESS_PATH` 和可选 `STOREFRONT_URL` 验证退货入口、五种屏宽、字段与来源校验、失败重试、真实 GraphQL 提交、独立后台六字段入库及重复提交限流，并清理本次随机测试记录。截图保存到 `.astro/returns-{宽度}.png`。`node scripts/verify-information-static.mjs` 覆盖全部九个静态信息页及退货字段。
 
 ### 顶部地区与语言菜单
 
@@ -174,9 +211,9 @@ Shop、类目页、首页和详情页推荐区共用 `ProductCard.astro`。卡�
 
 顶部已移除 Location，Payment 和 Warranty 链接连接上述静态页，手机与页脚同步。社媒图标在 `src/components/SocialLinks.astro` 统一维护 TikTok、Instagram、YouTube 的名称和地址。尚未提供品牌账号，因此当前链接使用各平台首页，上线时替换为正式账号主页。
 
-`node scripts/verify-locale.mjs` 验证五种屏宽的选择、持久化、国旗、Esc、社媒入口及溢出，测试模拟购物车和账户接口。`node scripts/verify-information-static.mjs` 覆盖全部八个静态信息页。
+`node scripts/verify-locale.mjs` 验证五种屏宽的选择、持久化、国旗、Esc、社媒入口及溢出，测试模拟购物车和账户接口。`node scripts/verify-information-static.mjs` 覆盖全部九个静态信息页。
 
-页面共用 `src/layouts/InformationLayout.astro` 和 `src/styles/information.css`，桌面端使用侧栏导航，手机端横向导航。Contact us 与 Shipping & Returns 有订单追踪及售后入口。About us 使用本地图片 `public/images/about-everyday.jpg`，来源为本机已有示例商品媒体。此前后台建立的页面和结账政策关联属于兼容数据，店面正文以后以前端源文件为准。结账政策链接沿用账户功能的 `WOKIEE_STOREFRONT_URL` 或 `wokiee_storefront_url` 配置。
+页面共用 `src/layouts/InformationLayout.astro` 和 `src/styles/information.css`。九页统一使用 Lucide 导航图标、蓝色选中状态、标题图标和分节排版。桌面为固定宽度侧栏与正文双列，800px 及以下通过原生下拉菜单切换页面；禁用 JavaScript 时显示普通导航链接。服务入口采用带图标与箭头的链接，联系与退货表单统一浅灰输入框、蓝色提交按钮、键盘焦点及状态反馈，600px 及以下表单改为单列。Contact us 与 Shipping & Returns 有订单追踪及售后入口。About us 使用本地图片 `public/images/about-everyday.jpg`，来源为本机已有示例商品媒体。此前后台建立的页面和结账政策关联属于兼容数据，店面正文以后以前端源文件为准。结账政策链接沿用账户功能的 `WOKIEE_STOREFRONT_URL` 或 `wokiee_storefront_url` 配置。
 
 当前政策和介绍为英文初稿，覆盖现有账户、订单、评价、留言和浏览器存储功能。正式上线前需由商家补充真实经营主体和联系方式，确定配送范围、时效、退货期限、费用及适用条件，并按实际运营及适用法律审阅。初稿没有预设退货天数或配送承诺。
 
@@ -196,7 +233,7 @@ Shop、类目页、首页和详情页推荐区共用 `ProductCard.astro`。卡�
 
 完整安装使用本 README 的 Local PHP 环境执行 `scripts/setup-information.php`，先配置 `WORDPRESS_PATH`。脚本同步联系表单插件，并在尚未选择有效表单时创建联系表单。重复执行保留已有表单修改。导入现有表单后先选择表单，再运行安装，可避免重复创建。六页 HTML 随前端构建产物一起部署。
 
-`node scripts/verify-information.mjs` 使用 `PHP_BINARY`、`PHP_CONFIG`、`WORDPRESS_PATH` 和可选 `STOREFRONT_URL` 执行验收。检查六页、五种屏宽、404、导航、输入校验、来源和蜜罐校验、失败恢复、真实 GraphQL 提交、后台 Entries 及重复提交限制，结束后清理带随机测试邮箱的记录。真实提交前会检查联系表单通知已关闭。截图保存到 `.astro/information-*.png`。
+`node scripts/verify-information.mjs` 使用 `PHP_BINARY`、`PHP_CONFIG`、`WORDPRESS_PATH` 和可选 `STOREFRONT_URL` 执行验收。检查九页、五种屏宽、404、桌面侧栏与手机下拉切换、无 JavaScript 导航、表单触控尺寸、输入校验、来源和蜜罐校验、失败恢复、真实 GraphQL 提交、后台 Entries 及重复提交限制，结束后清理带随机测试邮箱的记录。真实提交前会检查联系表单通知已关闭。截图保存到 `.astro/information-*.png` 及 `.astro/{页面}-{宽度}.png`。
 
 此脚本为页面布局验收模拟共用页头的空购物车和游客账户状态，联系表单的查询、提交及后台记录检查使用真实服务。
 

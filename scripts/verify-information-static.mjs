@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 
-const pages = ['about-us', 'contact-us', 'shipping-returns', 'payment', 'warranty', 'privacy-policy', 'terms-and-conditions', 'cookies-policy'];
+const pages = ['about-us', 'contact-us', 'request-return', 'shipping-returns', 'payment', 'warranty', 'privacy-policy', 'terms-and-conditions', 'cookies-policy'];
 let backendRequests = 0;
 const backend = createServer((request, response) => {
   backendRequests++;
@@ -42,19 +42,25 @@ try {
   for (const slug of pages) {
     const html = await readFile(`dist/client/${slug}/index.html`, 'utf8');
     assert.match(html, /<h1>/);
+    assert.match(html, /class="information-hero"/);
+    assert.match(html, /\/images\/information-hero.webp/);
     assert.match(html, /name="description"/);
     const response = await fetch(`${base}/${slug}`);
     assert.equal(response.status, 200);
     assert.equal(await response.text(), html);
     console.log(`PASS 静态 HTML 与生产响应一致 /${slug}`);
-    if (slug === 'contact-us') {
+    if (slug === 'contact-us' || slug === 'request-return') {
       for (const id of [1, 2, 3, 4, 5]) assert.ok(html.includes(`id="contact-${id}"`));
       assert.ok(html.includes('id="contact-form"'));
+      if (slug === 'request-return') {
+        assert.ok(html.includes('id="contact-6"'));
+        assert.ok(html.includes('data-endpoint="/api/returns"'));
+      }
     }
   }
   assert.equal(backendRequests, 0, '信息页文档请求应完全独立于 WordPress');
   assert.equal((await fetch(`${base}/information-missing-test`)).status, 404);
-  console.log('PASS WordPress 不可用时八页均正常响应，页面文档触发后台请求数为 0');
+  console.log('PASS WordPress 不可用时九页均正常响应，页面文档触发后台请求数为 0');
 } finally {
   if (server.exitCode === null) {
     const exited = once(server, 'exit');

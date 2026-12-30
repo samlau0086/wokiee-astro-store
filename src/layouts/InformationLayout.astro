@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
+import { Store, MessageCircle, Truck, RotateCcw, CreditCard, BadgeCheck, ShieldCheck, FileText, Cookie, ChevronRight } from '@lucide/astro';
 import { informationPages, type InformationSlug } from '../lib/information';
 import '../styles/information.css';
 
@@ -10,21 +11,52 @@ interface Props {
 }
 const { slug, description } = Astro.props;
 const page = informationPages.find((item) => item.slug === slug)!;
+const icons = {
+  'about-us': Store, 'contact-us': MessageCircle, 'shipping-returns': Truck,
+  'request-return': RotateCcw, payment: CreditCard, warranty: BadgeCheck,
+  'privacy-policy': ShieldCheck, 'terms-and-conditions': FileText, 'cookies-policy': Cookie,
+};
 ---
 <BaseLayout title={`${page.title} | Wokiee`}>
   <meta slot="head" name="description" content={description} />
+  <header class="information-hero">
+    <img class="information-hero-image" src="/images/information-hero.webp" alt="" width="2400" height="1602" fetchpriority="high" />
+    <div class="information-hero-content site-container">
+      <h1>{page.title}</h1>
+      <p>{description}</p>
+    </div>
+  </header>
   <div class="information-shell">
     <Breadcrumb items={[{ label: page.title, current: true }]} />
     <div class="information-layout">
+      <div class="information-mobile-nav" hidden>
+        <label for="information-page">Store information</label>
+        <select id="information-page">
+          {informationPages.map((item) => <option value={`/${item.slug}`} selected={slug === item.slug}>{item.title}</option>)}
+        </select>
+      </div>
       <nav class="information-nav" aria-label="Store information">
-        {informationPages.map((item) => (
-          <a href={`/${item.slug}`} aria-current={slug === item.slug ? 'page' : undefined}>{item.title}</a>
-        ))}
+        {informationPages.map((item) => {
+          const Icon = icons[item.slug];
+          return <a href={`/${item.slug}`} aria-current={slug === item.slug ? 'page' : undefined}>
+            <Icon size={19} strokeWidth={1.7} aria-hidden="true" /><span>{item.title}</span>
+            <ChevronRight class="information-nav-arrow" size={16} aria-hidden="true" />
+          </a>;
+        })}
       </nav>
-      <article class:list={['information-article', { 'information-contact': slug === 'contact-us' }]}>
-        <h1>{page.title}</h1>
+      <article class="information-article" data-information-page={slug} aria-label={page.title}>
         <div class="information-content"><slot /></div>
       </article>
     </div>
   </div>
 </BaseLayout>
+<script>
+  const navigation = document.querySelector<HTMLElement>('.information-mobile-nav');
+  const selector = navigation?.querySelector<HTMLSelectElement>('select');
+  if (navigation && selector) {
+    navigation.hidden = false;
+    selector.addEventListener('change', () => window.location.assign(selector.value));
+    // 返回历史页面时，同步浏览器可能恢复的选择值。
+    window.addEventListener('pageshow', () => { selector.value = window.location.pathname.replace(/\/$/, ''); });
+  }
+</script>

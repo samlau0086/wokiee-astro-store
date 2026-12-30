@@ -3,6 +3,22 @@ if (form) {
   const status = form.querySelector<HTMLElement>('#contact-status')!;
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   let sending = false;
+  const updateConditionalFields = () => {
+    form.querySelectorAll<HTMLElement>('[data-condition-field]').forEach((container) => {
+      const source = form.elements.namedItem(container.dataset.conditionField!) as HTMLSelectElement;
+      const field = container.querySelector<HTMLTextAreaElement>('textarea')!;
+      const visible = source.value === container.dataset.conditionValue;
+      container.hidden = !visible;
+      field.disabled = !visible;
+      field.required = visible;
+      if (!visible) {
+        field.removeAttribute('aria-invalid');
+        container.querySelector<HTMLElement>('[data-field-error]')!.hidden = true;
+      }
+    });
+  };
+  form.addEventListener('change', updateConditionalFields);
+  updateConditionalFields();
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (sending || !form.reportValidity()) return;
@@ -15,7 +31,7 @@ if (form) {
     const data = new FormData(form);
     const fields = Object.fromEntries([...data.entries()].filter(([key]) => /^\d+$/.test(key)));
     try {
-      const response = await fetch('/api/contact', {
+      const response = await fetch(form.dataset.endpoint || '/api/contact', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields, website: data.get('website') || '' }),
       });
@@ -35,6 +51,7 @@ if (form) {
       status.textContent = result.message;
       status.dataset.state = 'success';
       form.reset();
+      updateConditionalFields();
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : 'Could not send your message. Please try again.';
       status.dataset.state = 'error';

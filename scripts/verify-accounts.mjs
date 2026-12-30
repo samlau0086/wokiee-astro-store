@@ -120,9 +120,9 @@ try {
   await page.screenshot({ path: mobile });
   shots.push(mobile);
   await page.getByRole('button', { name: 'Account', exact: true }).click();
-  await page.locator('#account-popup').waitFor({ state: 'visible' });
+  await page.locator('#mobile-account-popup').waitFor({ state: 'visible' });
   await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#account-popup').isHidden(), true);
+  assert.equal(await page.locator('#mobile-account-popup').isHidden(), true);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('button', { name: 'Account', exact: true }).hover();
   await page.locator('#account-popup').waitFor({ state: 'visible' });

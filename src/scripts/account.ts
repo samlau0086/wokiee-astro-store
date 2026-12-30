@@ -43,10 +43,9 @@ async function api<T>(action: string, body?: Record<string, unknown>): Promise<T
 }
 
 const sessionRequest = api<Session>('session');
-const menu = document.querySelector<HTMLElement>('[data-account-menu]');
-if (menu) {
+document.querySelectorAll<HTMLElement>('[data-account-menu]').forEach((menu) => {
   const trigger = menu.querySelector<HTMLButtonElement>('[data-account-trigger]')!;
-  const popup = menu.querySelector<HTMLElement>('#account-popup')!;
+  const popup = menu.querySelector<HTMLElement>('.account-popup')!;
   let timer: ReturnType<typeof setTimeout>;
   let openedByHover = false;
   const show = (open: boolean) => {
@@ -57,6 +56,10 @@ if (menu) {
   trigger.addEventListener('click', () => {
     show(openedByHover || popup.hidden);
     openedByHover = false;
+  });
+  menu.querySelector<HTMLButtonElement>('[data-account-close]')?.addEventListener('click', () => {
+    show(false);
+    trigger.focus();
   });
   menu.addEventListener('pointerenter', (event) => {
     if (event.pointerType === 'mouse') {
@@ -84,7 +87,7 @@ if (menu) {
   }).catch(() => {
     menu.querySelector<HTMLElement>('[data-account-menu-status]')!.textContent = 'Account is temporarily unavailable. Please try again.';
   });
-}
+});
 
 const mobileAccount = document.querySelector<HTMLElement>('[data-mobile-account]');
 if (mobileAccount) {
