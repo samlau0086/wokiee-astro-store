@@ -7,13 +7,13 @@ import CartContent from '../components/CartContent.astro';
   <section class="site-container cart-page">
     <a href="/shop" class="cart-continue"><ArrowLeft size={18} strokeWidth={2} />Continue shopping</a>
     <h1>Your Cart</h1>
-    <div class="cart-shipping" aria-live="polite">
+    <div class="cart-shipping" data-shipping-progress hidden aria-live="polite">
       <div class="cart-shipping-copy">
         <Truck size={21} strokeWidth={1.8} aria-hidden="true" />
-        <span data-cart-shipping-label>Spend $50.00 to get free shipping</span>
+        <span data-shipping-label></span>
       </div>
-      <div class="cart-shipping-track" role="progressbar" aria-label="Free shipping progress" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
-        <span data-cart-shipping-progress></span>
+      <div class="cart-shipping-track" role="progressbar" aria-label="Free shipping progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span data-shipping-bar></span>
       </div>
     </div>
     <CartContent />

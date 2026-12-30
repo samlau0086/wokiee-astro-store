@@ -25,12 +25,14 @@ interface Cart {
   total: string;
   subtotal: string;
   discountTotal: string;
+  shippingTotal: string;
   appliedCoupons: { code: string }[];
   contents: { itemCount: number; nodes: CartItem[] };
 }
 
 let busy = false;
 let cart: Cart | undefined;
+let shippingProgress: { threshold: number; amount: number; qualified: boolean } | null = null;
 let noticeTimer: ReturnType<typeof setTimeout>;
 const text = (value: string) => new DOMParser().parseFromString(value, 'text/html').body.textContent || '';
 const mutationButtons = () => document.querySelectorAll<HTMLButtonElement>('[data-add-product], #product-form button[type="submit"], [data-product-sticky-add], [data-coupon-form] button');
@@ -90,26 +92,6 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, content = '', cl
   return node;
 }
 
-function priceNumber(value: string) {
-  const match = value.match(/-?\d[\d.,\s]*/);
-  if (!match) return null;
-  const number = match[0].replace(/\s/g, '');
-  const lastDot = number.lastIndexOf('.');
-  const lastComma = number.lastIndexOf(',');
-  const decimalPosition = Math.max(lastDot, lastComma);
-  const decimalDigits = number.length - decimalPosition - 1;
-  const decimalSeparator = decimalDigits > 0 && decimalDigits <= 2
-    ? number[decimalPosition]
-    : '';
-  const normalized = [...number].filter((character, index) => {
-    if (character !== '.' && character !== ',') return true;
-    return character === decimalSeparator && index === decimalPosition;
-  }).join('');
-  const normalizedAmount = decimalSeparator ? normalized.replace(decimalSeparator, '.') : normalized;
-  const amount = Number(normalizedAmount);
-  return Number.isFinite(amount) ? amount : null;
-}
-
 function formatPriceLike(value: number, source: string) {
   const match = source.match(/-?\d[\d.,\s]*/);
   if (!match) return value.toFixed(2);
@@ -122,20 +104,21 @@ function formatPriceLike(value: number, source: string) {
 
 function updateShippingProgress(view: HTMLElement) {
   const scope = view.closest<HTMLElement>('.cart-page') || view;
-  const label = scope.querySelector<HTMLElement>('[data-cart-shipping-label]');
-  const progress = scope.querySelector<HTMLElement>('[data-cart-shipping-progress]');
-  const track = scope.querySelector<HTMLElement>('.cart-shipping-track');
-  const subtotalText = text(cart!.subtotal);
-  const subtotal = priceNumber(subtotalText);
-  if (!label || !progress || !track || subtotal === null) return;
-  const threshold = 50;
-  const percent = Math.min(100, Math.max(0, subtotal / threshold * 100));
-  const remaining = Math.max(0, threshold - subtotal);
+  const container = scope.querySelector<HTMLElement>('[data-shipping-progress]');
+  if (!container) return;
+  const valid = shippingProgress && Number.isFinite(shippingProgress.threshold) && shippingProgress.threshold > 0 && Number.isFinite(shippingProgress.amount);
+  container.hidden = !valid;
+  if (!valid) return;
+  const label = container.querySelector<HTMLElement>('[data-shipping-label]')!;
+  const progress = container.querySelector<HTMLElement>('[data-shipping-bar]')!;
+  const track = container.querySelector<HTMLElement>('[role="progressbar"]')!;
+  const percent = shippingProgress.qualified ? 100 : Math.min(100, Math.max(0, shippingProgress.amount / shippingProgress.threshold * 100));
+  const remaining = Math.max(0, shippingProgress.threshold - shippingProgress.amount);
   progress.style.width = `${percent}%`;
-  track.setAttribute('aria-valuenow', String(Math.min(threshold, subtotal)));
-  label.textContent = remaining > 0
-    ? `Spend ${formatPriceLike(remaining, subtotalText)} more to get free shipping`
-    : "You've unlocked free shipping";
+  track.setAttribute('aria-valuenow', String(Math.round(percent)));
+  label.textContent = shippingProgress.qualified
+    ? "You've unlocked free shipping"
+    : `Spend ${formatPriceLike(remaining, text(cart!.subtotal))} more to get free shipping`;
 }
 
 function updateCheckoutAvailability(view: HTMLElement) {
@@ -160,10 +143,12 @@ function renderCart() {
     });
     const subtotal = view.querySelector<HTMLElement>('[data-cart-subtotal]');
     const discount = view.querySelector<HTMLElement>('[data-cart-discount]');
-    const total = view.querySelector<HTMLElement>('[data-cart-total]');
+    const shipping = view.querySelector<HTMLElement>('[data-cart-shipping]');
+    const totals = view.querySelectorAll<HTMLElement>('[data-cart-total]');
     if (subtotal) subtotal.textContent = text(cart!.subtotal);
     if (discount) discount.textContent = text(cart!.discountTotal);
-    if (total) total.textContent = text(cart!.total);
+    if (shipping) shipping.textContent = text(cart!.shippingTotal);
+    totals.forEach((total) => { total.textContent = text(cart!.total); });
     updateCheckoutAvailability(view);
     updateShippingProgress(view);
     const items = view.querySelector('[data-cart-items]')!;
@@ -270,6 +255,7 @@ async function act(input: Record<string, unknown>, trigger?: HTMLButtonElement) 
       return;
     }
     cart = data.cart;
+    shippingProgress = data.storefrontShippingProgress || null;
     if (input.action === 'add') {
       document.dispatchEvent(new CustomEvent('cart:added'));
       window.openDrawer('mini-cart');
@@ -289,7 +275,10 @@ async function act(input: Record<string, unknown>, trigger?: HTMLButtonElement) 
 // 初始化与后续修改共用串行状态，避免首次会话与加购请求竞争。
 busy = true;
 updateBusyState();
-request().then((data) => { cart = data.cart; }).catch(() => {
+request().then((data) => {
+  cart = data.cart;
+  shippingProgress = data.storefrontShippingProgress || null;
+}).catch(() => {
   document.querySelectorAll('[data-cart-loading]').forEach((node) => {
     node.removeAttribute('aria-busy');
     node.removeAttribute('aria-label');
@@ -301,6 +290,16 @@ request().then((data) => { cart = data.cart; }).catch(() => {
 }).finally(() => { busy = false; updateBusyState(); });
 
 document.addEventListener('click', (event) => {
+  const summaryToggle = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-cart-summary-toggle]');
+  if (summaryToggle) {
+    const summary = summaryToggle.closest<HTMLElement>('.cart-drawer-summary');
+    if (summary) {
+      const expanded = summary.dataset.summaryExpanded === 'true';
+      summary.dataset.summaryExpanded = String(!expanded);
+      summaryToggle.setAttribute('aria-expanded', String(!expanded));
+    }
+    return;
+  }
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-add-product]');
   if (!button || button.disabled) return;
   void act({

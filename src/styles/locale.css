@@ -15,6 +15,8 @@
 .header-utility-right .social-links svg { width: 20px; height: 20px; }
 .social-links a:hover { color: #2644e8; }
 .mobile-locale { border-top: 1px solid #eee; margin-top: 20px; padding-top: 16px; }
+.mobile-locale .social-links a { min-width: 32px; min-height: 32px; }
+.mobile-locale .social-links svg { width: 24px; height: 24px; }
 .mobile-locale .locale-controls { flex-wrap: wrap; }
 .mobile-locale .locale-options { top: auto; bottom: 100%; left: 0; right: auto; width: 218px; }
 .mobile-locale .locale-menu:last-child .locale-options { left: auto; right: 0; }

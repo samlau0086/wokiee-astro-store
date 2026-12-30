@@ -143,6 +143,8 @@ export async function preparePayPal(config: PayPalConfig) {
         container.append(field);
         await cards[name]().render(host);
       }
+      const submitBar = document.createElement('div');
+      submitBar.className = 'checkout-paypal-card-submit';
       const submit = document.createElement('button');
       submit.type = 'button';
       submit.className = 'checkout-button checkout-button-primary';
@@ -153,7 +155,8 @@ export async function preparePayPal(config: PayPalConfig) {
         catch { onError(); }
         finally { submit.disabled = false; }
       };
-      container.append(submit);
+      submitBar.append(submit);
+      container.append(submitBar);
     } else if (method === 'ppcp_googlepay') {
       const button = googleClient!.createButton({
         buttonType: 'pay',

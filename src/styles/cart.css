@@ -3,6 +3,7 @@
 .cart-continue:hover { color: #1c36c2; }
 .cart-page > h1 { margin: 42px 0 38px; font-size: 38px; font-weight: 500; line-height: 1.2; text-align: center; }
 .cart-shipping { margin-bottom: 35px; }
+.cart-shipping[hidden] { display: none; }
 .cart-shipping-copy { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; font-size: 16px; }
 .cart-shipping-track { height: 16px; overflow: hidden; border-radius: 999px; background: #d3d3d3; }
 .cart-shipping-track > span { display: block; width: 0; height: 100%; border: 4px solid #d3d3d3; border-radius: inherit; background: #111; transition: width .2s ease; }
@@ -46,6 +47,7 @@
 .cart-checkout-button:disabled { opacity: .52; cursor: not-allowed; }
 .cart-view-drawer { display: flex; flex: 1; min-height: 0; flex-direction: column; }
 .cart-drawer-content { flex: 1; min-height: 0; overflow-y: auto; padding: 20px; }
+.cart-drawer-shipping { margin-bottom: 24px; }
 .cart-drawer-items { display: grid; gap: 16px; }
 .cart-view-drawer .cart-item { display: block; min-height: 0; padding: 0 0 16px; }
 .cart-view-drawer .cart-item-product {
@@ -68,14 +70,17 @@
   .cart-view-drawer .cart-item-quantity button { width: 36px; }
   .cart-drawer-item-actions { gap: 4px; }
 }
-.cart-drawer-totals { display: grid; gap: 9px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #e3e3e3; font-size: 15px; }
+.cart-drawer-summary { max-height: 35vh; overflow-y: auto; padding-bottom: 6px; }
+.cart-drawer-totals { display: grid; gap: 9px; font-size: 15px; }
 .cart-drawer-totals > div { display: flex; justify-content: space-between; gap: 12px; }
 .cart-drawer-total { font-weight: 700; }
 .cart-drawer-totals p { margin-top: 5px; color: #686868; font-size: 14px; line-height: 1.45; }
 .cart-drawer-coupons { display: grid; gap: 7px; margin-top: 14px; font-size: 14px; }
 .cart-drawer-coupons button { justify-self: start; text-decoration: underline; }
-.cart-drawer-content > .cart-coupon-form { margin-top: 14px; }
-.cart-drawer-actions { flex: 0 0 auto; display: grid; gap: 10px; padding: 16px 20px; border-top: 1px solid #e5e5e5; background: white; }
+.cart-drawer-summary > .cart-coupon-form { margin-top: 14px; }
+.cart-drawer-actions { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 16px 20px; border-top: 1px solid #e5e5e5; background: white; }
+.cart-drawer-summary { grid-column: 1 / -1; }
+.cart-drawer-summary-toggle { display: none; }
 .cart-drawer-view-button, .cart-drawer-checkout { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 16px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; }
 .cart-drawer-view-button { background: #111; color: white; }
 .cart-drawer-checkout { background: #3045ff; color: white; }
@@ -102,6 +107,38 @@
   .cart-item-remove { width: 28px; }
   .cart-lower { grid-template-columns: 1fr; gap: 28px; margin-top: 28px; }
   .cart-summary-total { margin-top: 25px; font-size: 26px; }
+}
+@media (max-width: 767px) {
+  .cart-drawer-summary-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+  }
+  .cart-drawer-summary-toggle-value { margin-left: auto; }
+  .cart-drawer-summary-toggle svg { flex: 0 0 auto; transition: transform .15s ease; }
+  .cart-drawer-summary[data-summary-expanded="true"] .cart-drawer-summary-toggle svg { transform: rotate(180deg); }
+  .cart-drawer-summary[data-summary-expanded="false"] .cart-drawer-summary-details { display: none; }
+  .cart-drawer-total-detail { display: none !important; }
+}
+@media (max-width: 767px) {
+  .cart-page { padding-bottom: 118px; }
+  .cart-checkout-action {
+    position: fixed;
+    z-index: 39;
+    right: 0;
+    bottom: calc(var(--mobile-nav-height, 64px) + env(safe-area-inset-bottom));
+    left: 0;
+    padding: 10px 16px;
+    background: #fff;
+    box-shadow: 0 -4px 20px rgb(0 0 0 / 10%);
+  }
+  .cart-checkout-button { margin-top: 0; }
 }
 @media (max-width: 430px) {
   .cart-table-heading { grid-template-columns: minmax(0, 1fr) 76px 66px 24px; gap: 5px; }

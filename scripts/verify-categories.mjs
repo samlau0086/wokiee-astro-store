@@ -16,7 +16,6 @@ async function checkCollection(slug, query, count) {
   checks++;
   console.log(`通过 ${slug}${query}，${count} 件商品`);
 }
-
 try {
   await page.goto('/shop');
   await Promise.all([
@@ -97,7 +96,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px 横向溢出`);
     assert.equal(await page.locator('.collection-mobile-filters').getAttribute('open') !== null, width >= 768);
     if (width < 768) {
-      await page.locator('.collection-mobile-filters > summary').click();
+      await page.locator('[data-open-filters]').click();
       assert.equal(await page.getByRole('navigation', { name: 'Product categories' }).isVisible(), true);
       await page.locator('.collection-mobile-filters > summary').click();
     }
@@ -120,3 +119,4 @@ try {
   await context.close();
   await browser.close();
 }
+

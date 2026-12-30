@@ -34,6 +34,70 @@ add_filter( 'option_woographql_settings', function ( $settings ) {
 	return $settings;
 } );
 
+function wokiee_storefront_shipping_progress() {
+	if ( ! function_exists( 'WC' ) || ! WC()->cart || ! WC()->customer || ! WC()->cart->needs_shipping() ) {
+		return null;
+	}
+	$packages = WC()->cart->get_shipping_packages();
+	if ( count( $packages ) !== 1 ) {
+		return null;
+	}
+	$zone = WC_Shipping_Zones::get_zone_matching_package( reset( $packages ) );
+	$progress = null;
+	foreach ( $zone->get_shipping_methods( true ) as $method ) {
+		if ( ! $method instanceof WC_Shipping_Free_Shipping || ! in_array( $method->requires, [ 'min_amount', 'either' ], true ) || (float) $method->min_amount <= 0 ) {
+			continue;
+		}
+		$amount = WC()->cart->get_displayed_subtotal();
+		if ( 'no' === $method->ignore_discounts ) {
+			$amount -= WC()->cart->get_discount_total();
+			if ( WC()->cart->display_prices_including_tax() ) {
+				$amount -= WC()->cart->get_discount_tax();
+			}
+		}
+		$amount = round( max( 0, $amount ), wc_get_price_decimals() );
+		$qualified = $amount >= (float) $method->min_amount;
+		if ( 'either' === $method->requires ) {
+			foreach ( WC()->cart->get_coupons() as $coupon ) {
+				if ( $coupon->is_valid() && $coupon->get_free_shipping() ) {
+					$qualified = true;
+					break;
+				}
+			}
+		}
+		$candidate = [ 'threshold' => (float) $method->min_amount, 'amount' => $amount, 'qualified' => $qualified ];
+		if ( ! $progress || $qualified || ( ! $progress['qualified'] && $candidate['threshold'] - $amount < $progress['threshold'] - $progress['amount'] ) ) {
+			$progress = $candidate;
+		}
+		if ( $progress['qualified'] ) {
+			break;
+		}
+	}
+	return $progress;
+}
+
+// 免运费达到门槛后优先使用 WooCommerce 返回的 Free shipping 费率。
+add_filter( 'woocommerce_package_rates', function ( $rates ) {
+	$free_shipping_rates = [];
+	foreach ( $rates as $key => $rate ) {
+		if ( $rate instanceof WC_Shipping_Rate && 'free_shipping' === $rate->get_method_id() ) {
+			$free_shipping_rates[ $key ] = $rate;
+		}
+	}
+	return $free_shipping_rates ?: $rates;
+}, 100 );
+
+add_action( 'woocommerce_blocks_loaded', function () {
+	woocommerce_store_api_register_endpoint_data( [
+		'endpoint' => \Automattic\WooCommerce\StoreApi\Schemas\V1\CartSchema::IDENTIFIER,
+		'namespace' => 'wokiee_shipping_progress',
+		'data_callback' => function () {
+			return wokiee_storefront_shipping_progress() ?: [];
+		},
+		'schema_type' => ARRAY_A,
+	] );
+} );
+
 add_action( 'graphql_register_types', function () {
 	register_graphql_object_type( 'StorefrontVariationImage', [
 		'fields' => [
@@ -74,6 +138,17 @@ add_action( 'graphql_register_types', function () {
 		'resolve' => function () {
 			return function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : null;
 		},
+	] );
+	register_graphql_object_type( 'StorefrontShippingProgress', [
+		'fields' => [
+			'threshold' => [ 'type' => 'Float' ],
+			'amount' => [ 'type' => 'Float' ],
+			'qualified' => [ 'type' => 'Boolean' ],
+		],
+	] );
+	register_graphql_field( 'RootQuery', 'storefrontShippingProgress', [
+		'type' => 'StorefrontShippingProgress',
+		'resolve' => 'wokiee_storefront_shipping_progress',
 	] );
 	register_graphql_field( 'RootQuery', 'storefrontCheckoutCartToken', [
 		'type' => 'String',

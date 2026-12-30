@@ -82,6 +82,8 @@ try {
     const page = await context.newPage();
     page.on('pageerror', (error) => errors.push(error.message));
     let liveCart = structuredClone(cart);
+    let noShippingRates = false;
+    let paidShippingOnly = false;
     const storedAddress = {
       id: 'stored-shipping', label: 'Home', first_name: 'Stored', last_name: 'Customer',
       address_1: '8 Saved Street', address_2: '', company: '', country: 'US', state: 'NY',
@@ -104,7 +106,14 @@ try {
           ...liveCart,
           ...body,
           has_calculated_shipping: true,
-          shipping_rates: structuredClone(shippingRates),
+          shipping_rates: noShippingRates ? [] : shippingRates.map((shippingPackage) => ({
+            ...shippingPackage,
+            shipping_rates: shippingPackage.shipping_rates.map((rate) => ({
+              ...rate,
+              price: paidShippingOnly && rate.price === '0' ? '2000' : rate.price,
+            })),
+          })),
+          extensions: { wokiee_shipping_progress: { threshold: 100, amount: 97, qualified: false } },
         };
         await route.fulfill({ json: structuredClone(liveCart) });
         return;
@@ -204,6 +213,23 @@ try {
     assert.equal(await page.locator('[data-checkout-loading]').isVisible(), false);
     assert.equal(await page.locator('.checkout-item').count(), 1);
     const firstStepActions = page.locator('[data-checkout-panel="0"] .checkout-actions');
+    const checkMobileLayout = async (step) => {
+      assert.equal(await page.locator(`[data-checkout-panel="${step}"] .checkout-panel-heading .checkout-eyebrow`).isVisible(), width > 767);
+      if (width > 767) return;
+      assert.equal(await page.locator('.checkout-page > .site-breadcrumb').isVisible(), false);
+      assert.equal(await page.locator('.checkout-heading').isVisible(), false);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const steps = page.locator('.checkout-steps');
+      const actions = page.locator(`[data-checkout-panel="${step}"] .checkout-actions`);
+      const headerBox = await page.locator('header').first().boundingBox();
+      const stepsBox = await steps.boundingBox();
+      const actionsBox = await actions.boundingBox();
+      assert.equal(await steps.evaluate((node) => getComputedStyle(node).position), 'sticky');
+      assert.equal(await actions.evaluate((node) => getComputedStyle(node).position), 'fixed');
+      assert.ok(headerBox && stepsBox && Math.abs(stepsBox.y - (headerBox.y + headerBox.height)) <= 1);
+      assert.ok(actionsBox && Math.abs(actionsBox.y + actionsBox.height - 960) <= 1);
+    };
+    await checkMobileLayout(0);
     const cartPanelBox = await page.locator('[data-checkout-panel="0"]').boundingBox();
     const continueButton = firstStepActions.locator('[data-next-step]');
     const returnToCart = firstStepActions.getByRole('link', { name: 'Return to cart' });
@@ -215,12 +241,13 @@ try {
     assert.match(await returnToCart.textContent(), /^\s*←\s*Return to cart\s*$/);
     const returnBox = await returnToCart.boundingBox();
     const continueBox = await continueButton.boundingBox();
-    if (width > 600) assert.ok(returnBox.x < continueBox.x);
-    else assert.ok(returnBox.y < continueBox.y);
+    if (width > 767) assert.ok(returnBox.x < continueBox.x);
+    else assert.ok(continueBox.y < returnBox.y);
     await mkdir('.astro', { recursive: true });
     await page.screenshot({ path: `.astro/checkout-${width}-cart.png`, fullPage: true });
     await page.locator('[data-next-step]').click();
     await page.locator('[data-checkout-panel="1"]').waitFor({ state: 'visible' });
+    await checkMobileLayout(1);
     const deliveryPanelBox = await page.locator('[data-checkout-panel="1"]').boundingBox();
     if (width > 760) {
       assert.equal(deliveryPanelBox.x, cartPanelBox.x);
@@ -238,20 +265,28 @@ try {
       assert.equal(await delivery.locator('[name="state"]').inputValue(), 'NY');
       assert.equal(await delivery.locator('[name="email"]').inputValue(), 'shopper@example.net');
       assert.equal(await delivery.locator('[name="phone"]').inputValue(), '555-0199');
+      await delivery.locator('[data-address-edit]').first().click();
     }
     const countrySearch = delivery.locator('#address-country-search');
     await countrySearch.fill('no-such-country');
     await delivery.locator('.address-select-empty:visible').waitFor();
     await countrySearch.press('Escape');
     await chooseAddressOption(page, 'country', 'France', 'FR');
+    assert.equal(await delivery.locator('[name="phone_country"]').inputValue(), signedIn ? 'US' : 'FR');
     assert.equal(await delivery.locator('select[name="state"]').count(), 0);
     await delivery.locator('input[name="state"]').fill('Île-de-France');
     await chooseAddressOption(page, 'country', 'CN', 'CN');
+    assert.equal(await delivery.locator('[name="phone_country"]').inputValue(), signedIn ? 'US' : 'CN');
     assert.equal(await delivery.locator('[name="state"]').inputValue(), '');
     await chooseAddressOption(page, 'state', '广东', 'GD');
+    if (!signedIn) await delivery.locator('[name="phone"]').fill('555');
     await countrySearch.fill('united');
     await countrySearch.press('Enter');
     assert.equal(await delivery.locator('[name="country"]').inputValue(), 'US');
+    assert.equal(await delivery.locator('[name="phone_country"]').inputValue(), signedIn ? 'US' : 'CN');
+    await chooseAddressOption(page, 'phone_country', 'United States', 'US');
+    assert.equal(await delivery.locator('[name="phone_country"]').inputValue(), 'US');
+    assert.equal(await delivery.locator('.checkout-phone-country .address-select-flag').first().isVisible(), true);
     const stateSearch = delivery.locator('#address-state-search');
     assert.equal(await stateSearch.evaluate((input) => input.checkValidity()), false);
     await stateSearch.fill('new y');
@@ -275,6 +310,7 @@ try {
       await chooseAddressOption(page, 'billing_state', 'NY', 'NY');
       await page.reload();
       await page.locator('[data-checkout-panel="1"]').waitFor({ state: 'visible' });
+      await delivery.locator('.checkout-rate input').first().waitFor({ state: 'visible' });
       assert.equal(new URL(page.url()).searchParams.get('step'), 'delivery');
       assert.equal(await delivery.locator('[name="address_1"]').inputValue(), '12 Market Street');
       assert.equal(await delivery.locator('[name="state"]').inputValue(), 'CA');
@@ -286,12 +322,66 @@ try {
       assert.equal(await delivery.locator('#address-state-search').inputValue(), 'California');
       assert.equal(await delivery.locator('#address-billing_state-search').inputValue(), 'New York');
       await delivery.locator('[name="billing_same"]').check();
+      assert.equal(await delivery.locator('.checkout-address-card').count(), 1);
+      assert.match(await delivery.locator('.checkout-address-card').innerText(), /12 Market Street/);
+      assert.match(await delivery.locator('.checkout-address-card').innerText(), /555-0100/);
+      if (width === 390) {
+        await delivery.locator('[data-address-add]').click();
+        assert.equal(await delivery.locator('[name="phone"]').inputValue(), '');
+        await delivery.locator('[name="phone"]').fill('555-0200');
+        await delivery.locator('[name="first_name"]').fill('Second');
+        await delivery.locator('[name="last_name"]').fill('Customer');
+        await delivery.locator('[name="address_1"]').fill('20 New Street');
+        await chooseAddressOption(page, 'country', 'US', 'US');
+        await chooseAddressOption(page, 'state', 'NY', 'NY');
+        await delivery.locator('[name="city"]').fill('New York');
+        await delivery.locator('[name="postcode"]').fill('10001');
+        await delivery.locator('[data-address-save]').click();
+        await delivery.locator('.checkout-rate input').first().waitFor({ state: 'visible' });
+        assert.equal(await delivery.locator('.checkout-address-card').count(), 2);
+        assert.match(await delivery.locator('.checkout-address-card:has(input:checked)').innerText(), /20 New Street/);
+        assert.match(await delivery.locator('.checkout-address-card:has(input:checked)').innerText(), /555-0200/);
+        await delivery.locator('.checkout-address-card').filter({ hasText: '12 Market Street' }).locator('input').check();
+        await delivery.locator('.checkout-rate input').first().waitFor({ state: 'visible' });
+        assert.equal(await delivery.locator('[name="phone"]').inputValue(), '555-0100');
+        await page.reload();
+        await delivery.locator('.checkout-rate input').first().waitFor({ state: 'visible' });
+        assert.match(await delivery.locator('.checkout-address-card:has(input:checked)').innerText(), /12 Market Street/);
+        page.once('dialog', (dialog) => dialog.accept());
+        await delivery.locator('.checkout-address-card').filter({ hasText: '20 New Street' }).locator('[data-address-delete]').click();
+        await delivery.locator('.checkout-address-card').filter({ hasText: '20 New Street' }).waitFor({ state: 'detached' });
+        assert.equal(await delivery.locator('.checkout-address-card').count(), 1);
+      }
+    }
+    if (width === 390 && !signedIn) {
+      noShippingRates = true;
+      await delivery.locator('[name="email"]').fill('alternate@example.net');
+      await delivery.locator('[name="email"]').fill('shopper@example.net');
+      await page.getByRole('button', { name: /Continue to payment/ }).click();
+      await delivery.locator('.checkout-rate-unavailable').waitFor({ state: 'visible' });
+      assert.match(await delivery.locator('.checkout-rate-unavailable').innerText(), /No delivery methods are available/);
+      assert.equal(await delivery.locator('.checkout-free-shipping-hint').count(), 0);
+      noShippingRates = false;
+      paidShippingOnly = true;
+      await page.getByRole('button', { name: /Continue to payment/ }).click();
+      await delivery.locator('.checkout-free-shipping-hint').waitFor({ state: 'visible' });
+      assert.match(await delivery.locator('.checkout-free-shipping-hint').innerText(), /3\.00.*free shipping/i);
+      await delivery.locator('[data-address-edit]').first().click();
+      await delivery.locator('[name="city"]').fill('Oakland ');
+      assert.equal(await delivery.locator('.checkout-free-shipping-hint').count(), 0);
+      paidShippingOnly = false;
+      await delivery.locator('[data-address-cancel]').click();
+      await delivery.locator('.checkout-rate input').first().waitFor({ state: 'visible' });
+    }
+    if (signedIn) {
+      await delivery.locator('[data-address-save]').click();
+      await delivery.locator('.checkout-rate input').first().waitFor({ state: 'visible' });
     }
     await page.getByRole('button', { name: /Continue to payment/ }).click();
-    await page.locator('[data-checkout-skeleton="1"]').waitFor({ state: 'visible' });
     await page.locator('.checkout-rate input').first().waitFor({ state: 'visible' });
+    assert.equal(await delivery.locator('.checkout-free-shipping-hint').count(), 0);
     if (signedIn) {
-      assert.equal(addressWrites, 1);
+      assert.equal(addressWrites, 0);
       assert.equal(addressBook.shipping, addressBook.billing);
       assert.equal(addressBook.addresses.find((address) => address.id === addressBook.shipping).address_1, '12 Market Street');
       assert.equal(await page.evaluate(() => localStorage.getItem('wokiee-guest-checkout-addresses')), null);
@@ -301,6 +391,7 @@ try {
     await page.locator('.checkout-rate input').first().check();
     await page.getByRole('button', { name: /Continue to payment/ }).click();
     await page.locator('[data-checkout-panel="2"]').waitFor({ state: 'visible' });
+    await checkMobileLayout(2);
     const paymentPanelBox = await page.locator('[data-checkout-panel="2"]').boundingBox();
     if (width > 760) {
       assert.equal(paymentPanelBox.x, cartPanelBox.x);
@@ -310,6 +401,7 @@ try {
     await page.screenshot({ path: `.astro/checkout-${width}-payment.png`, fullPage: true });
     await page.getByRole('button', { name: /Review order/ }).click();
     await page.locator('[data-checkout-panel="3"]').waitFor({ state: 'visible' });
+    await checkMobileLayout(3);
     const reviewPanelBox = await page.locator('[data-checkout-panel="3"]').boundingBox();
     if (width > 760) {
       assert.equal(reviewPanelBox.x, cartPanelBox.x);

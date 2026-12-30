@@ -4,7 +4,7 @@ import Breadcrumb from './Breadcrumb.astro';
 import ProductCard from './ProductCard.astro';
 import ProductPagination from './ProductPagination.astro';
 import ProductQuestion from './ProductQuestion.astro';
-import { Check, Minus, Plus } from '@lucide/astro';
+import { Check, Minus, Plus, SlidersHorizontal } from '@lucide/astro';
 import { money, type getCategoryCatalog } from '../lib/wordpress';
 import { categoryFacets, filterCategoryProducts, productPrices } from '../lib/catalog-filters';
 
@@ -40,11 +40,12 @@ const pageLink = (number: number) => {
       <h1 id="category-hero-title">{catalog.category.name}</h1>
       {catalog.category.description && <div class="category-hero-description" set:html={catalog.category.description} />}
     </div>
+    <div class="category-hero-breadcrumb site-container">
+      <Breadcrumb items={[{ label: 'Shop', href: '/shop' }, { label: catalog.category.name, current: true }]} />
+    </div>
   </section>}
   <section class="collection-page">
-    <Breadcrumb items={catalog?.category
-      ? [{ label: 'Shop', href: '/shop' }, { label: catalog.category.name, current: true }]
-      : [{ label: 'Shop', href: slug ? '/shop' : undefined, current: !slug }]} />
+    {!catalog?.category && <Breadcrumb items={[{ label: 'Shop', href: slug ? '/shop' : undefined, current: !slug }]} />}
     {error && <p role="alert">{error}</p>}
     {!catalog && !error && <h1 class="text-2xl my-12">Collection not found</h1>}
     {catalog && <>
@@ -52,7 +53,16 @@ const pageLink = (number: number) => {
         <h1>Shop</h1>
       </header>}
       <div class="collection-toolbar">
-        <p aria-live="polite">{filtered.length} {filtered.length === 1 ? 'product' : 'products'}</p>
+        <button
+          type="button"
+          class="collection-filter-trigger"
+          data-open-filters
+          aria-controls="collection-filters-panel"
+          aria-haspopup="dialog"
+        >
+          <SlidersHorizontal size={18} aria-hidden="true" />
+          <span>Filters</span>
+        </button>
         <label class="collection-sort">Sort by
           <select form="collection-filters" name="sort" aria-label="Sort products" data-auto-filter>
             <option value="" selected={!params.get('sort')}>Featured</option>
@@ -65,26 +75,9 @@ const pageLink = (number: number) => {
       <div class="collection-layout">
         <aside class="collection-sidebar" aria-label="Collection filters">
           <form id="collection-filters" action={Astro.url.pathname} method="get">
-            <details class="collection-mobile-filters" open>
+            <details id="collection-filters-panel" class="collection-mobile-filters" open role="dialog" aria-label="Collection filters">
               <summary>Filters</summary>
               <div>
-                <details class="collection-filter-section collection-choice-section" open>
-                  <summary>Availability<Minus class="collection-collapse-minus" size={14} /><Plus class="collection-collapse-plus" size={14} /></summary>
-                  <fieldset aria-label="Availability">
-                  {[
-                    ['IN_STOCK', 'In stock'],
-                    ['OUT_OF_STOCK', 'Out of stock'],
-                    ['ON_BACKORDER', 'On backorder'],
-                  ].map(([value, label]) => {
-                    const count = catalog.products.filter((product) => product.stockStatus === value || product.variations?.nodes.some((variation) => variation.stockStatus === value)).length;
-                    return count > 0 || params.getAll('stock').includes(value) ? <label class="collection-checkbox">
-                      <input class="sr-only" type="checkbox" name="stock" value={value} checked={params.getAll('stock').includes(value)} data-auto-filter />
-                      <span class="collection-choice-circle" aria-hidden="true"><Check size={18} strokeWidth={2} /></span>
-                      <span class="collection-choice-name">{label}</span><span class="collection-choice-count">{count}</span>
-                    </label> : null;
-                  })}
-                  </fieldset>
-                </details>
                 <details class="collection-filter-section collection-choice-section" open>
                   <summary>Category<Minus class="collection-collapse-minus" size={14} /><Plus class="collection-collapse-plus" size={14} /></summary>
                   <nav aria-label="Product categories">
@@ -102,6 +95,23 @@ const pageLink = (number: number) => {
                       <span class="collection-choice-count">{category.count || 0}</span>
                     </a>)}
                   </nav>
+                </details>
+                <details class="collection-filter-section collection-choice-section" open>
+                  <summary>Availability<Minus class="collection-collapse-minus" size={14} /><Plus class="collection-collapse-plus" size={14} /></summary>
+                  <fieldset aria-label="Availability">
+                  {[
+                    ['IN_STOCK', 'In stock'],
+                    ['OUT_OF_STOCK', 'Out of stock'],
+                    ['ON_BACKORDER', 'On backorder'],
+                  ].map(([value, label]) => {
+                    const count = catalog.products.filter((product) => product.stockStatus === value || product.variations?.nodes.some((variation) => variation.stockStatus === value)).length;
+                    return count > 0 || params.getAll('stock').includes(value) ? <label class="collection-checkbox">
+                      <input class="sr-only" type="checkbox" name="stock" value={value} checked={params.getAll('stock').includes(value)} data-auto-filter />
+                      <span class="collection-choice-circle" aria-hidden="true"><Check size={18} strokeWidth={2} /></span>
+                      <span class="collection-choice-name">{label}</span><span class="collection-choice-count">{count}</span>
+                    </label> : null;
+                  })}
+                  </fieldset>
                 </details>
                 {[...facets].map(([key, facet]) => <fieldset class="collection-filter-section">
                   <legend>{facet.name}</legend>
@@ -172,10 +182,25 @@ const pageLink = (number: number) => {
 </style>
 <script>
   const filters = document.querySelector<HTMLDetailsElement>('.collection-mobile-filters');
+  const filterTrigger = document.querySelector<HTMLButtonElement>('[data-open-filters]');
   const mobile = window.matchMedia('(max-width: 767px)');
-  const updateFilterVisibility = () => { if (filters) filters.open = !mobile.matches; };
+  const updateFilterVisibility = () => {
+    if (!filters) return;
+    filters.open = !mobile.matches;
+    if (!mobile.matches) document.body.style.overflow = '';
+  };
   updateFilterVisibility();
   mobile.addEventListener('change', updateFilterVisibility);
+  filterTrigger?.addEventListener('click', () => {
+    if (!filters || !mobile.matches) return;
+    filters.open = true;
+    document.body.style.overflow = 'hidden';
+    filters.querySelector<HTMLElement>('summary')?.focus();
+  });
+  filters?.addEventListener('toggle', () => {
+    if (!mobile.matches) return;
+    document.body.style.overflow = filters.open ? 'hidden' : '';
+  });
   document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-auto-filter]').forEach((input) => {
     input.addEventListener('change', () => document.querySelector<HTMLFormElement>('#collection-filters')?.requestSubmit());
   });

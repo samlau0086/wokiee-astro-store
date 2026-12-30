@@ -3,7 +3,7 @@ import { cartFields, graphql } from '../../lib/wordpress';
 
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store' };
 const readCart = (cookies: Parameters<typeof graphql>[2]) =>
-  graphql(`query Cart { cart { ${cartFields} } }`, {}, cookies);
+  graphql(`query Cart { cart { ${cartFields} } storefrontShippingProgress { threshold amount qualified } }`, {}, cookies);
 
 export const GET: APIRoute = async ({ cookies }) => {
   try {

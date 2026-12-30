@@ -1,9 +1,10 @@
 import {
-  loadCheckoutAddresses, saveGuestAddresses, saveAccountAddresses, sameAddress,
-  type Address, type AddressSession, type CheckoutAddresses,
+  loadCheckoutAddresses, saveGuestAddresses, saveAccountAddresses, sameAddress, updateCheckoutAddress,
+  type Address, type AddressSession, type CheckoutAddresses, type SavedAddress,
 } from './checkout-addresses';
 import { enhanceAddressSelect } from './address-select';
 import { preparePayPal, type PayPalConfig } from './checkout-paypal';
+import { getCountries, getCountryCallingCode, type CountryCode } from 'libphonenumber-js';
 
 interface StoreImage { src: string; alt?: string }
 interface StoreItem {
@@ -27,7 +28,10 @@ interface ShippingPackage {
   shipping_rates: ShippingRate[];
 }
 interface StoreCart {
-  extensions?: { wokiee_paypal?: PayPalConfig };
+  extensions?: {
+    wokiee_paypal?: PayPalConfig;
+    wokiee_shipping_progress?: { threshold?: number; amount?: number; qualified?: boolean };
+  };
   items?: StoreItem[];
   items_count?: number;
   needs_shipping?: boolean;
@@ -70,6 +74,10 @@ if (app) {
   const billingSame = deliveryForm.elements.namedItem('billing_same') as HTMLInputElement;
   const customerNoteField = paymentForm.elements.namedItem('customer_note') as HTMLTextAreaElement;
   const billingFields = app.querySelector<HTMLElement>('[data-billing-fields]')!;
+  const phoneInput = deliveryForm.elements.namedItem('phone') as HTMLInputElement;
+  const phoneCountry = deliveryForm.elements.namedItem('phone_country') as HTMLSelectElement;
+  const phoneCodes = new Map(getCountries().map((country) => [country, getCountryCallingCode(country)]));
+  let phoneEdited = false;
   let cart: StoreCart;
   let checkout: CheckoutData;
   let countryData: CountriesData = { countries: {}, states: {} };
@@ -84,6 +92,13 @@ if (app) {
   let reviewedTotal = '';
   let addressSession: AddressSession | undefined;
   const addressStatus = app.querySelector<HTMLElement>('[data-address-save-status]')!;
+  const addressCards = app.querySelector<HTMLElement>('[data-address-cards]')!;
+  const addressList = app.querySelector<HTMLElement>('[data-address-list]')!;
+  const deliveryFields = app.querySelector<HTMLElement>('[data-delivery-fields]')!;
+  const addressEditActions = app.querySelector<HTMLElement>('[data-address-edit-actions]')!;
+  let selectedAddressId = '';
+  let editingAddressId: string | null = null;
+  let editingAddress = false;
   const addressSelectCleanups = new Map<string, () => void>();
   let paypal: Awaited<ReturnType<typeof preparePayPal>> | undefined;
   let paypalConfigKey = '';
@@ -289,16 +304,35 @@ if (app) {
     }
   }
 
-  function renderRates() {
+  function renderRates(calculated = false) {
     const options = app!.querySelector<HTMLElement>('[data-delivery-options]')!;
     const list = app!.querySelector<HTMLElement>('[data-shipping-rates]')!;
     list.replaceChildren();
     const packages = cart.shipping_rates || [];
-    if (!cart.needs_shipping || !packages.length) {
+    if (!cart.needs_shipping || (!packages.length && !calculated && !cart.has_calculated_shipping)) {
       options.hidden = true;
       return;
     }
     options.hidden = false;
+    const progress = cart.extensions?.wokiee_shipping_progress;
+    const rates = packages.length === 1 ? packages[0].shipping_rates : [];
+    if (rates.length && rates.every((rate) => rate.price != null && Number.isFinite(Number(rate.price)) && Number(rate.price) > 0) &&
+        typeof progress?.threshold === 'number' && Number.isFinite(progress.threshold) &&
+        typeof progress.amount === 'number' && Number.isFinite(progress.amount) &&
+        !progress.qualified && progress.threshold > progress.amount) {
+      const message = document.createElement('p');
+      message.className = 'checkout-free-shipping-hint';
+      const remaining = Math.round((progress.threshold - progress.amount) * 10 ** (cart.totals?.currency_minor_unit ?? 2));
+      message.textContent = `Spend ${formattedPrice(String(remaining))} more to get free shipping`;
+      list.append(message);
+    }
+    if (!packages.length || packages.some((shippingPackage) => !shippingPackage.shipping_rates.length)) {
+      const message = document.createElement('p');
+      message.className = 'checkout-rate-unavailable';
+      message.setAttribute('role', 'status');
+      message.textContent = 'No delivery methods are available for this address. Check the address or contact the store.';
+      list.append(message);
+    }
     packages.forEach((shippingPackage) => {
       const rates = document.createElement('div');
       rates.className = 'checkout-rate-list';
@@ -326,7 +360,7 @@ if (app) {
     setBusy(true);
     try {
       cart = await api<StoreCart>({ action: 'selectShippingRate', package_id: packageId, rate_id: rateId });
-      renderRates();
+      renderRates(true);
       renderSummary();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Could not update delivery.', true);
@@ -388,11 +422,59 @@ if (app) {
     }
   }
 
+  function setPhoneCountry(country: string) {
+    phoneCountry.value = phoneCodes.has(country as CountryCode) ? country : '';
+    phoneCountry.dispatchEvent(new Event('change'));
+  }
+
+  function setPhone(value: string, country: string) {
+    let selectedCountry = country;
+    let number = value;
+    if (value.startsWith('+')) {
+      const digits = value.slice(1).replace(/[\s().-]/g, '');
+      const matches = [...phoneCodes].filter(([, code]) => digits.startsWith(code))
+        .sort((left, right) => right[1].length - left[1].length);
+      const match = matches.find(([code, callingCode]) => code === country && callingCode.length === matches[0]?.[1].length) || matches[0];
+      if (match) {
+        selectedCountry = match[0];
+        const prefix = new RegExp(`^\\+${match[1]}[\\s().-]*`);
+        number = value.replace(prefix, '');
+      }
+    }
+    phoneInput.value = number;
+    setPhoneCountry(selectedCountry);
+    phoneEdited = value.startsWith('+');
+  }
+
+  function readPhone() {
+    const number = phoneInput.value.trim();
+    if (!number || !phoneEdited || number.startsWith('+')) return number;
+    const callingCode = phoneCodes.get(phoneCountry.value as CountryCode);
+    return callingCode ? `+${callingCode} ${number}` : number;
+  }
+
+  function setupPhoneCountries() {
+    const prompt = document.createElement('option');
+    prompt.value = '';
+    prompt.textContent = 'Country code';
+    phoneCountry.append(prompt);
+    const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+    [...phoneCodes].map(([code, callingCode]) => ({
+      code, callingCode, name: countryData.countries[code] || regionNames.of(code) || code,
+    })).sort((left, right) => left.name.localeCompare(right.name)).forEach(({ code, callingCode, name }) => {
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = `+${callingCode} ${name}`;
+      phoneCountry.append(option);
+    });
+    enhanceAddressSelect(phoneCountry, true);
+  }
+
   function setAddress(prefix: string, address: Address) {
     const fields = prefix ? [
       'first_name', 'last_name', 'address_1', 'address_2', 'city', 'postcode', 'state', 'country',
     ] : [
-      'first_name', 'last_name', 'company', 'address_1', 'address_2', 'city', 'postcode', 'state', 'country', 'email', 'phone',
+      'first_name', 'last_name', 'company', 'address_1', 'address_2', 'city', 'postcode', 'state', 'country', 'email',
     ];
     fields.forEach((key) => {
       const input = deliveryForm.elements.namedItem(prefix ? `${prefix}${key}` : key) as HTMLInputElement | HTMLSelectElement | null;
@@ -407,6 +489,7 @@ if (app) {
     const country = deliveryForm.elements.namedItem(prefix ? `${prefix}country` : 'country') as HTMLSelectElement;
     const state = deliveryForm.elements.namedItem(prefix ? `${prefix}state` : 'state') as HTMLInputElement | HTMLSelectElement;
     installStates(country, state, address.state || '');
+    if (!prefix) setPhone(address.phone || '', address.country || '');
   }
 
   function readAddress(prefix = ''): Address {
@@ -418,10 +501,10 @@ if (app) {
     });
     if (!prefix) {
       result.email = (deliveryForm.elements.namedItem('email') as HTMLInputElement).value.trim();
-      result.phone = (deliveryForm.elements.namedItem('phone') as HTMLInputElement).value.trim();
+      result.phone = readPhone();
     } else {
       result.email = (deliveryForm.elements.namedItem('email') as HTMLInputElement).value.trim();
-      result.phone = (deliveryForm.elements.namedItem('phone') as HTMLInputElement).value.trim();
+      result.phone = readPhone();
     }
     return result;
   }
@@ -447,10 +530,126 @@ if (app) {
   }
 
   function saveGuestDraft() {
-    if (!addressSession || addressSession.user) return;
+    if (!addressSession || addressSession.user || editingAddress) return;
     const saved = saveGuestAddresses(currentAddresses());
     addressStatus.textContent = saved ? '' : 'Your browser could not save this address for your next visit.';
   }
+
+  function showAddressEditor(address?: SavedAddress) {
+    editingAddress = true;
+    editingAddressId = address?.id || null;
+    setAddress('', { ...address, email: readAddress().email });
+    addressCards.hidden = true;
+    deliveryFields.hidden = false;
+    addressEditActions.hidden = false;
+    app!.querySelector<HTMLElement>('[data-delivery-options]')!.hidden = true;
+    deliveryPrepared = false;
+    (deliveryForm.elements.namedItem('first_name') as HTMLInputElement).focus();
+  }
+
+  function renderAddressCards() {
+    const addresses = addressSession?.book?.addresses || [];
+    addressList.replaceChildren();
+    addresses.forEach((address) => {
+      const card = document.createElement('article');
+      card.className = 'checkout-address-card';
+      const choice = document.createElement('label');
+      choice.className = 'checkout-address-choice';
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'saved_delivery_address';
+      radio.value = address.id;
+      radio.checked = address.id === selectedAddressId;
+      const details = document.createElement('span');
+      const name = document.createElement('strong');
+      name.textContent = [address.first_name, address.last_name].filter(Boolean).join(' ');
+      const lines = document.createElement('span');
+      lines.textContent = [address.company, address.address_1, address.address_2, [address.city, address.state, address.postcode].filter(Boolean).join(' '), countryData.countries[address.country || ''] || address.country].filter(Boolean).join(', ');
+      details.append(name, lines);
+      const phone = address.phone;
+      if (phone) {
+        const phoneLine = document.createElement('span');
+        phoneLine.textContent = phone;
+        details.append(phoneLine);
+      }
+      choice.append(radio, details);
+      radio.addEventListener('change', async () => {
+        selectedAddressId = address.id;
+        setAddress('', { ...address, email: readAddress().email });
+        deliveryPrepared = false;
+        if (addressSession && !addressSession.user) {
+          try {
+            addressSession.book = await updateCheckoutAddress(addressSession, 'save', address);
+          } catch {
+            setStatus('Could not save your selected address in this browser.', true);
+          }
+        }
+        saveGuestDraft();
+        renderAddressCards();
+        void prepareDelivery(true);
+      });
+      const actions = document.createElement('div');
+      actions.className = 'checkout-address-card-actions';
+      const template = document.querySelector<HTMLTemplateElement>('#checkout-address-actions')!;
+      actions.append(template.content.cloneNode(true));
+      actions.querySelector<HTMLButtonElement>('[data-address-edit]')!.addEventListener('click', () => showAddressEditor(address));
+      actions.querySelector<HTMLButtonElement>('[data-address-delete]')!.addEventListener('click', async () => {
+        if (!confirm('Delete this address?')) return;
+        try {
+          setBusy(true);
+          addressSession!.book = await updateCheckoutAddress(addressSession!, 'delete', address);
+          if (selectedAddressId === address.id) {
+            const next = addressSession!.book.addresses.find((item) => item.id === addressSession!.book!.shipping) || addressSession!.book.addresses[0];
+            selectedAddressId = next?.id || '';
+            setAddress('', { ...next, email: readAddress().email });
+            deliveryPrepared = false;
+            app!.querySelector<HTMLElement>('[data-delivery-options]')!.hidden = true;
+            saveGuestDraft();
+          }
+          renderAddressCards();
+          setStatus('');
+        } catch (error) {
+          setStatus(error instanceof Error ? error.message : 'Could not delete the address.', true);
+        } finally {
+          setBusy(false);
+        }
+        if (selectedAddressId && !deliveryPrepared) void prepareDelivery(true);
+      });
+      card.append(choice, actions);
+      addressList.append(card);
+    });
+    addressCards.hidden = !addresses.length;
+    deliveryFields.hidden = !!addresses.length;
+    addressEditActions.hidden = true;
+    editingAddress = false;
+  }
+
+  app.querySelector<HTMLButtonElement>('[data-address-add]')!.addEventListener('click', () => showAddressEditor());
+  app.querySelector<HTMLButtonElement>('[data-address-cancel]')!.addEventListener('click', () => {
+    const selected = addressSession?.book?.addresses.find((address) => address.id === selectedAddressId);
+    if (selected) setAddress('', { ...selected, email: readAddress().email });
+    renderAddressCards();
+    if (selected && !deliveryPrepared) void prepareDelivery(true);
+  });
+  app.querySelector<HTMLButtonElement>('[data-address-save]')!.addEventListener('click', async () => {
+    if (!deliveryForm.reportValidity() || !addressSession || requestBusy) return;
+    const address: SavedAddress = { ...readAddress(), id: editingAddressId || (addressSession.user ? '' : crypto.randomUUID()), label: 'Delivery address' };
+    try {
+      setBusy(true);
+      addressSession.book = await updateCheckoutAddress(addressSession, 'save', address);
+      selectedAddressId = addressSession.book.shipping;
+      editingAddress = false;
+      saveGuestDraft();
+      renderAddressCards();
+      setStatus('');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Could not save the address.', true);
+      return;
+    } finally {
+      setBusy(false);
+    }
+    await prepareDelivery(true);
+  });
 
   function renderPaymentMethods() {
     const container = app!.querySelector<HTMLElement>('[data-payment-options]')!;
@@ -568,8 +767,8 @@ if (app) {
     content.hidden = false;
   }
 
-  async function prepareDelivery() {
-    if (!deliveryForm.reportValidity()) return false;
+  async function prepareDelivery(automatic = false) {
+    if (automatic ? !deliveryForm.checkValidity() : !deliveryForm.reportValidity()) return false;
     const shipping = readAddress();
     const billing = billingSame.checked ? { ...shipping } : readAddress('billing_');
     if (!billingSame.checked) {
@@ -584,15 +783,15 @@ if (app) {
         billing_address: billing,
         shipping_address: shipping,
       });
-      if (addressSession?.user) {
-        await saveAccountAddresses(addressSession, currentAddresses());
-      } else {
-        saveGuestDraft();
+      if (!automatic) {
+        if (addressSession?.user) await saveAccountAddresses(addressSession, currentAddresses());
+        else saveGuestDraft();
       }
       deliveryPrepared = true;
-      renderRates();
+      renderRates(true);
       renderSummary();
-      if (cart.needs_shipping && !cart.shipping_rates?.some((shippingPackage) => shippingPackage.shipping_rates.length)) {
+      if (cart.needs_shipping && (!cart.shipping_rates?.length || cart.shipping_rates.some((shippingPackage) => !shippingPackage.shipping_rates.length))) {
+        deliveryPrepared = false;
         setStatus('No delivery methods are available for this address. Check the address or contact the store.', true);
         return false;
       }
@@ -633,7 +832,28 @@ if (app) {
   deliveryForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (requestBusy) return;
-    if (!deliveryPrepared && !await prepareDelivery()) return;
+    if (editingAddress) {
+      setStatus('Save the address before continuing.', true);
+      return;
+    }
+    if (!deliveryPrepared) {
+      if (!await prepareDelivery()) return;
+      await preparePaymentMethods();
+      return;
+    }
+    try {
+      if (addressSession?.user) {
+        setBusy(true);
+        await saveAccountAddresses(addressSession, currentAddresses());
+      } else {
+        saveGuestDraft();
+      }
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Could not save your addresses.', true);
+      return;
+    } finally {
+      if (requestBusy) setBusy(false);
+    }
     await preparePaymentMethods();
   });
 
@@ -644,23 +864,29 @@ if (app) {
     furthestStep = 1;
   });
 
+  phoneInput.addEventListener('input', () => { phoneEdited = true; });
+  phoneCountry.addEventListener('change', () => { phoneEdited = true; });
   deliveryForm.querySelectorAll<HTMLSelectElement>('select[name$="country"]').forEach((country) => {
+    if (country === phoneCountry) return;
     country.addEventListener('change', () => {
       const fieldName = country.name === 'country' ? 'state' : 'billing_state';
       const state = deliveryForm.elements.namedItem(fieldName) as HTMLInputElement | HTMLSelectElement;
       installStates(country, state);
+      if (country.name === 'country' && !phoneInput.value.trim()) setPhoneCountry(country.value);
       deliveryPrepared = false;
     });
   });
   deliveryForm.addEventListener('input', (event) => {
     const target = event.target;
     if (target instanceof HTMLElement && target.closest('[data-shipping-rates]')) return;
+    app!.querySelector('.checkout-free-shipping-hint')?.remove();
     deliveryPrepared = false;
     furthestStep = 1;
     saveGuestDraft();
   });
   deliveryForm.addEventListener('change', (event) => {
     if ((event.target as HTMLElement).closest('[data-shipping-rates]')) return;
+    app!.querySelector('.checkout-free-shipping-hint')?.remove();
     saveGuestDraft();
   });
 
@@ -683,6 +909,9 @@ if (app) {
     const mount = ++paymentMount;
     const method = selectedPayment;
     const isPayPal = method.startsWith('ppcp');
+    const reviewDetails = providerContainer.closest<HTMLElement>('.checkout-review-details');
+    reviewDetails?.classList.toggle('has-card-payment', method === 'ppcp_card');
+    reviewDetails?.classList.toggle('has-paypal-button', method === 'ppcp');
     app!.querySelector<HTMLButtonElement>('[data-place-order]')!.hidden = isPayPal;
     providerContainer.hidden = !isPayPal;
     providerContainer.replaceChildren();
@@ -730,6 +959,7 @@ if (app) {
         return;
       }
       navigateStep(1);
+      if (!deliveryPrepared && deliveryForm.checkValidity()) void prepareDelivery(true);
     });
   });
   app.querySelectorAll<HTMLButtonElement>('[data-previous-step]').forEach((button) => {
@@ -813,7 +1043,12 @@ if (app) {
       customerNoteField.value = sessionStorage.getItem('cart-order-note') || '';
       countryData = countries;
       addressSession = savedAddresses;
+      setupPhoneCountries();
       fillDeliveryForm();
+      selectedAddressId = addressSession.book?.shipping || addressSession.book?.billing || '';
+      const selectedAddress = addressSession.book?.addresses.find((address) => address.id === selectedAddressId);
+      if (selectedAddress && !selectedAddress.phone) selectedAddress.phone = readAddress().phone;
+      if (addressSession.book?.addresses.length && deliveryForm.checkValidity()) renderAddressCards();
       const initialStep = requestedStep();
       if (!cart.items_count) {
         navigateStep(0, true);
@@ -831,8 +1066,9 @@ if (app) {
       setStatus('');
       app!.removeAttribute('aria-busy');
       navigateStep(Math.min(initialStep, 1), true);
-      if (initialStep >= 2 && deliveryForm.checkValidity()) {
-        if (await prepareDelivery()) await preparePaymentMethods(true);
+      if (initialStep >= 1 && deliveryForm.checkValidity()) {
+        const ready = await prepareDelivery(true);
+        if (initialStep >= 2 && ready) await preparePaymentMethods(true);
       }
     } catch (error) {
       setLoading(false);

@@ -2,7 +2,7 @@
 import '../styles/checkout.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import { ChevronDown, LockKeyhole } from '@lucide/astro';
+import { ChevronDown, LockKeyhole, Pencil, Trash2, Plus } from '@lucide/astro';
 ---
 <BaseLayout title="Checkout — Wokiee">
   <section class="site-container checkout-page" data-checkout-app aria-busy="true">
@@ -97,9 +97,17 @@ import { ChevronDown, LockKeyhole } from '@lucide/astro';
           <fieldset class="checkout-fields">
             <legend>Contact information</legend>
             <label class="checkout-field"><span>Email address</span><input name="email" type="email" autocomplete="email" required /></label>
-            <label class="checkout-field"><span>Phone number</span><input name="phone" type="tel" autocomplete="tel" /></label>
           </fieldset>
-          <fieldset class="checkout-fields">
+          <div class="checkout-addresses" data-address-cards hidden>
+            <h3>Delivery address</h3>
+            <div data-address-list></div>
+            <button type="button" class="checkout-address-add" data-address-add><Plus size={18} aria-hidden="true" /> Add new address</button>
+          </div>
+          <template id="checkout-address-actions">
+            <button type="button" data-address-edit aria-label="Edit address" title="Edit address"><Pencil size={18} aria-hidden="true" /></button>
+            <button type="button" data-address-delete aria-label="Delete address" title="Delete address"><Trash2 size={18} aria-hidden="true" /></button>
+          </template>
+          <fieldset class="checkout-fields" data-delivery-fields>
             <legend>Delivery address</legend>
             <label class="checkout-field"><span>First name</span><input name="first_name" autocomplete="shipping given-name" required /></label>
             <label class="checkout-field"><span>Last name</span><input name="last_name" autocomplete="shipping family-name" required /></label>
@@ -110,7 +118,18 @@ import { ChevronDown, LockKeyhole } from '@lucide/astro';
             <label class="checkout-field"><span>State or province</span><input name="state" autocomplete="shipping address-level1" required /></label>
             <label class="checkout-field"><span>City</span><input name="city" autocomplete="shipping address-level2" required /></label>
             <label class="checkout-field"><span>Postal code</span><input name="postcode" autocomplete="shipping postal-code" required /></label>
+            <div class="checkout-field">
+              <span id="checkout-phone-label">Phone number</span>
+              <div class="checkout-phone">
+                <div class="checkout-field checkout-phone-country"><span class="sr-only">Phone country code</span><select name="phone_country" aria-label="Phone country code"></select></div>
+                <input name="phone" type="tel" autocomplete="tel-national" aria-labelledby="checkout-phone-label" />
+              </div>
+            </div>
           </fieldset>
+          <div class="checkout-address-edit-actions" data-address-edit-actions hidden>
+            <button type="button" class="checkout-button checkout-button-primary" data-address-save>Save address</button>
+            <button type="button" class="checkout-button checkout-button-secondary" data-address-cancel>Cancel</button>
+          </div>
           <label class="checkout-check"><input type="checkbox" name="billing_same" checked /><span>Billing address is the same as delivery</span></label>
           <fieldset class="checkout-fields checkout-billing-fields" data-billing-fields hidden>
             <legend>Billing address</legend>

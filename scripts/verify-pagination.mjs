@@ -139,7 +139,7 @@ try {
   for (const width of [1440, 1044, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto(`${base}${path}`);
-    if (width < 768) await page.locator('.collection-mobile-filters > summary').click();
+    if (width < 768) await page.locator('[data-open-filters]').click();
     const categories = page.getByRole('navigation', { name: 'Product categories' });
     assert.equal(await categories.locator('[aria-current="page"]').textContent().then((text) => text.replace(/\s+/g, ' ').trim()), 'Pagination test 240');
     assert.equal(await categories.getByRole('link', { name: 'All categories' }).getAttribute('href'), '/shop');
@@ -147,7 +147,7 @@ try {
     await availability.locator('label').filter({ hasText: 'Out of stock' }).click();
     await page.waitForURL((url) => url.searchParams.get('stock') === 'OUT_OF_STOCK');
     assert.equal(await page.locator('.collection-products article').count(), 1);
-    if (width < 768) await page.locator('.collection-mobile-filters > summary').click();
+    if (width < 768) await page.locator('[data-open-filters]').click();
     assert.equal(await availability.getByRole('checkbox', { name: 'Out of stock' }).isChecked(), true);
     assert.equal(await availability.locator('input:checked + .collection-choice-circle').evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(8, 8, 8)');
     await page.locator('.collection-sidebar').screenshot({ path: `.astro/category-choices-${width}.png` });

@@ -19,6 +19,7 @@ try {
     const pageErrors = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
     let quantity = 1;
+    let threshold = 100;
     const item = {
       key: 'cart-ui-test-item',
       quantity,
@@ -42,13 +43,13 @@ try {
 
     await context.route('**/api/cart', async (route) => {
       if (route.request().method() === 'GET') {
-        await route.fulfill({ json: { cart: makeCart() } });
+        await route.fulfill({ json: { cart: makeCart(), storefrontShippingProgress: threshold ? { threshold, amount: 37 * quantity, qualified: 37 * quantity >= threshold } : null } });
         return;
       }
       const body = route.request().postDataJSON();
       if (body.action === 'update') {
         quantity = body.quantity;
-        await route.fulfill({ json: { cart: makeCart() } });
+        await route.fulfill({ json: { cart: makeCart(), storefrontShippingProgress: threshold ? { threshold, amount: 37 * quantity, qualified: 37 * quantity >= threshold } : null } });
         return;
       }
       if (body.action === 'checkout') {
@@ -80,7 +81,21 @@ try {
     }
     assert.equal(await cartPage.locator('[data-cart-terms]').isChecked(), true);
     assert.equal(await cartPage.locator('[data-checkout]').isDisabled(), false);
-    assert.match(await cartPage.locator('[data-cart-shipping-label]').innerText(), /13\.00.*free shipping/i);
+    if (width < 768) {
+      const checkoutAction = cartPage.locator('.cart-checkout-action');
+      const checkPosition = async () => {
+        const action = await checkoutAction.boundingBox();
+        const nav = await page.locator('.mobile-bottom-nav').boundingBox();
+        assert.ok(action && nav && Math.abs(action.y + action.height - nav.y) < 1);
+        assert.equal(await checkoutAction.evaluate((node) => getComputedStyle(node).position), 'fixed');
+      };
+      await checkPosition();
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await checkPosition();
+    } else {
+      assert.equal(await cartPage.locator('.cart-checkout-action').evaluate((node) => getComputedStyle(node).position), 'static');
+    }
+    assert.match(await cartPage.locator('[data-shipping-label]').innerText(), /63\.00.*free shipping/i);
     assert.equal(await cartPage.locator('.cart-shipping-track').getAttribute('aria-valuenow'), '37');
     await cartPage.locator('[data-cart-terms]').uncheck();
     assert.equal(await cartPage.locator('[data-checkout]').isDisabled(), true);
@@ -92,13 +107,18 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: `.astro/cart-${width}.png`, fullPage: true });
     await cartPage.locator('.cart-item-quantity button[aria-label="Increase quantity"]').click();
-    await page.getByText("You've unlocked free shipping").waitFor();
-    assert.equal(await cartPage.locator('.cart-shipping-track').getAttribute('aria-valuenow'), '50');
+    await cartPage.getByText(/26\.00.*free shipping/i).waitFor();
+    assert.equal(await cartPage.locator('.cart-shipping-track').getAttribute('aria-valuenow'), '74');
+    await cartPage.locator('.cart-item-quantity button[aria-label="Increase quantity"]').click();
+    await cartPage.getByText("You've unlocked free shipping").waitFor();
+    assert.equal(await cartPage.locator('.cart-shipping-track').getAttribute('aria-valuenow'), '100');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
     await cartPage.getByRole('button', { name: 'Remove', exact: true }).click();
     await cartPage.locator('.cart-item').waitFor({ state: 'detached' });
     assert.equal(await cartPage.locator('[data-checkout]').isDisabled(), true);
+    assert.equal(await cartPage.locator('.cart-checkout-action').isVisible(), false);
     quantity = 1;
+    threshold = 50;
     await page.goto('/payment');
     await page.locator('#mini-cart [data-cart-loading]').waitFor({ state: 'hidden' });
     await page.evaluate(() => window.openDrawer('mini-cart'));
@@ -109,12 +129,30 @@ try {
       return width >= 110 && width <= 120 && Math.abs(height / width - 154 / 120) < 0.01;
     }));
     const miniCart = page.locator('#mini-cart');
+    assert.equal(await miniCart.locator('.cart-drawer-actions .cart-drawer-summary').count(), 1);
+    assert.equal(await miniCart.locator('.cart-drawer-content .cart-drawer-summary').count(), 0);
+    const summaryBox = await miniCart.locator('.cart-drawer-summary').boundingBox();
+    const buttonBox = await miniCart.locator('.cart-drawer-view-button').boundingBox();
+    assert.ok(summaryBox && buttonBox && summaryBox.y + summaryBox.height <= buttonBox.y);
+    await page.setViewportSize({ width, height: 500 });
+    assert.equal(await miniCart.locator('.cart-drawer-checkout').isVisible(), true);
+    assert.ok(await miniCart.locator('.cart-drawer-checkout').evaluate((button) => button.getBoundingClientRect().bottom <= innerHeight));
+    await page.setViewportSize({ width, height: 960 });
+    assert.match(await miniCart.locator('[data-shipping-label]').innerText(), /13\.00.*free shipping/i);
+    assert.equal(await miniCart.locator('[data-shipping-progress] [role="progressbar"]').getAttribute('aria-valuenow'), '74');
     assert.equal(await miniCart.locator('.cart-drawer-checkout').getAttribute('href'), '/checkout?step=delivery');
     assert.equal(await miniCart.getByRole('button', { name: 'Remove', exact: true }).locator('svg').count(), 1);
     await miniCart.getByRole('button', { name: 'Increase quantity' }).click();
     await miniCart.locator('.cart-item-quantity span').filter({ hasText: /^2$/ }).waitFor();
+    assert.equal(await miniCart.locator('[data-shipping-label]').innerText(), "You've unlocked free shipping");
+    assert.equal(await miniCart.locator('[data-shipping-progress] [role="progressbar"]').getAttribute('aria-valuenow'), '100');
+    threshold = 0;
     await miniCart.getByRole('button', { name: 'Remove', exact: true }).click();
     await miniCart.getByText('Your cart is empty.').waitFor();
+    assert.equal(await miniCart.locator('[data-shipping-progress]').isVisible(), false);
+    await page.goto('/cart');
+    await cartPage.locator('[data-cart-loading]').waitFor({ state: 'hidden' });
+    assert.equal(await cartPage.locator('[data-shipping-progress]').isVisible(), false);
     assert.deepEqual(pageErrors, []);
     await context.close();
   }

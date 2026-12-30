@@ -1,5 +1,6 @@
 ---
 import '../styles/cart.css';
+import { ChevronUp, Truck } from '@lucide/astro';
 interface Props { drawer?: boolean }
 const { drawer = false } = Astro.props;
 ---
@@ -20,20 +21,36 @@ const { drawer = false } = Astro.props;
   {drawer ? (
     <>
       <div data-cart-content hidden class="cart-drawer-content">
-        <div data-cart-items class="cart-drawer-items"></div>
-        <div class="cart-drawer-totals">
-          <div><span>Subtotal</span><span data-cart-subtotal>—</span></div>
-          <div><span>Discount</span><span data-cart-discount>—</span></div>
-          <div class="cart-drawer-total"><span>Total</span><span data-cart-total>—</span></div>
-          <p>Shipping, taxes, and the final total are calculated at checkout.</p>
+        <div class="cart-shipping cart-drawer-shipping" data-shipping-progress hidden aria-live="polite">
+          <div class="cart-shipping-copy"><Truck size={20} aria-hidden="true" /><span data-shipping-label></span></div>
+          <div class="cart-shipping-track" role="progressbar" aria-label="Free shipping progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span data-shipping-bar></span>
+          </div>
         </div>
-        <div data-cart-coupons class="cart-drawer-coupons"></div>
-        <form data-coupon-form class="cart-coupon-form">
-          <input name="code" required aria-label="Coupon code" placeholder="Coupon code" />
-          <button type="submit">Apply</button>
-        </form>
+        <div data-cart-items class="cart-drawer-items"></div>
       </div>
       <div data-cart-content hidden class="cart-drawer-actions">
+        <div class="cart-drawer-summary" data-summary-expanded="false">
+          <button type="button" class="cart-drawer-summary-toggle" data-cart-summary-toggle aria-expanded="false">
+            <span>Total</span>
+            <span class="cart-drawer-summary-toggle-value" data-cart-total>—</span>
+            <ChevronUp size={18} aria-hidden="true" />
+          </button>
+          <div class="cart-drawer-summary-details" data-cart-summary-details>
+            <div class="cart-drawer-totals">
+              <div><span>Subtotal</span><span data-cart-subtotal>—</span></div>
+              <div><span>Discount</span><span data-cart-discount>—</span></div>
+              <div><span>Shipping</span><span data-cart-shipping>—</span></div>
+              <div class="cart-drawer-total cart-drawer-total-detail"><span>Total</span><span data-cart-total>—</span></div>
+              <p>Taxes and the final total are calculated at checkout.</p>
+            </div>
+          </div>
+          <div data-cart-coupons class="cart-drawer-coupons"></div>
+          <form data-coupon-form class="cart-coupon-form">
+            <input name="code" required aria-label="Coupon code" placeholder="Coupon code" />
+            <button type="submit">Apply</button>
+          </form>
+        </div>
         <a href="/cart" class="cart-drawer-view-button">View cart</a>
         <a href="/checkout?step=delivery" class="cart-drawer-checkout">Proceed to checkout</a>
       </div>
@@ -67,7 +84,9 @@ const { drawer = false } = Astro.props;
             <input type="checkbox" data-cart-terms checked />
             <span>I agree with the <a href="https://wokiee-currency.myshopify.com/" target="_blank" rel="noreferrer">Terms and Conditions.</a></span>
           </label>
-          <button class="cart-checkout-button" type="button" data-checkout disabled>✓ <span>Check Out</span></button>
+          <div class="cart-checkout-action">
+            <button class="cart-checkout-button" type="button" data-checkout disabled>✓ <span>Check Out</span></button>
+          </div>
         </section>
       </div>
     </div>

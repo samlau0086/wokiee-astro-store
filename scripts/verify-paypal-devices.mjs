@@ -136,7 +136,7 @@ async function verifyControlPixels(host, method, screenshotPath) {
     for (let x = 4; x < info.width - 4; x++) colored += Number(isControlPixel(x, y));
     bottomCoverage = Math.max(bottomCoverage, colored / (info.width - 8));
   }
-  assert.ok(bottomCoverage > 0.7, '控件底边像素不完整，可能仍有裁切或缩放');
+  assert.ok(bottomCoverage > 0.9, '控件底边像素不完整，可能仍有裁切或缩放');
   return { screenshot: screenshotPath, bottomCoverage };
 }
 

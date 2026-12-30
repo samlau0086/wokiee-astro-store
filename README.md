@@ -22,16 +22,22 @@ npm run dev
 - `/product-category/{slug}` 为独立类目页，Shop 选择类目后自动跳转，首页类目图片也直接链接到此页。旧 `/shop?category={ID}` 地址自动跳转并保留关键词。
 - 类目页在 Header 下方显示由 WooCommerce 类目图片提供背景的 Hero 区域，标题与后台类目描述叠加在图片上，面包屑移动到 Hero 下方。未配置类目图片时仍保留纯色 Hero 背景和标题。
 - 类目页按该类目的全部商品生成属性选项与计数，支持属性多选、价格区间、库存、搜索和价格或名称排序，每页 24 件。筛选状态保存在 URL，可刷新或分享，Clear all 清除筛选。不同属性取交集，同一属性多选取并集，可变商品按同一个变体组合校验属性、价格和库存。
-- 类目名称与描述来自 WordPress。桌面端左侧筛选、右侧商品网格，Shop 与类目页共用侧栏宽度，1200px 及以上屏幕为 280px，768–1199px 屏幕为 240px，对应栏间距为 28px 和 24px。手机端筛选区域默认收起，可点击展开。筛选计数显示类目原始商品数量，包含缺货规格。
+- 类目名称与描述来自 WordPress。桌面端左侧筛选、右侧商品网格，Shop 与类目页共用侧栏宽度，1200px 及以上屏幕为 280px，768–1199px 屏幕为 240px，对应栏间距为 28px 和 24px。手机端 Filter 按钮与 Sort by 并排位于商品数量原位置，筛选区域默认收起，点击后以模态弹层显示，可从顶部关闭。筛选计数显示类目原始商品数量，包含缺货规格。
 - 侧栏 Category 使用列表导航，显示圆形选择标识和右对齐的后台商品数量，当前类目为黑底白勾。点击其他类目直接跳转对应独立页面，All categories 返回 Shop。Availability 使用相同的浅灰圆形未选态与黑底白勾选中态，保留原生 checkbox、多选和键盘操作。两个区域支持标题右侧加减图标展开、收起，手机端位于 Filters 内。
 - Shop 和类目页底部使用 `ProductPagination.astro` 数字分页，顶部细分隔线、居中页码、浅灰圆形当前页及左右箭头。超过可见范围显示省略号，首尾页隐藏对应方向箭头，单页或空结果隐藏分页。每页 24 件，跳页保留重复属性参数、库存、价格、关键词和排序，筛选后回到第一页。Shop 的属性、价格和库存筛选范围为全部商品。
 
 `node scripts/verify-pagination.mjs` 在构建后使用临时模拟后台的 240 件商品验证类目分页，覆盖 1440、390、320 像素宽度、数字与箭头跳转、重复属性筛选参数保持、单页及空结果隐藏、超出范围页码处理。同时在 1440、1044、390、320 像素宽度验证类目选中态、All categories 链接、库存筛选提交与选中样式、区域折叠和横向溢出。脚本不写入真实后台，截图保存到 `.astro/pagination-{宽度}.png` 和 `.astro/category-choices-{宽度}.png`。
 - Shop 和类目页的公开 Catalog、CategoryInfo 查询在连接重置、网络超时或 HTTP 502/503/504 时等待 200 毫秒后重试一次。每次请求超时为 20 秒，持续故障仍返回 503，类目页在服务端记录 slug 与具体错误。此重试仅用于明确启用的匿名只读查询，购物车写入和会话请求沿用原有单次调用。`src/lib/graphql-request.ts` 维护传输策略，`node --experimental-strip-types scripts/verify-graphql-retry.mjs` 验证断连恢复、503 恢复、次数上限及错误边界。
 - `/product/{slug}` 为商品详情，支持简单商品和可变商品。
-- 全站需要面包屑的商品、类目、博客、账户和信息页共用 `Breadcrumb.astro`，使用实心 Home 图标、浅灰竖线与文字。各页面保留对应层级，手机端长名称自动换行，首页图标保留英文无障碍名称与键盘焦点样式。
-- `/cart` 为购物车，按商品、数量和金额分列展示，显示基于 50 美元免运费门槛的进度。顾客可编辑订单备注、应用优惠码并查看订单金额，条款默认勾选，取消勾选会禁用结账按钮。购物车备注在当前标签页暂存，并带入 Astro checkout 的订单备注。
+- 全站需要面包屑的商品、类目、博客、账户和信息页共用 `Breadcrumb.astro`，使用实心 Home 图标、浅灰竖线与文字。类目页和信息页的面包屑位于 Hero 区域底部，其他页面保留对应内容区位置。手机端长名称自动换行，首页图标保留英文无障碍名称与键盘焦点样式。
+- `/cart` 为购物车，按商品、数量和金额分列展示，并显示当前配送区域的免运费进度。顾客可编辑订单备注、应用优惠码并查看订单金额，条款默认勾选，取消勾选会禁用结账按钮。移动端结账按钮固定在底部导航上方。购物车备注在当前标签页暂存，并带入 Astro checkout 的订单备注。
 - `/checkout` 为 Astro 四步结账页，提供商品与金额复核、配送地址、WooCommerce 配送方式、支付方式及订单确认。初始化和异步操作按当前步骤展示 skeleton loading，支持减少动态效果设置。
+- 移动端 checkout 隐藏面包屑、页面标题和各步骤的 Step 提示，步骤进度栏吸附在页头下方，各步骤操作按钮固定在屏幕底部，适配底部安全区域。支付服务商提供的付款控件保留在确认页付款区域。
+- 配送地址确认后，如果 WooCommerce 未返回可用配送方式，Delivery method 区域显示提示，可修改地址或重试。配送方式及费用由 WooCommerce 的配送区域配置决定。
+- 再次进入 Delivery 时，已回填的地址通过表单校验后自动查询配送方式和运费。点击继续时保存地址并校验所选配送方式。
+- 已保存的配送地址在结账页以地址卡展示，卡片包含该地址的电话号码，可选择、编辑、删除或新增地址。登录顾客使用账户地址簿，游客地址保存在当前浏览器。切换或保存地址后重新查询配送报价。
+- 配送电话号码支持独立选择带国旗的国际区号，号码为空时随配送国家自动调整，已有号码时保留所选区号。区号数据由 `libphonenumber-js` 提供，旧有本地格式号码在未修改时保持原样。
+- 配送方式均收费且当前配送区域存在尚未达到的免邮金额门槛时，Delivery method 显示距离免邮还需消费的金额。金额复用购物车免邮计算，并随配送地址和购物车更新。
 - 结账步骤同步 URL 查询参数 `?step=cart`、`?step=delivery`、`?step=payment`、`?step=review`，下单成功后为 `?step=complete`。Mini Cart 与 Cart 的结账入口直接进入 delivery，页面保留返回 cart 步骤按钮。已加载页面内的前进、后退即时切换步骤。刷新配送页会回填地址，直接访问 payment 或刷新 review 时重新校验地址和配送，进入支付方式选择；缺少有效信息时回到 delivery，成功状态仅在订单提交成功后展示。
 - 各 checkout 步骤的内容区域共用相同最大宽度和左右边界。确认页采用付款与配送信息主列、商品及金额摘要侧栏，移动端纵向排列。信用卡托管输入框位于付款主列，金额摘要包含 WooCommerce 返回的税费。
 - 下单成功页的 Track your order 按钮进入 `/order-tracking` 并预填本次订单号。游客查单表单自动读取当前浏览器保存的 checkout 账单邮箱，顾客可修改后提交查询。已登录顾客仍可从账户菜单进入订单列表。
@@ -77,7 +83,8 @@ Astro 使用 Node adapter 进行服务端渲染，每次页面请求读取后端
 - 购物车支持增减数量、移除商品、应用和移除优惠码。购物车页面提供免运费进度、订单备注、条款确认和结账摘要，Mini Cart 保留紧凑布局。
 - 购物车抽屉、数量角标、购物车页面共用后端会话。
 - Mini Cart 商品项左侧显示商品图片，右侧显示品牌、单价、规格、数量控件、删除按钮和蓝色商品小计。品牌和单价根据 WooCommerce 返回的数据展示。
-- Mini Cart 的 View cart（黑底白字）和 Proceed to checkout 按钮固定在抽屉底部，商品、金额及优惠码区域独立滚动。
+- Cart 和 Mini Cart 商品上方显示当前配送区域的免运费进度。数据来自 WooCommerce 已启用的 Free shipping 配送方式，支持最低订单金额以及最低金额或免运费优惠券的条件，并按后台设置计算折扣。数量和优惠码变化时刷新。没有适用金额门槛、购物车无需配送或存在多个配送包时隐藏。配送地址改变后匹配的区域可能变化。
+- Mini Cart 的金额、优惠码及 View cart（黑底白字）、Proceed to checkout 按钮位于抽屉底部，商品列表独立滚动。金额及优惠码区域在空间不足时可滚动。
 - 金额、折扣和库存校验由 WooCommerce 计算。
 - `/checkout` 页面由 Astro 渲染，通过同源 `/api/checkout` 代理访问 WooCommerce Store API。WooCommerce 返回当前可用配送和支付方式并计算税费、优惠及最终金额，订单在后台创建。支付网关继续由 WooCommerce 处理，网关要求的卡片组件或支付数据由对应网关集成提供，店面不会采集或保存卡号。
 - 外部商品详情提供外部购买链接。组合商品目前提示用户选择独立商品。
@@ -116,6 +123,12 @@ node scripts/verify-paypal-devices.mjs
 脚本检查原始 DPR、iframe 内外尺寸、控件边界、信用卡字段触屏聚焦及控件底边的截图像素，保存逐项原始数据和控件截图。支付组件首次就绪后默认固定页面位置持续观察 60 秒，每秒采样尺寸，每 10 秒保存视口截图，期间出现一次尺寸失配即判为失败，观察继续至结束。报告保留完整时间线及 iframe 导航事件，避免首帧正常掩盖后续退化。`PAYPAL_OBSERVATION_SECONDS` 可调整观察时长，`PAYPAL_MODE_FILTER=portrait` 可限定竖屏，`PAYPAL_WORKERS` 可设置 1 至 8 个独立测试上下文并发，默认单个。`PAYPAL_DESKTOP_ONLY=1` 切换为 1440px 宽、DPR 1 和 1.5 的桌面补充检查。浏览器目录缺失时，官方快照地址为 [Chromium Windows x64 1784171](https://storage.googleapis.com/chromium-browser-snapshots/Win_x64/1784171/chrome-win.zip)，解压到 `.astro/browser-fix/` 后应存在 `chrome-win/chrome.exe`。
 
 2026 年 12 月 30 日此前的短时复测中，13 个设备、58 项、145 张控件底边截图、4 项桌面补充及 6 次在线 DPR 切换检查通过。这些检查在首次尺寸正常后即进入截图与交互，未覆盖延时退化。原始报告位于 `.astro/paypal-fixed-final/results.json`、`.astro/paypal-fixed-desktop/results.json` 和 `.astro/paypal-fixed-switch/results.json`，仅代表上述短时验收范围。用户反馈等待后仍出现截断，因此已补充上述完整观察窗口。真机浏览器、折叠姿态与铰链、安全区及实际交易仍需独立验收。
+
+2026 年 12 月 30 日针对用户再次提供的截图，按 iPhone 16 Pro Max 竖屏 440×956、DPR 3 重新加载真实 PayPal SDK，两种支付方式各持续观察 60 秒。Chrome `159.0.8154.113` 的两项检查均失败，信用卡 iframe 外框为 408×48px，内部视口为 136×16px，PayPal 内部视口为 204×24px。独立 Chromium `162.0.8248.0` 的两项检查均通过，内部视口与外框同为 408×48px，并通过控件底边像素及信用卡字段触屏聚焦检查。报告分别位于 `.astro/paypal-current-recheck/results.json` 和 `.astro/paypal-preview-recheck/results.json`。当前普通 Chrome 的设备模拟裁切仍可复现，独立预览的通过结果仅适用于上述浏览器和测试参数。此次测试拦截购物车、地址与订单提交接口，未执行交易，真机显示仍待验收。
+
+针对上述裁切，页面端曾实验容器高度、CSS zoom、transform、iframe 尺寸补偿、裁切边界及固定定位。尺寸补偿可使内部视口达到目标尺寸，但截图复核仍发现控件右侧裁切，部分方案引入页面横向溢出。相关实验代码已撤回。真实 SDK 验收将控件底边像素覆盖率要求从 70% 提高到 90%，减少部分裁切被误判为通过的情况。
+
+撤回实验后，Chromium `162.0.8248.0` 在 440×956、DPR 3 下的 PayPal 和信用卡各通过 60 秒观察、90% 底边像素覆盖率检查及信用卡触屏聚焦检查，报告位于 `.astro/paypal-final-strict-modern/results.json`。项目 `npm run build` 通过。Chrome `159.0.8154.113` 的设备模拟裁切仍待解决。
 
 本机已验证真实 Sandbox 建单，以及真实 PayPal SDK 的支付方式资格检查和 CardFields iframe 渲染。真实扣款、3DS 挑战完成、webhook 回写，以及 Google Pay、Apple Pay 真机交易仍需使用对应 Sandbox 买家、测试卡和已开通的钱包配置验收。
 
@@ -205,7 +218,7 @@ Shipping & Returns 的 Request a return 与 Send a return enquiry 进入独立�
 
 ### 顶部地区与语言菜单
 
-`src/components/LocaleMenu.astro` 提供参考图中的国家币种及语言下拉菜单，桌面位于顶部右侧，手机位于侧边菜单。国家包括 France、Germany、Italy、Spain、United States，语言包括 English、Italiano、Français、Deutsch、العربية。初始选择 United States 和 English。国旗复用本地 `flag-icons`，菜单支持点击、键盘、Esc 和点击外部关闭，选择通过 localStorage 保留并同步其他标签页。
+`src/components/LocaleMenu.astro` 提供参考图中的国家币种及语言下拉菜单，桌面位于顶部右侧，手机位于侧边菜单。移动菜单中的社媒图标为 24px，链接点击区域至少为 32×32px。国家包括 France、Germany、Italy、Spain、United States，语言包括 English、Italiano、Français、Deutsch、العربية。初始选择 United States 和 English。国旗复用本地 `flag-icons`，菜单支持点击、键盘、Esc 和点击外部关闭，选择通过 localStorage 保留并同步其他标签页。
 
 当前菜单保存地区与语言偏好，菜单说明中明确标示实际支持范围。网站正文仍为英文，价格与支付仍使用 WooCommerce 商店真实币种。实际翻译内容、汇率转换和多币种结算尚未实现，需要另行接入后台对应能力。切换偏好不会改写真实商品或订单金额。
 
@@ -391,7 +404,7 @@ node dist/server/entry.mjs
 
 `node scripts/verify-skeletons.mjs` 在桌面和手机尺寸下拦截并延迟接口，验证账户各页、购物车页面和抽屉、评价摘要与提问按钮的骨架，以及成功、空数据、失败、重试和减少动态效果状态，截图保存到 `.astro/skeleton-*.png`。随后使用真实后端执行账户、购物车和评价的只读冒烟检查。提问提交使用模拟接口，整个脚本不写入后台数据或发送邮件。
 
-`node scripts/verify-cart-ui.mjs` 使用模拟购物车数据验证桌面和手机布局、条款默认勾选及结账按钮联动、50 美元免运费进度、数量更新、订单备注暂存和横向溢出，截图写入 `.astro/cart-{宽度}.png`。
+`node scripts/verify-cart-ui.mjs` 使用模拟购物车数据验证桌面和手机布局、条款默认勾选及结账按钮联动、Cart 和 Mini Cart 的免运费进度、数量更新、订单备注暂存和横向溢出，截图写入 `.astro/cart-{宽度}.png`。
 
 `node scripts/verify-product-cards.mjs` 验证商品卡片的普通与悬停状态、网格高度稳定、尺码及颜色组合、缺货禁用、列表和快速查看中的真实变体加购、收藏保持、对比、图库箭头和触屏操作，并检查五种屏宽。测试使用独立游客会话，截图写入 `.astro/product-card*.png`。
 

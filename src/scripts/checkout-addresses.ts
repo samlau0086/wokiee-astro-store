@@ -12,15 +12,17 @@ export interface Address {
   phone?: string;
 }
 
-interface SavedAddress extends Address { id: string; label: string }
-interface AddressBook { version: number; addresses: SavedAddress[]; shipping: string; billing: string }
+export interface SavedAddress extends Address { id: string; label: string }
+export interface AddressBook { version: number; addresses: SavedAddress[]; shipping: string; billing: string }
 export interface CheckoutAddresses { shipping: Address; billing: Address; billingSame: boolean }
 export interface AddressSession {
   user: { id: number; email: string } | null;
   addresses?: CheckoutAddresses;
+  book?: AddressBook;
 }
 
 const storageKey = 'wokiee-guest-checkout-addresses';
+const bookKey = 'wokiee-guest-address-book';
 const addressFields = [
   'first_name', 'last_name', 'company', 'address_1', 'address_2',
   'city', 'state', 'postcode', 'country', 'phone',
@@ -73,14 +75,43 @@ export async function loadCheckoutAddresses(): Promise<AddressSession> {
     const book = await accountRequest<AddressBook>('addresses');
     const billing = book.addresses.find((address) => address.id === book.billing);
     const shipping = book.addresses.find((address) => address.id === book.shipping);
-    if (!billing && !shipping) return { user };
+    if (!billing && !shipping) return { user, book };
     const delivery = { ...(shipping || billing), email: billing?.email || user.email };
     delivery.phone ||= billing?.phone || '';
     const invoice = { ...(billing || shipping), email: delivery.email, phone: delivery.phone };
-    return { user, addresses: { shipping: delivery, billing: invoice, billingSame: sameAddress(delivery, invoice) } };
+    return { user, book, addresses: { shipping: delivery, billing: invoice, billingSame: sameAddress(delivery, invoice) } };
   }
   const addresses = readGuestCheckoutAddresses();
-  return addresses ? { user: null, addresses } : { user: null };
+  let book: AddressBook | undefined;
+  try {
+    const stored = JSON.parse(localStorage.getItem(bookKey) || 'null');
+    if (stored?.version === 1 && Array.isArray(stored.addresses)) {
+      book = { version: 1, addresses: stored.addresses.filter((item: any) => typeof item?.id === 'string').map((item: any) => ({ ...cleanStoredAddress(item), id: item.id, label: typeof item.label === 'string' ? item.label : 'Delivery address' })), shipping: stored.shipping || '', billing: '' };
+    }
+  } catch {
+    // 浏览器存储不可用时继续使用结账草稿。
+  }
+  if (!book && addresses?.shipping.address_1) {
+    book = { version: 1, addresses: [{ ...addresses.shipping, id: 'guest-original', label: 'Delivery address' }], shipping: 'guest-original', billing: '' };
+  }
+  return { user: null, addresses, book };
+}
+
+export async function updateCheckoutAddress(session: AddressSession, operation: 'save' | 'delete', address: SavedAddress): Promise<AddressBook> {
+  if (session.user) {
+    const current = await accountRequest<AddressSession>('session');
+    if (!current.user || current.user.id !== session.user.id) throw new Error('Your account has changed. Reload checkout before saving your addresses.');
+    const book = await accountRequest<AddressBook>('addresses');
+    return accountRequest<AddressBook>('address', operation === 'delete'
+      ? { operation, id: address.id, version: book.version }
+      : { ...address, operation, version: book.version, default_shipping: true, default_billing: book.billing === address.id });
+  }
+  const book = session.book || { version: 1, addresses: [], shipping: '', billing: '' };
+  const entries = book.addresses.filter((item) => item.id !== address.id);
+  if (operation === 'save') entries.push(address);
+  const updated = { ...book, addresses: entries, shipping: operation === 'save' ? address.id : (book.shipping === address.id ? entries[0]?.id || '' : book.shipping) };
+  localStorage.setItem(bookKey, JSON.stringify(updated));
+  return updated;
 }
 
 export function saveGuestAddresses(addresses: CheckoutAddresses): boolean {
