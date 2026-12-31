@@ -2,8 +2,12 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 
+const cacheDirectory = await mkdtemp(join(tmpdir(), 'wokiee-pagination-cache-'));
 const category = {
   databaseId: 1, slug: 'pagination-test', name: 'Pagination test', count: 240,
   categoryFaq: { items: [
@@ -20,11 +24,22 @@ const products = Array.from({ length: 240 }, (_, index) => ({
 const backend = createServer(async (request, response) => {
   let body = '';
   for await (const chunk of request) body += chunk;
-  const { query } = JSON.parse(body);
+  const { query, variables = {} } = JSON.parse(body);
   response.setHeader('Content-Type', 'application/json');
+  if (query.includes('query ProductStock')) {
+    const data = Object.fromEntries(Object.entries(variables).map(([key, value]) => {
+      const id = Number(Buffer.from(value, 'base64').toString().split(':')[1]);
+      const product = products.find((item) => item.databaseId === id);
+      return [`stock${key.slice(2)}`, product && {
+        __typename: 'SimpleProduct', databaseId: id, stockStatus: product.stockStatus,
+      }];
+    }));
+    response.end(JSON.stringify({ data }));
+    return;
+  }
   response.end(JSON.stringify({ data: query.includes('CategoryInfo')
     ? { productCategory: category, productCategories: { nodes: [category] } }
-    : { products: { nodes: products, pageInfo: { hasNextPage: false } }, productCategories: { nodes: [category] }, storefrontCurrency: 'USD' } }));
+    : { products: { nodes: products.map(({ stockStatus, ...product }) => product), pageInfo: { hasNextPage: false } }, productCategories: { nodes: [category] }, storefrontCurrency: 'USD' } }));
 });
 backend.listen(0, '127.0.0.1');
 await once(backend, 'listening');
@@ -34,7 +49,7 @@ await once(probe, 'listening');
 const port = probe.address().port;
 await new Promise((resolve) => probe.close(resolve));
 const server = spawn(process.execPath, ['dist/server/entry.mjs'], {
-  env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), WORDPRESS_GRAPHQL_URL: `http://127.0.0.1:${backend.address().port}/graphql` },
+  env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), CONTENT_CACHE_DIR: cacheDirectory, WORDPRESS_GRAPHQL_URL: `http://127.0.0.1:${backend.address().port}/graphql` },
   stdio: 'ignore',
 });
 let browser;
@@ -150,7 +165,7 @@ try {
     if (width < 768) await page.locator('[data-open-filters]').click();
     assert.equal(await availability.getByRole('checkbox', { name: 'Out of stock' }).isChecked(), true);
     assert.equal(await availability.locator('input:checked + .collection-choice-circle').evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(8, 8, 8)');
-    await page.locator('.collection-sidebar').screenshot({ path: `.astro/category-choices-${width}.png` });
+    await page.locator('.collection-mobile-filters').screenshot({ path: `.astro/category-choices-${width}.png` });
     const section = page.locator('.collection-choice-section').filter({ has: page.locator('nav[aria-label="Product categories"]') });
     await section.locator('summary').click();
     assert.equal(await categories.isVisible(), false);
@@ -168,4 +183,6 @@ try {
   }
   backend.closeAllConnections();
   await new Promise((resolve) => backend.close(resolve));
+  assert.ok(cacheDirectory.startsWith(join(tmpdir(), 'wokiee-pagination-cache-')));
+  await rm(cacheDirectory, { recursive: true, force: true });
 }

@@ -6,6 +6,9 @@ coverage/
 playwright-report/
 test-results/
 
+# Runtime content and product stock cache, including temporary writes
+.cache/
+
 # Local environment files
 .env*
 !.env.example

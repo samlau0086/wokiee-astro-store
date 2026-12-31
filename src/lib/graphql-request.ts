@@ -37,7 +37,7 @@ export async function requestGraphql(
       return { response, result };
     } catch (error) {
       if (!retryPublicRead || attempt > 0 || !isTransientError(error)) throw error;
-      // 仅由公开商品只读查询启用，短暂断连后重新建立请求。
+      // 仅由明确启用的公开只读查询重试，短暂断连后重新建立请求。
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
   }

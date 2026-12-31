@@ -6,9 +6,24 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// 内网和回环 IP 没有可查询的国家，使用商店地址，避免 WCML 反复等待外部定位服务。
+add_filter( 'woocommerce_get_geolocation', function ( $location, $ip_address ) {
+	if ( ! empty( $location['country'] ) ) {
+		return $location;
+	}
+	if ( '' !== $ip_address && (
+		false === filter_var( $ip_address, FILTER_VALIDATE_IP ) ||
+		false !== filter_var( $ip_address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE )
+	) ) {
+		return $location;
+	}
+	$location['country'] = wc_get_base_location()['country'];
+	return $location;
+}, 10, 2 );
+
 // 游客购物车和 Customer 数据随会话变化，不能使用公共 GraphQL 结果缓存。
 add_filter( 'graphql_cache_is_object_cache_enabled', function ( $enabled, $request ) {
-	if ( ! empty( $_SERVER['HTTP_WOOCOMMERCE_SESSION'] ) ) {
+	if ( ! empty( $_SERVER['HTTP_WOOCOMMERCE_SESSION'] ) || ! empty( $_SERVER['HTTP_X_WOKIEE_PUBLIC_CACHE'] ) ) {
 		return false;
 	}
 	if ( $request && method_exists( $request, 'get_query_analyzer' ) ) {
@@ -19,6 +34,14 @@ add_filter( 'graphql_cache_is_object_cache_enabled', function ( $enabled, $reque
 	}
 	return $enabled;
 }, 10, 2 );
+
+// Astro 管理公开商品查询的有效期，回源响应避免再次进入共享缓存。
+add_filter( 'graphql_response_headers_to_send', function ( $headers ) {
+	if ( ! empty( $_SERVER['HTTP_X_WOKIEE_PUBLIC_CACHE'] ) ) {
+		$headers['Cache-Control'] = 'no-store';
+	}
+	return $headers;
+}, PHP_INT_MAX );
 
 add_filter( 'option_woographql_settings', function ( $settings ) {
 	$settings = is_array( $settings ) ? $settings : [];

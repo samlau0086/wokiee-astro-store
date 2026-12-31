@@ -15,8 +15,7 @@ const dictionary: Record<string, Record<string, string>> = {
 };
 
 function language() {
-  try { return localStorage.getItem('wokiee-language') || document.documentElement.lang.slice(0, 2) || 'en'; }
-  catch { return document.documentElement.lang.slice(0, 2) || 'en'; }
+  return document.documentElement.lang.slice(0, 2) || 'en';
 }
 
 function translate(languageCode: string) {

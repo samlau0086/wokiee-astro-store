@@ -51,7 +51,7 @@ function applyLanguage(code: string) {
 }
 
 applyCountry(restorePreference('wokiee-country', 'US'));
-applyLanguage(restorePreference('wokiee-language', 'en'));
+applyLanguage(document.documentElement.lang);
 localizeInternalLinks();
 document.addEventListener('click', (event) => {
   const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="/"]');
@@ -81,7 +81,10 @@ menus.forEach((menu) => {
         document.cookie = `wokiee-language=${encodeURIComponent(button.dataset.language)};path=/;max-age=${60 * 60 * 24 * 365}`;
         document.cookie = `wp-wpml_current_language=${encodeURIComponent(button.dataset.language)};path=/;max-age=${60 * 60 * 24 * 365}`;
         document.documentElement.lang = button.dataset.language;
-        const target = localizedPath(window.location.pathname, button.dataset.language);
+        const translation = document.querySelector<HTMLLinkElement>(
+          `link[data-blog-translation][hreflang="${button.dataset.language}"]`,
+        );
+        const target = translation?.getAttribute('href') || localizedPath(window.location.pathname, button.dataset.language);
         const url = new URL(window.location.href);
         url.pathname = target;
         url.searchParams.delete('lang');
@@ -109,5 +112,5 @@ document.addEventListener('keydown', (event) => {
 }, true);
 window.addEventListener('storage', (event) => {
   if (event.key === 'wokiee-country' || event.key === null) applyCountry(restorePreference('wokiee-country', 'US'));
-  if (event.key === 'wokiee-language' || event.key === null) applyLanguage(restorePreference('wokiee-language', 'en'));
+  if (event.key === 'wokiee-language' || event.key === null) applyLanguage(document.documentElement.lang);
 });

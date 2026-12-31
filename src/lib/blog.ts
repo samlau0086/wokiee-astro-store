@@ -1,7 +1,15 @@
 import { graphql } from './wordpress';
-import type { RequestLocale } from './i18n';
+import { languages, type RequestLocale } from './i18n';
+
+interface BlogTranslation {
+  slug: string;
+  status?: string;
+  language: { code: string } | null;
+}
 
 export interface BlogPost {
+  language?: { code: string } | null;
+  translations?: BlogTranslation[];
   databaseId: number;
   slug: string;
   title: string;
@@ -23,6 +31,21 @@ interface BlogConnection {
 }
 
 export const blogHref = (post: Pick<BlogPost, 'slug'>) => `/blog/${encodeURIComponent(post.slug)}`;
+export function blogLanguageHref(post: Pick<BlogPost, 'slug'>, language: string) {
+  return `${language === 'en' ? '' : `/${language}`}${blogHref(post)}`;
+}
+
+export function blogAlternates(post: BlogPost) {
+  return [post, ...(post.translations || [])].flatMap((translation) => {
+    const language = languages.find((item) => item.wpmlCode === translation.language?.code);
+    return language && translation.status === 'publish'
+      ? [{ language: language.code, href: blogLanguageHref(translation, language.code) }]
+      : [];
+  });
+}
+
+const blogLanguage = (locale?: RequestLocale) =>
+  languages.find((language) => language.code === (locale?.language || 'en'))!.wpmlCode;
 export const blogDate = (date: string) => new Intl.DateTimeFormat('en-US', {
   month: 'long', day: '2-digit', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(`${date.replace(/Z$/, '')}Z`));
@@ -47,27 +70,48 @@ const fields = `
 
 export async function getBlogList(after?: string, before?: string, category?: string, locale?: RequestLocale) {
   return graphql<{ posts: BlogConnection; popular: { nodes: BlogPost[] } }>(`
-    query BlogList($first: Int, $last: Int, $after: String, $before: String, $category: String) {
+    query BlogList($first: Int, $last: Int, $after: String, $before: String, $category: String, $language: String!) {
       posts(first: $first, last: $last, after: $after, before: $before,
-        where: { status: PUBLISH, hasPassword: false, categoryName: $category, orderby: { field: DATE, order: DESC } }) {
+        where: { language: $language, status: PUBLISH, hasPassword: false, categoryName: $category, orderby: { field: DATE, order: DESC } }) {
         nodes { ${fields} }
         pageInfo { hasNextPage hasPreviousPage startCursor endCursor }
       }
-      popular: posts(first: 5, where: { status: PUBLISH, hasPassword: false, orderby: { field: COMMENT_COUNT, order: DESC } }) {
+      popular: posts(first: 5, where: { language: $language, status: PUBLISH, hasPassword: false, orderby: { field: COMMENT_COUNT, order: DESC } }) {
         nodes { ${fields} }
       }
-    }`, { first: before ? undefined : 5, last: before ? 5 : undefined, after, before, category });
+    }`, { first: before ? undefined : 5, last: before ? 5 : undefined, after, before, category, language: blogLanguage(locale) }, undefined, true, true);
 }
 
 export async function getBlogPost(slug: string, locale?: RequestLocale) {
+  const language = blogLanguage(locale);
+  const result = await requestBlogPost(slug, language, 'all');
+  const source = result.posts.nodes[0];
+  if (!source || source.language?.code === language) {
+    return { post: source || null, popular: result.popular };
+  }
+  const translation = source.translations?.find((post) =>
+    post.language?.code === language && post.status === 'publish',
+  );
+  if (!translation) return { post: null, popular: result.popular };
+  // 译文也走公开文章查询，继续校验发布状态和密码保护。
+  const translated = await requestBlogPost(translation.slug, language, language);
+  return { post: translated.posts.nodes[0] || null, popular: translated.popular };
+}
+
+async function requestBlogPost(slug: string, language: string, lookupLanguage: string) {
   const result = await graphql<{ posts: { nodes: BlogPost[] }; popular: { nodes: BlogPost[] } }>(`
-    query BlogArticle($slug: String!) {
-      posts(first: 1, where: { name: $slug, status: PUBLISH, hasPassword: false }) { nodes { ${fields} content status } }
-      popular: posts(first: 5, where: { status: PUBLISH, hasPassword: false, orderby: { field: COMMENT_COUNT, order: DESC } }) {
+    query BlogArticle($slug: String!, $language: String!, $lookupLanguage: String!) {
+      posts(first: 1, where: { language: $lookupLanguage, name: $slug, status: PUBLISH, hasPassword: false }) {
+        nodes {
+          ${fields} content status language { code }
+          translations { slug status language { code } }
+        }
+      }
+      popular: posts(first: 5, where: { language: $language, status: PUBLISH, hasPassword: false, orderby: { field: COMMENT_COUNT, order: DESC } }) {
         nodes { ${fields} }
       }
-    }`, { slug });
-  return { post: result.posts.nodes[0] || null, popular: result.popular };
+    }`, { slug, language, lookupLanguage }, undefined, true, true);
+  return result;
 }
 
 export function blogRestUrl(path: string) {

@@ -6,4 +6,9 @@ export default defineConfig({
   integrations: [tailwind()],
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en', 'it', 'fr', 'de', 'ar'],
+    routing: 'manual',
+  },
 });

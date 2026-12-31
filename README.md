@@ -4,9 +4,13 @@
 
 ## 多语言与多币种
 
-前端支持 English、Italiano、Français、Deutsch 和 العربية。语言菜单会把当前语言保存到 `wokiee-language` Cookie，并将 `lang` 变量传给 WPML GraphQL。商品、Product Category、文章及文章分类查询都会按当前语言读取对应翻译，未由 WordPress 管理的界面文字使用前端语言包同步切换。
+前端提供 English、Italiano、Français、Deutsch 和 العربية 语言选项。语言菜单保存 `wokiee-language` 和 `wp-wpml_current_language` Cookie。界面使用前端语言包，目前字典覆盖部分导航和首页文字，信息页正文等内容仍需补齐。GraphQL 调用传入 Cookie 对象时会透传语言与币种 Cookie，商品公开查询也传递当前语言与币种，并使用独立缓存。商品翻译和价格切换的实际结果取决于后台 WPML 配置，仍需在部署站点验收。
 
-非英语语言使用路径前缀，例如法语页面为 `/fr/`、`/fr/shop`、`/fr/product-category/{slug}`。英文保留根路径。服务端 middleware 会移除前缀后复用现有 Astro 页面，浏览器中的站内链接会自动保留当前语言前缀。
+博客列表、分类筛选和推荐文章通过 WPML GraphQL 的 `where.language` 按当前语言查询，文章详情通过 `translations` 关联读取目标语言的已发布、无密码文章。语言菜单使用译文 slug，访问 `/fr/blog/英文-slug` 时会以 302 转到法语译文地址，并保留查询参数。没有公开译文时，列表省略该文章，详情返回 404。`src/lib/i18n.ts` 的 `wpmlCode` 对应后台实际语言代码，本机英语为 `en-us`，前端英语路径仍使用无前缀地址。迁移时应核对后台语言代码。
+
+构建后运行 `node scripts/verify-blog-retry.mjs`，验证博客请求重试、语言参数、译文正文、双向 slug 跳转、浏览器菜单切换、查询参数及锚点保持，以及缺失、草稿和密码保护译文的处理。测试使用模拟后台与 Edge，不修改 WordPress 内容。
+
+非英语语言使用路径前缀，例如法语页面为 `/fr/`、`/fr/shop`、`/fr/product-category/{slug}`。英文保留根路径。`astro.config.mjs` 显式配置 i18n 手动路由，`src/pages/[locale]/[...path].astro` 提供语言入口，确保生产 Node adapter 匹配路由并发送语言 Cookie。服务端 middleware 移除前缀后复用现有 Astro 页面，内部请求同步 URL 对应语言，浏览器中的站内链接会保留当前语言前缀。页面语言和菜单以服务端输出为准。首次增加 middleware 后，旧开发进程可能仍缓存无 middleware 的状态，需要重新加载配置或重启开发服务。
 
 国家菜单会把 WPML WooCommerce Multilingual 使用的 `wcml_client_currency` Cookie 设置为对应币种。目前提供 USD 和 EUR 选项，商品目录、购物车和结账沿用 WooCommerce/WPML 返回的金额和币种。部署站点需要启用 WPML Multilingual CMS、WooCommerce Multilingual、WPML String Translation、WPML GraphQL 及其依赖，并在 WPML 后台配置可用语言和币种。
 
@@ -69,18 +73,44 @@ WORDPRESS_GRAPHQL_URL=https://store.local/graphql
 后端需要启用 WooCommerce、WPGraphQL、WPGraphQL for WooCommerce。此项目的 `wordpress/wokiee-storefront.php` 已安装到本机 WordPress 的 `wp-content/mu-plugins/wokiee-storefront.php`，自动加载，提供以下功能。
 
 - 从 WooCommerce 读取 `storefrontCurrency`。
+- 内网、回环及空 IP 的 WooCommerce 定位采用商店默认国家，避免 WPML 多币种初始化反复请求外部 IP 定位服务。已有国家信息保留，公网 IP 沿用原定位流程。
 - 启用 WooGraphQL 的 `customer.checkoutUrl`，转交游客购物车会话。
 - 提供 Store API checkout 所需的购物车令牌 GraphQL 字段，令牌由 Astro 服务端读取并存入 HttpOnly Cookie。
 - 安装 WPGraphQL Smart Cache 时，购物车、Customer 查询和携带 WooGraphQL 会话头的请求跳过公共结果缓存，避免加购后读取过期的空购物车。
-- 为 `ProductVariation` 提供 `storefrontGallery`，按 Primary 主图、Variation gallery 其余图片的顺序返回原图、缩略图和替代文本，重复图片去重。读取 WooCommerce 原生图库 API，后台重新排序或替换 Primary 后，下次访问商品详情即可读取新配置。
+- Astro 的公开商品、库存及类目查询通过 `x-wokiee-public-cache: 1` 跳过 Smart Cache 结果缓存，回源响应设置 `Cache-Control: no-store`，由 Astro 文件缓存分别管理有效期。本机已同步该 MU 插件；部署时也需要安装此版本，才能避免后端一小时旧结果叠加到库存缓存。
+- 为 `ProductVariation` 提供 `storefrontGallery`，按 Primary 主图、Variation gallery 其余图片的顺序返回原图、缩略图和替代文本，重复图片去重。读取 WooCommerce 原生图库 API，后台重新排序或替换 Primary 后，商品内容缓存到期后的首次访问读取新配置。
 
 迁移到其他 WordPress 时，将该 PHP 文件安装到目标站点的 `wp-content/mu-plugins/`。修改项目内的插件副本后，需要同步安装目录中的副本。
 
 商品在 WooCommerce 后台维护。只显示对游客可见的商品，商品图片、描述、价格、分类、库存和规格从后端读取。空商品库会显示空状态。公开查询无需管理员密码或 WooCommerce REST API 密钥，也无需开启公开 GraphQL introspection。
 
+## 公开内容文件缓存
+
+`src/lib/content-cache.ts` 将公开查询结果保存为 JSON 文件，默认目录为进程工作目录下的 `.cache/public-content/`。BlogList、BlogArticle、CategoryInfo、Catalog、Product 和 MoreVariations 默认缓存 3600 秒（60 分钟），覆盖博客列表、正文、推荐文章、商品目录、详情、价格、图片、属性、变体资料、尺码指南、商品信息折叠项，以及类目名称、说明、图片、数量和 FAQ。
+
+商品和变体的 `stockStatus`、`stockQuantity`、`manageStock` 从商品资料查询中移出，通过独立的 ProductStock 查询按最多 50 个节点分批缓存，默认 300 秒（5 分钟）。读取商品时叠加库存结果，库存到期后只刷新相应库存批次，商品资料继续命中长缓存。详情中的变体分页也使用长缓存，库存覆盖已加载的全部变体。库存查询失败时走页面或接口错误处理，不保存错误结果；已删除或无法公开读取的库存节点返回空值时隐藏对应商品或变体。
+
+缓存键包含 WordPress GraphQL 地址、完整查询及变量、语言与币种上下文及缓存类型，分类、slug 和分页游标各自保存。仅显式启用且未传入 Cookie 对象的上述公开查询使用文件缓存，向 WordPress 传递的 Cookie 仅包含语言和币种。购物车、账户、结账、评论读取与所有写操作沿用各自的实时请求。
+
+服务端环境变量可配置缓存目录和有效期，也可在项目 `.env` 中配置。运行时环境变量优先。
+
+```dotenv
+CONTENT_CACHE_DIR=.cache/public-content
+CONTENT_CACHE_TTL_SECONDS=3600
+PRODUCT_STOCK_CACHE_TTL_SECONDS=300
+```
+
+将 `CONTENT_CACHE_TTL_SECONDS` 设为 `0` 可关闭全部文件缓存；仅将 `PRODUCT_STOCK_CACHE_TTL_SECONDS` 设为 `0` 可关闭库存文件缓存。更新 WordPress 后，已有缓存将在到期后的首次请求刷新；当前采用 TTL 刷新，后台撤回文章、修改密码保护或更改 FAQ 也需要等待缓存过期。价格和促销信息默认最多等待 60 分钟，库存默认最多等待 5 分钟；最终可售数量和成交金额继续由 WooCommerce 在购物车及结账时校验。紧急更新可在停止服务后删除该专用缓存目录中的 JSON 文件，再启动服务。商品和类目回源依赖上述 MU 插件绕过 WordPress 结果缓存；博客仍受 WordPress 自身缓存策略影响。
+
+缓存通过同目录临时文件和重命名提交，同一 Node 进程的同键并发请求合并回源，每个调用获得独立数据副本。多进程共享目录时可能同时回源，完整文件以最后一次成功写入为准。写入后每分钟至多清理一次，将结果文件保留到最近写入的 1000 份，并清理超过一小时的遗留临时文件。无效、损坏或过期文件触发回源；后端错误直接交给原有错误处理；磁盘写入失败时记录服务端日志并返回本次后端结果。
+
+部署时为 Node 进程提供可写的专用目录，并保持在 Web 静态目录以外。需要跨重启或重新部署保留缓存时，将 `CONTENT_CACHE_DIR` 指向持久卷的绝对路径。每台服务器使用本地目录时，各自按 TTL 刷新。
+
+构建后执行 `node --experimental-strip-types scripts/verify-content-cache.mjs`，验证磁盘命中、跨进程及 Astro 重启持久化、并发合并、数据副本、60 分钟内容与 5 分钟库存、101 个变体及分页、库存独立过期、损坏、关闭缓存、写入失败、语言与币种及分页隔离、库存错误恢复、删除商品隐藏，以及购物车和评论继续回源。测试使用临时目录及模拟 WordPress，结束后清理。`scripts/verify-blog-retry.mjs` 显式关闭文件缓存以验证网络故障场景。
+
 ## 数据与购物流程
 
-Astro 使用 Node adapter 进行服务端渲染，每次页面请求读取后端数据。浏览器通过同源 `/api/cart` 调用购物车接口，WooGraphQL 会话保存在 HttpOnly Cookie 中。
+Astro 使用 Node adapter 进行服务端渲染，公开博客、商品和类目信息优先读取服务端文件缓存，库存使用独立的短期文件缓存。浏览器通过同源 `/api/cart` 调用购物车接口，WooGraphQL 会话保存在 HttpOnly Cookie 中。
 
 - 简单商品可以从列表或详情页加入购物车。
 - 可变商品默认选择按后台顺序排列的第一个可购买完整规格组合，选中后更新价格；售罄规格显示禁用状态，支持键盘选择。规格价格及库存来自 WooCommerce。
@@ -209,7 +239,7 @@ Shop、类目页、首页和详情页推荐区共用 `ProductCard.astro`。卡�
 | Terms & Conditions | `/terms-and-conditions` |
 | Cookies Policy | `/cookies-policy` |
 
-九页为独立的 Astro 前端代码页面，均设置 `export const prerender = true`，执行 `npm run build` 时生成 `dist/client/{slug}/index.html`。页面正文、标题、介绍、布局和表单字段在构建阶段完成渲染，打开页面直接提供 HTML。页面内容维护在 `src/pages/privacy-policy.astro`、`terms-and-conditions.astro`、`cookies-policy.astro`、`about-us.astro`、`contact-us.astro`、`shipping-returns.astro`、`request-return.astro`、`payment.astro`、`warranty.astro`，修改后重新构建和部署。信息页内容区域沿用全站 `--site-max-width` 与 `--site-gutter`，侧栏左边界及正文右边界分别与页头、面包屑的内容边界对齐，正文填满剩余列宽。
+九页为独立的 Astro 前端代码页面，使用服务端按需渲染，以读取当前请求的语言和 Cookie。页面内容维护在 `src/pages/privacy-policy.astro`、`terms-and-conditions.astro`、`cookies-policy.astro`、`about-us.astro`、`contact-us.astro`、`shipping-returns.astro`、`request-return.astro`、`payment.astro`、`warranty.astro`，修改后重新构建和部署。信息页内容区域沿用全站 `--site-max-width` 与 `--site-gutter`，侧栏左边界及正文右边界分别与页头、面包屑的内容边界对齐，正文填满剩余列宽。
 
 信息页在页头下方、面包屑上方共用照片背景 Hero，展示当前页面的唯一主标题和传给 `InformationLayout.astro` 的 `description` 简介。Hero 文字继续沿用全站容器边界，手机端自适应换行及图片裁切。背景文件为 `public/images/information-hero.webp`，使用 Unsplash 服饰陈列照片作为示意素材，可替换为商店自有横幅图片。共享样式维护在 `src/styles/information.css`。[原始图片来源](https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2400&q=85)
 
@@ -264,6 +294,21 @@ Shipping & Returns 的 Request a return 与 Send a return enquiry 进入独立�
 ## 博客
 
 博客通过 WPGraphQL 读取 WordPress 已发布且未设置密码的文章。桌面列表为左图右文，手机改为上下排列，每页 5 篇，使用 Previous / Next 游标分页。分类名称链接到 `/blog?category={slug}`，支持直接访问及分享筛选地址。文章包含封面、标题、作者、日期、分类、摘要、正文与标签；未设置封面的文章采用文字布局。列表的 Most Discussed 与详情的 Popular Posts 按后台已批准评论数降序读取，详情推荐排除当前文章。正文支持 WordPress 标题、图片、列表、引用和表格，宽表格可横向滚动。Share 优先调用设备分享功能，浏览器不支持时复制文章链接。
+
+公开 BlogList、BlogArticle 查询复用商品目录的瞬时故障重试策略，每次请求超时 20 秒，连接重置、超时或 HTTP 502/503/504 后等待 200 毫秒重试一次，持续失败返回 503。GraphQL 查询错误直接报告。构建后执行 `node scripts/verify-blog-retry.mjs`，验证英语与法语列表、法语详情的故障恢复、次数上限、分类及前后游标参数和缺失文章 404。`node --experimental-strip-types scripts/verify-graphql-retry.mjs` 同时验证超时恢复及持续超时边界。
+
+本机博客超时排查发现，PHP OPcache 的 128MB 缓存已满，剩余 336 字节，累计命中率约 2%。同时 WPML 多币种对内网请求调用外部 IP 定位，叠加 PHP 请求积压后，列表和账户接口出现超时。本机已在 `C:\Users\samla\Local Sites\store\conf\php\php.ini.hbs` 持久化以下设置，并通过 Local 重启 `store` 站点使其生效。Windows 使用独立缓存标识。
+
+```ini
+opcache.memory_consumption=256
+opcache.interned_strings_buffer=32
+opcache.max_accelerated_files=20000
+opcache.cache_id=wokiee-store-c33RNfGNS
+```
+
+修复后连续导航验收中，OPcache 已缓存 6351 个 PHP 文件，剩余约 79MB，命中率约 94%，`cache_full` 为 false。真实法语列表、分类筛选及账户接口复测均返回 200，列表约 3.4 至 4.9 秒；这些耗时仅代表本机此次测试。真实浏览器验证桌面列表、文章详情、快速返回后的手机列表、并发购物车与账户初始化通过。
+
+`wokiee-storefront.php` 为内网定位提供商店默认国家，修改后需同步到 WordPress 的 `wp-content/mu-plugins/`，本机已同步。配置本 README 的 Local PHP 环境和 `WORDPRESS_PATH` 后，执行 `scripts/verify-geolocation.php` 验证内网无外部请求、公网流程及已有定位结果。该验证仅读取配置。
 
 在 WordPress 后台的「文章 → 写文章」维护内容，右侧设置特色图片、分类及标签后发布。摘要为空时使用 WordPress 自动生成的摘要。草稿、私密和密码保护文章不会出现在店面博客中，直接访问其详情返回 404。顶部、移动菜单及页脚已有 Blog 入口。
 
@@ -361,7 +406,7 @@ $env:WORDPRESS_PATH="C:/Users/samla/Local Sites/store/app/public"
 
 1. 在 **Size Guides → Add Size Guide** 新建指南，在区块编辑器中添加标题、表格、测量说明和图片，然后发布。
 2. 编辑商品，在 **Product Size Guide → Size Guide** 选择指南并更新商品。多个商品可以选择同一份指南。
-3. 修改共用指南正文后，关联商品下次加载时读取更新内容。清空商品关联即可隐藏入口。
+3. 修改共用指南正文后，关联商品在内容缓存到期后的首次加载读取更新内容。清空商品关联后也按该有效期刷新入口。
 
 商品详情通过 WPGraphQL for ACF 的 `productSizeGuide.sizeGuide.node` 读取 `SizeGuide` 标题与已渲染正文，仅详情查询加载指南。没有关联、正文为空或指南未发布时隐藏 Size Guide 按钮。列表查询不加载尺码表。
 
@@ -410,6 +455,8 @@ node dist/server/entry.mjs
 ## 验证
 
 `npm run build` 验证 Astro 构建。`npm run verify:integration` 使用 Playwright 和已安装的 Microsoft Edge 进行端到端验证，Playwright 已列入开发依赖。
+
+构建后执行 `node scripts/verify-locale-routing.mjs`，分别在开发模式和生产模式启动独立进程，将 `/fr/about-us` 和 `/fr/` 作为冷启动首次请求，验证 HTTP 状态、HTML 语言、语言 Cookie、冲突偏好处理、刷新、语言切换及查询参数和锚点保留，同时检查未知页面、未知前缀的 404 与静态资源。测试使用临时模拟 GraphQL 后台和 Edge，不写入真实后台。
 
 `node scripts/verify-skeletons.mjs` 在桌面和手机尺寸下拦截并延迟接口，验证账户各页、购物车页面和抽屉、评价摘要与提问按钮的骨架，以及成功、空数据、失败、重试和减少动态效果状态，截图保存到 `.astro/skeleton-*.png`。随后使用真实后端执行账户、购物车和评价的只读冒烟检查。提问提交使用模拟接口，整个脚本不写入后台数据或发送邮件。
 

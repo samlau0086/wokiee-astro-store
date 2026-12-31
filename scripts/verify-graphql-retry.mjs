@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
+import { mock } from 'node:test';
 import { requestGraphql } from '../src/lib/graphql-request.ts';
 
 let mode = '';
@@ -8,6 +9,9 @@ let calls = 0;
 const backend = createServer(async (request, response) => {
   for await (const chunk of request) { /* 消耗本次测试请求体。 */ }
   calls++;
+  if (mode === 'timeout' || (mode === 'timeout-recover' && calls === 1)) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
   if (mode === 'reset' && calls === 1) return request.socket.destroy();
   if (mode === 'unavailable' || (mode === 'recover' && calls === 1)) {
     response.writeHead(503);
@@ -45,7 +49,20 @@ try {
   assert.ok(result.errors);
   assert.equal(calls, 1);
   console.log('PASS GraphQL 业务错误不触发网络重试');
+  const originalTimeout = AbortSignal.timeout;
+  mock.method(AbortSignal, 'timeout', () => originalTimeout(80));
+  mode = 'timeout-recover';
+  calls = 0;
+  assert.equal((await requestGraphql(endpoint, headers, '{}', true)).result.data.ok, true);
+  assert.equal(calls, 2);
+  console.log('PASS 超时后公开查询重试一次并恢复');
+  mode = 'timeout';
+  calls = 0;
+  await assert.rejects(requestGraphql(endpoint, headers, '{}', true), { name: 'TimeoutError' });
+  assert.equal(calls, 2);
+  console.log('PASS 持续超时限制为两次请求');
 } finally {
+  mock.restoreAll();
   backend.closeAllConnections();
   await new Promise((resolve) => backend.close(resolve));
 }

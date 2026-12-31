@@ -2,23 +2,55 @@ const form = document.querySelector<HTMLFormElement>('[data-blog-comment-form]')
 const share = document.querySelector<HTMLButtonElement>('[data-blog-share]');
 const shareStatus = document.querySelector<HTMLElement>('[data-blog-share-status]');
 
+async function copyArticleUrl(value: string) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return;
+    } catch {
+      // Clipboard API 失败时继续尝试传统复制方式。
+    }
+  }
+
+  const input = document.createElement('textarea');
+  input.value = value;
+  input.setAttribute('readonly', '');
+  input.style.position = 'fixed';
+  input.style.top = '0';
+  input.style.left = '-9999px';
+  document.body.append(input);
+  let copied = false;
+  try {
+    input.select();
+    input.setSelectionRange(0, input.value.length);
+    copied = document.execCommand('copy');
+  } finally {
+    input.remove();
+  }
+  if (!copied) throw new Error('Copy command failed');
+}
+
 share?.addEventListener('click', async () => {
   const url = new URL(location.href);
   url.search = '';
   url.hash = '';
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: document.title, url: url.href });
-      return;
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-    }
-  }
+  share.disabled = true;
+  if (shareStatus) shareStatus.textContent = '';
   try {
-    await navigator.clipboard.writeText(url.href);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url: url.href });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+      }
+    }
+    await copyArticleUrl(url.href);
     if (shareStatus) shareStatus.textContent = 'Link copied.';
   } catch {
     if (shareStatus) shareStatus.textContent = 'Could not share this article. Please copy the address from your browser.';
+  } finally {
+    share.disabled = false;
   }
 });
 

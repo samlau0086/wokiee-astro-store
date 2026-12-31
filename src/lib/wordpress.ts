@@ -1,6 +1,7 @@
 import type { AstroCookies } from 'astro';
 import { requestGraphql } from './graphql-request';
-import type { RequestLocale } from './i18n';
+import { cachedContent } from './content-cache';
+import { languages, type RequestLocale } from './i18n';
 
 const endpoint = process.env.WORDPRESS_GRAPHQL_URL || import.meta.env.WORDPRESS_GRAPHQL_URL;
 const sessionCookie = 'wokiee_session';
@@ -10,6 +11,8 @@ export async function graphql<T>(
   variables: Record<string, unknown> = {},
   cookies?: AstroCookies,
   retryPublicRead = false,
+  cachePublicContent = false,
+  locale?: RequestLocale,
 ): Promise<T> {
   if (!endpoint) throw new Error('Configure WORDPRESS_GRAPHQL_URL.');
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -17,30 +20,55 @@ export async function graphql<T>(
   if (session) headers['woocommerce-session'] = `Session ${session}`;
   const auth = cookies?.get('wokiee_auth')?.value;
   if (auth) headers['x-wokiee-auth'] = auth;
-  const currency = cookies?.get('wcml_client_currency')?.value;
-  const language = cookies?.get('wp-wpml_current_language')?.value;
+  const currency = cookies?.get('wcml_client_currency')?.value || locale?.currency;
+  const language = cookies?.get('wp-wpml_current_language')?.value
+    || (locale && languages.find((item) => item.code === locale.language)?.wpmlCode);
   const cookieParts = [
     currency ? `wcml_client_currency=${encodeURIComponent(currency)}` : '',
     language ? `wp-wpml_current_language=${encodeURIComponent(language)}` : '',
   ].filter(Boolean);
   if (cookieParts.length) headers.Cookie = cookieParts.join('; ');
-  const { response, result } = await requestGraphql(
-    endpoint, headers, JSON.stringify({ query, variables }),
-    retryPublicRead && !cookies && /^\s*query\b/.test(query),
-  );
-  const token = response.headers.get('woocommerce-session');
-  if (token && cookies) {
-    cookies.set(sessionCookie, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: import.meta.env.PROD,
-      path: '/',
-      maxAge: 60 * 60 * 48,
-    });
+  const publicQuery = cachePublicContent && !cookies
+    && /^\s*query\s+(BlogList|BlogArticle|CategoryInfo|Catalog|Product|MoreVariations|ProductStock)\b/.test(query);
+  const stockQuery = /^\s*query\s+ProductStock\b/.test(query);
+  if (publicQuery && /^\s*query\s+(CategoryInfo|Catalog|Product|MoreVariations|ProductStock)\b/.test(query)) {
+    headers['x-wokiee-public-cache'] = '1';
   }
-  if (result.errors?.length) throw new Error(result.errors.map((error: { message: string }) => error.message).join('\n'));
-  if (!result.data) throw new Error('WordPress returned no data.');
-  return result.data as T;
+  const body = JSON.stringify({ query, variables });
+  const load = async () => {
+    const { response, result } = await requestGraphql(
+      endpoint, headers, body,
+      retryPublicRead && !cookies && /^\s*query\b/.test(query),
+    );
+    const token = response.headers.get('woocommerce-session');
+    if (token && cookies) {
+      cookies.set(sessionCookie, token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: import.meta.env.PROD,
+        path: '/',
+        maxAge: 60 * 60 * 48,
+      });
+    }
+    if (result.errors?.length) throw new Error(result.errors.map((error: { message: string }) => error.message).join('\n'));
+    if (!result.data) throw new Error('WordPress returned no data.');
+    if (stockQuery && !Object.entries(variables).every(([name, id]) => {
+      const field = `stock${name.slice(2)}`;
+      if (!Object.hasOwn(result.data, field)) return false;
+      const node = result.data[field];
+      if (node === null) return true;
+      if (!node || Buffer.from(`post:${node.databaseId}`).toString('base64') !== id) return false;
+      return ['ExternalProduct', 'GroupProduct'].includes(node.__typename)
+        || ['IN_STOCK', 'OUT_OF_STOCK', 'ON_BACKORDER'].includes(node.stockStatus);
+    })) {
+      throw new Error('WordPress returned incomplete stock data.');
+    }
+    return result.data as T;
+  };
+  if (publicQuery) {
+    return cachedContent(JSON.stringify({ endpoint, body, context: cookieParts }), load, stockQuery ? 'stock' : 'content');
+  }
+  return load();
 }
 
 export interface Product {
@@ -74,21 +102,62 @@ export interface Variation {
   images?: { sourceUrl: string; thumbnailUrl?: string; altText?: string }[];
 }
 
-const variationFields = `databaseId price(format: RAW) stockStatus stockQuantity manageStock attributes { nodes { name value } }`;
+const variationFields = `databaseId price(format: RAW) attributes { nodes { name value } }`;
 const variationImageFields = `images: storefrontGallery { sourceUrl thumbnailUrl altText }`;
 const productFields = (variationImages = '') => `
   __typename databaseId slug name description
   image { sourceUrl altText }
   galleryImages { nodes { sourceUrl } }
-  ... on SimpleProduct { sku price(format: RAW) regularPrice(format: RAW) stockStatus stockQuantity manageStock attributes { nodes { name options variation } } }
+  ... on SimpleProduct { sku price(format: RAW) regularPrice(format: RAW) attributes { nodes { name options variation } } }
   ... on VariableProduct {
     sku
-    price(format: RAW) regularPrice(format: RAW) stockStatus stockQuantity manageStock
+    price(format: RAW) regularPrice(format: RAW)
     attributes { nodes { name options variation } }
     variations(first: 100) { nodes { ${variationFields} ${variationImages} } pageInfo { hasNextPage endCursor } }
   }
   ... on ExternalProduct { price(format: RAW) regularPrice(format: RAW) externalUrl }
 `;
+
+type StockNode = Pick<Product, 'databaseId' | 'stockStatus' | 'stockQuantity' | 'manageStock'>;
+const stockFragments = `
+  __typename
+  ... on SimpleProduct { databaseId stockStatus stockQuantity manageStock }
+  ... on VariableProduct { databaseId stockStatus stockQuantity manageStock }
+  ... on ProductVariation { databaseId stockStatus stockQuantity manageStock }
+  ... on ExternalProduct { databaseId }
+  ... on GroupProduct { databaseId }
+`;
+
+async function applyProductStock(products: Product[], locale?: RequestLocale) {
+  const ids = [...new Set(products.flatMap((product) => [
+    product.databaseId, ...(product.variations?.nodes.map((variation) => variation.databaseId) || []),
+  ]))].sort((a, b) => a - b);
+  const stock = new Map<number, StockNode>();
+  // 分批读取独立节点，覆盖商品和超过首批分页的变体。
+  for (let offset = 0; offset < ids.length; offset += 50) {
+    const batch = ids.slice(offset, offset + 50);
+    const variables = Object.fromEntries(batch.map((id, index) => [
+      `id${index}`, Buffer.from(`post:${id}`).toString('base64'),
+    ]));
+    const parameters = batch.map((_, index) => `$id${index}: ID!`).join(', ');
+    const fields = batch.map((_, index) => `stock${index}: node(id: $id${index}) { ${stockFragments} }`).join('\n');
+    const result = await graphql<Record<string, StockNode | null>>(
+      `query ProductStock(${parameters}) { ${fields} }`, variables, undefined, true, true, locale,
+    );
+    for (const node of Object.values(result)) {
+      if (node) stock.set(node.databaseId, node);
+    }
+  }
+  return products.filter((product) => stock.has(product.databaseId)).map((product) => {
+    Object.assign(product, stock.get(product.databaseId));
+    if (product.variations) {
+      product.variations.nodes = product.variations.nodes
+        .filter((variation) => stock.has(variation.databaseId))
+        .map((variation) => Object.assign(variation, stock.get(variation.databaseId)));
+    }
+    return product;
+  });
+}
 
 export interface Category {
   databaseId: number;
@@ -110,7 +179,7 @@ export async function getCategoryCatalog(slug?: string, locale?: RequestLocale) 
       categoryFaq { items { question answer } }
     }
     productCategories(first: 100, where: { hideEmpty: false }) { nodes { databaseId name slug count image { sourceUrl altText } } }
-  }`, { slug }, undefined, true) : null;
+  }`, { slug }, undefined, true, true, locale) : null;
   if (result && !result.productCategory) return null;
   let catalog = await getCatalog('', result?.productCategory?.databaseId, undefined, locale);
   const categories = result?.productCategories.nodes || catalog.productCategories.nodes;
@@ -128,7 +197,7 @@ export async function getCategoryCatalog(slug?: string, locale?: RequestLocale) 
 }
 
 export async function getCatalog(search = '', category?: number, after?: string, locale?: RequestLocale) {
-  return graphql<{
+  const result = await graphql<{
     products: { nodes: Product[]; pageInfo: { hasNextPage: boolean; endCursor: string } };
     productCategories: { nodes: Category[] };
     storefrontCurrency: string;
@@ -140,7 +209,9 @@ export async function getCatalog(search = '', category?: number, after?: string,
       nodes { databaseId name slug count image { sourceUrl } }
     }
     storefrontCurrency
-  }`, { search, category, after }, undefined, true);
+  }`, { search, category, after }, undefined, true, true, locale);
+  result.products.nodes = await applyProductStock(result.products.nodes, locale);
+  return result;
 }
 
 export async function getProduct(slug: string, locale?: RequestLocale) {
@@ -158,6 +229,7 @@ export async function getProduct(slug: string, locale?: RequestLocale) {
       storefrontCurrency
     }`,
     { slugs: [slug] },
+    undefined, true, true, locale,
   );
   const data = { product: result.products.nodes[0] || null, storefrontCurrency: result.storefrontCurrency };
   // 变体必须完整加载，避免超过首批数量的规格无法购买。
@@ -168,10 +240,15 @@ export async function getProduct(slug: string, locale?: RequestLocale) {
           variations(first: 100, after: $after) { nodes { ${variationFields} ${variationImageFields} } pageInfo { hasNextPage endCursor } }
         }
       }
-      }`, { slug, after: data.product.variations.pageInfo.endCursor });
+      }`, { slug, after: data.product.variations.pageInfo.endCursor }, undefined, true, true, locale);
+    if (!next.product?.variations) {
+      data.product = null;
+      break;
+    }
     data.product.variations.nodes.push(...next.product.variations!.nodes);
     data.product.variations.pageInfo = next.product.variations!.pageInfo;
   }
+  if (data.product) data.product = (await applyProductStock([data.product], locale))[0] || null;
   return data;
 }
 

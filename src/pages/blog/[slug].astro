@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import BlogMeta from '../../components/BlogMeta.astro';
 import BlogRecommendations from '../../components/BlogRecommendations.astro';
-import { getBlogPost, getBlogComments, blogText, blogDate, type BlogComments } from '../../lib/blog';
+import { getBlogPost, getBlogComments, blogText, blogDate, blogLanguageHref, blogAlternates, type BlogComments } from '../../lib/blog';
 import { getRequestLocale } from '../../lib/i18n';
 import '../../styles/blog.css';
 
@@ -13,6 +13,9 @@ let result: Awaited<ReturnType<typeof getBlogPost>> | undefined;
 try { result = await getBlogPost(Astro.params.slug || '', locale); }
 catch (error) { console.error('Blog article failed', error); Astro.response.status = 503; }
 const post = result?.post?.status === 'publish' ? result.post : null;
+if (post && post.slug !== Astro.params.slug) {
+  return Astro.redirect(`${blogLanguageHref(post, locale.language)}${Astro.url.search}`, 302);
+}
 let comments: BlogComments | undefined;
 let commentsUnavailable = false;
 const commentPage = Math.max(1, Math.floor(Number(Astro.url.searchParams.get('cpage')) || 1));
@@ -26,6 +29,9 @@ const recommendations = (result?.popular.nodes || []).filter((item) => item.data
 ---
 <BaseLayout title={`${title} — Wokiee`}>
   <Fragment slot="head">
+    {post && blogAlternates(post).map((alternate) =>
+      <link rel="alternate" hreflang={alternate.language} href={alternate.href} data-blog-translation />
+    )}
     <meta name="description" content={post ? blogText(post.excerpt).slice(0, 180) : title} />
     {post && <Fragment>
       <meta property="og:type" content="article" />

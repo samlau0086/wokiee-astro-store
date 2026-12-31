@@ -1,11 +1,11 @@
 import type { AstroCookies } from 'astro';
 
 export const languages = [
-  { code: 'en', name: 'English', locale: 'en-US' },
-  { code: 'it', name: 'Italiano', locale: 'it-IT' },
-  { code: 'fr', name: 'Français', locale: 'fr-FR' },
-  { code: 'de', name: 'Deutsch', locale: 'de-DE' },
-  { code: 'ar', name: 'العربية', locale: 'ar' },
+  { code: 'en', name: 'English', locale: 'en-US', wpmlCode: 'en-us' },
+  { code: 'it', name: 'Italiano', locale: 'it-IT', wpmlCode: 'it' },
+  { code: 'fr', name: 'Français', locale: 'fr-FR', wpmlCode: 'fr' },
+  { code: 'de', name: 'Deutsch', locale: 'de-DE', wpmlCode: 'de' },
+  { code: 'ar', name: 'العربية', locale: 'ar', wpmlCode: 'ar' },
 ] as const;
 
 export const countries = [

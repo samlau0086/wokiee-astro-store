@@ -1,0 +1,5 @@
+---
+// 受支持的语言由 middleware 重写，此入口确保 Node adapter 匹配常规路由并发送 Cookie。
+// 其他前缀进入标准 404 页面。
+return Astro.rewrite('/404');
+---
