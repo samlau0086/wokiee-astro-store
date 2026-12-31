@@ -9,6 +9,7 @@ import SearchPopup from '../components/SearchPopup.astro';
 import ProductCardDialog from '../components/ProductCardDialog.astro';
 import NewsletterPopup from '../components/NewsletterPopup.astro';
 import MobileBottomNav from '../components/MobileBottomNav.astro';
+import { getRequestLocale } from '../lib/i18n';
 
 interface Props {
   title?: string;
@@ -16,10 +17,11 @@ interface Props {
 const { title = 'Wokiee — All-in-One E-Commerce Store' } = Astro.props;
 const isCheckout = Astro.url.pathname === '/checkout';
 const isAccountPage = Astro.url.pathname === '/account' || Astro.url.pathname.startsWith('/account/') || Astro.url.pathname === '/order-tracking';
+const locale = getRequestLocale(Astro.url, Astro.cookies);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale.language}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -47,6 +49,7 @@ const isAccountPage = Astro.url.pathname === '/account' || Astro.url.pathname.st
       import '../scripts/storefront';
       import '../scripts/product-cards';
       import '../scripts/account';
+      import '../scripts/i18n';
     </script>
 
     <script is:inline>

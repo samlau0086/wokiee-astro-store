@@ -3,9 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
 import TrustBadges from '../components/TrustBadges.astro';
 import { getCatalog } from '../lib/wordpress';
+import { getRequestLocale } from '../lib/i18n';
+const locale = getRequestLocale(Astro.url, Astro.cookies);
 let catalog;
 let error = '';
-try { catalog = await getCatalog(); }
+try { catalog = await getCatalog('', undefined, undefined, locale); }
 catch { error = 'Products are temporarily unavailable. Please try again.'; Astro.response.status = 503; }
 ---
 

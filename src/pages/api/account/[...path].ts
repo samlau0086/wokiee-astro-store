@@ -33,7 +33,7 @@ export const ALL: APIRoute = async ({ request, url, cookies, params, clientAddre
     if (auth && !publicAction) outgoing['x-wokiee-auth'] = auth;
     const body = request.method === 'POST' ? await request.text() : undefined;
     if (body && body.length > 16000) return reply({ message: 'Request is too large.' }, 413);
-    const response = await fetch(target, { method: request.method, headers: outgoing, body, cache: 'no-store', signal: AbortSignal.timeout(20000) });
+    const response = await fetch(target, { method: request.method, headers: outgoing, body, cache: 'no-store', signal: AbortSignal.timeout(30000) });
     const data = await response.json();
     if (response.status === 401 && !publicAction) {
       cookies.delete('wokiee_auth', { path: '/' });

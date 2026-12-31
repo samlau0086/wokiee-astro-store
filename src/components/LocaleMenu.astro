@@ -1,38 +1,26 @@
 ---
 import { ChevronDown } from '@lucide/astro';
 import '../styles/locale.css';
+import { countries, languages, getRequestLocale } from '../lib/i18n';
 const flags = import.meta.glob('/node_modules/flag-icons/flags/4x3/{us,fr,de,it,es}.svg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const countries = [
-  { code: 'FR', name: 'France', currency: 'EUR €' },
-  { code: 'DE', name: 'Germany', currency: 'EUR €' },
-  { code: 'IT', name: 'Italy', currency: 'EUR €' },
-  { code: 'ES', name: 'Spain', currency: 'EUR €' },
-  { code: 'US', name: 'United States', currency: 'USD $' },
-];
-const languages = [
-  { code: 'en', name: 'English' },
-  { code: 'it', name: 'Italiano' },
-  { code: 'fr', name: 'Français' },
-  { code: 'de', name: 'Deutsch' },
-  { code: 'ar', name: 'العربية' },
-];
+const current = getRequestLocale(Astro.url, Astro.cookies);
 ---
 <div class="locale-controls">
   <details class="locale-menu" data-locale-menu="country">
     <summary aria-label="Country and currency preference">
-      <img data-country-flag src={flags['/node_modules/flag-icons/flags/4x3/us.svg']} alt="" width="20" height="20" />
-      <span data-country-label>United States (USD $)</span><ChevronDown size={12} />
+      <img data-country-flag src={flags[`/node_modules/flag-icons/flags/4x3/${current.currency === 'EUR' ? 'fr' : 'us'}.svg`]} alt="" width="20" height="20" />
+      <span data-country-label>{current.currency === 'EUR' ? 'France (EUR €)' : 'United States (USD $)'}</span><ChevronDown size={12} />
     </summary>
     <div class="locale-options">
-      {countries.map((country) => <button type="button" data-country={country.code} data-label={`${country.name} (${country.currency})`} data-flag={flags[`/node_modules/flag-icons/flags/4x3/${country.code.toLowerCase()}.svg`]} aria-pressed={country.code === 'US' ? 'true' : 'false'}>{country.name} ({country.currency})</button>)}
-      <p>Regional preference only. Prices and checkout use the store currency.</p>
+      {countries.map((country) => <button type="button" data-country={country.code} data-currency={country.currency} data-label={`${country.name} (${country.label})`} data-flag={flags[`/node_modules/flag-icons/flags/4x3/${country.code.toLowerCase()}.svg`]} aria-pressed={country.currency === current.currency ? 'true' : 'false'}>{country.name} ({country.label})</button>)}
+      <p>Prices and checkout use the selected currency.</p>
     </div>
   </details>
   <details class="locale-menu" data-locale-menu="language">
-    <summary aria-label="Language preference"><span data-language-label>English</span><ChevronDown size={12} /></summary>
+    <summary aria-label="Language preference"><span data-language-label>{languages.find((language) => language.code === current.language)?.name || 'English'}</span><ChevronDown size={12} /></summary>
     <div class="locale-options">
-      {languages.map((language) => <button type="button" data-language={language.code} lang={language.code} aria-pressed={language.code === 'en' ? 'true' : 'false'}>{language.name}</button>)}
-      <p>Language preference is saved. Store content is currently available in English.</p>
+      {languages.map((language) => <button type="button" data-language={language.code} lang={language.code} aria-pressed={language.code === current.language ? 'true' : 'false'}>{language.name}</button>)}
+      <p>Product and article content follows the selected WPML language.</p>
     </div>
   </details>
 </div>

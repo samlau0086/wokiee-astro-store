@@ -1,12 +1,14 @@
 ---
 import CollectionPage from '../../components/CollectionPage.astro';
 import { getCategoryCatalog } from '../../lib/wordpress';
+import { getRequestLocale } from '../../lib/i18n';
+const locale = getRequestLocale(Astro.url, Astro.cookies);
 
 const slug = Astro.params.slug!;
 let catalog: Awaited<ReturnType<typeof getCategoryCatalog>> = null;
 let error = '';
 try {
-  catalog = await getCategoryCatalog(slug);
+  catalog = await getCategoryCatalog(slug, locale);
   if (!catalog) Astro.response.status = 404;
 } catch (cause) {
   console.error('Collection request failed', { slug, cause });

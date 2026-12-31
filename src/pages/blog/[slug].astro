@@ -5,10 +5,12 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import BlogMeta from '../../components/BlogMeta.astro';
 import BlogRecommendations from '../../components/BlogRecommendations.astro';
 import { getBlogPost, getBlogComments, blogText, blogDate, type BlogComments } from '../../lib/blog';
+import { getRequestLocale } from '../../lib/i18n';
 import '../../styles/blog.css';
 
+const locale = getRequestLocale(Astro.url, Astro.cookies);
 let result: Awaited<ReturnType<typeof getBlogPost>> | undefined;
-try { result = await getBlogPost(Astro.params.slug || ''); }
+try { result = await getBlogPost(Astro.params.slug || '', locale); }
 catch (error) { console.error('Blog article failed', error); Astro.response.status = 503; }
 const post = result?.post?.status === 'publish' ? result.post : null;
 let comments: BlogComments | undefined;

@@ -8,9 +8,11 @@ import ProductQuestion from '../../components/ProductQuestion.astro';
 import ProductReviews from '../../components/ProductReviews.astro';
 import { Star, Layers, HandHeart, Truck, PackageCheck, ShieldCheck, Shirt, Ruler, Leaf, Info, ChevronLeft, ChevronRight, ShoppingBag, Flame } from '@lucide/astro';
 import { getProduct, getCatalog, money, type Product } from '../../lib/wordpress';
+import { getRequestLocale } from '../../lib/i18n';
+const locale = getRequestLocale(Astro.url, Astro.cookies);
 let data;
 let error = '';
-try { data = await getProduct(Astro.params.slug!); }
+try { data = await getProduct(Astro.params.slug!, locale); }
 catch (cause) {
   console.error('Product query failed', cause);
   error = 'This product is temporarily unavailable. Please try again.';
@@ -23,7 +25,7 @@ const canAdd = product && ['SimpleProduct', 'VariableProduct'].includes(product.
 const supportsLowStock = product && ['SimpleProduct', 'VariableProduct'].includes(product.__typename);
 let recommendations: Product[] = [];
 if (product) {
-  try { recommendations = (await getCatalog()).products.nodes.filter((item) => item.databaseId !== product.databaseId).slice(0, 4); }
+  try { recommendations = (await getCatalog('', undefined, undefined, locale)).products.nodes.filter((item) => item.databaseId !== product.databaseId).slice(0, 4); }
   catch { /* 推荐商品加载失败时仍可浏览和购买当前商品。 */ }
 }
 const variationAttributes = product?.attributes?.nodes.filter((attribute) => attribute.variation) || [];

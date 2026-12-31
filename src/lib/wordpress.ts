@@ -1,5 +1,6 @@
 import type { AstroCookies } from 'astro';
 import { requestGraphql } from './graphql-request';
+import type { RequestLocale } from './i18n';
 
 const endpoint = process.env.WORDPRESS_GRAPHQL_URL || import.meta.env.WORDPRESS_GRAPHQL_URL;
 const sessionCookie = 'wokiee_session';
@@ -16,6 +17,13 @@ export async function graphql<T>(
   if (session) headers['woocommerce-session'] = `Session ${session}`;
   const auth = cookies?.get('wokiee_auth')?.value;
   if (auth) headers['x-wokiee-auth'] = auth;
+  const currency = cookies?.get('wcml_client_currency')?.value;
+  const language = cookies?.get('wp-wpml_current_language')?.value;
+  const cookieParts = [
+    currency ? `wcml_client_currency=${encodeURIComponent(currency)}` : '',
+    language ? `wp-wpml_current_language=${encodeURIComponent(language)}` : '',
+  ].filter(Boolean);
+  if (cookieParts.length) headers.Cookie = cookieParts.join('; ');
   const { response, result } = await requestGraphql(
     endpoint, headers, JSON.stringify({ query, variables }),
     retryPublicRead && !cookies && /^\s*query\b/.test(query),
@@ -92,7 +100,7 @@ export interface Category {
   categoryFaq?: { items?: { question?: string | null; answer?: string | null }[] | null } | null;
 }
 
-export async function getCategoryCatalog(slug?: string) {
+export async function getCategoryCatalog(slug?: string, locale?: RequestLocale) {
   const result = slug ? await graphql<{
     productCategory: Category | null;
     productCategories: { nodes: Category[] };
@@ -104,22 +112,22 @@ export async function getCategoryCatalog(slug?: string) {
     productCategories(first: 100, where: { hideEmpty: false }) { nodes { databaseId name slug count image { sourceUrl altText } } }
   }`, { slug }, undefined, true) : null;
   if (result && !result.productCategory) return null;
-  let catalog = await getCatalog('', result?.productCategory?.databaseId);
+  let catalog = await getCatalog('', result?.productCategory?.databaseId, undefined, locale);
   const categories = result?.productCategories.nodes || catalog.productCategories.nodes;
   const products = [...catalog.products.nodes];
   while (catalog.products.pageInfo.hasNextPage) {
-    catalog = await getCatalog('', result?.productCategory?.databaseId, catalog.products.pageInfo.endCursor);
+    catalog = await getCatalog('', result?.productCategory?.databaseId, catalog.products.pageInfo.endCursor, locale);
     products.push(...catalog.products.nodes);
   }
   for (const product of products) {
     if (product.variations?.pageInfo.hasNextPage) {
-      product.variations = (await getProduct(product.slug)).product?.variations;
+      product.variations = (await getProduct(product.slug, locale)).product?.variations;
     }
   }
   return { category: result?.productCategory || null, categories, products, currency: catalog.storefrontCurrency };
 }
 
-export async function getCatalog(search = '', category?: number, after?: string) {
+export async function getCatalog(search = '', category?: number, after?: string, locale?: RequestLocale) {
   return graphql<{
     products: { nodes: Product[]; pageInfo: { hasNextPage: boolean; endCursor: string } };
     productCategories: { nodes: Category[] };
@@ -135,7 +143,7 @@ export async function getCatalog(search = '', category?: number, after?: string)
   }`, { search, category, after }, undefined, true);
 }
 
-export async function getProduct(slug: string) {
+export async function getProduct(slug: string, locale?: RequestLocale) {
   const result = await graphql<{ products: { nodes: Product[] }; storefrontCurrency: string }>(
     `query Product($slugs: [String]) {
       products(first: 1, where: { slugIn: $slugs }) { nodes {
@@ -160,7 +168,7 @@ export async function getProduct(slug: string) {
           variations(first: 100, after: $after) { nodes { ${variationFields} ${variationImageFields} } pageInfo { hasNextPage endCursor } }
         }
       }
-    }`, { slug, after: data.product.variations.pageInfo.endCursor });
+      }`, { slug, after: data.product.variations.pageInfo.endCursor });
     data.product.variations.nodes.push(...next.product.variations!.nodes);
     data.product.variations.pageInfo = next.product.variations!.pageInfo;
   }

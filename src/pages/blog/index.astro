@@ -5,13 +5,15 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import BlogMeta from '../../components/BlogMeta.astro';
 import BlogRecommendations from '../../components/BlogRecommendations.astro';
 import { getBlogList, blogHref, blogText } from '../../lib/blog';
+import { getRequestLocale } from '../../lib/i18n';
+const locale = getRequestLocale(Astro.url, Astro.cookies);
 import '../../styles/blog.css';
 
 const after = Astro.url.searchParams.get('after') || undefined;
 const before = after ? undefined : Astro.url.searchParams.get('before') || undefined;
 const category = Astro.url.searchParams.get('category') || undefined;
 let result: Awaited<ReturnType<typeof getBlogList>> | undefined;
-try { result = await getBlogList(after, before, category); }
+try { result = await getBlogList(after, before, category, locale); }
 catch (error) { console.error('Blog list failed', error); Astro.response.status = 503; }
 const pageInfo = result?.posts.pageInfo;
 const heading = category && result?.posts.nodes[0]

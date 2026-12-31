@@ -1,4 +1,5 @@
 import { graphql } from './wordpress';
+import type { RequestLocale } from './i18n';
 
 export interface BlogPost {
   databaseId: number;
@@ -44,7 +45,7 @@ const fields = `
   tags { nodes { name slug } }
 `;
 
-export async function getBlogList(after?: string, before?: string, category?: string) {
+export async function getBlogList(after?: string, before?: string, category?: string, locale?: RequestLocale) {
   return graphql<{ posts: BlogConnection; popular: { nodes: BlogPost[] } }>(`
     query BlogList($first: Int, $last: Int, $after: String, $before: String, $category: String) {
       posts(first: $first, last: $last, after: $after, before: $before,
@@ -58,7 +59,7 @@ export async function getBlogList(after?: string, before?: string, category?: st
     }`, { first: before ? undefined : 5, last: before ? 5 : undefined, after, before, category });
 }
 
-export async function getBlogPost(slug: string) {
+export async function getBlogPost(slug: string, locale?: RequestLocale) {
   const result = await graphql<{ posts: { nodes: BlogPost[] }; popular: { nodes: BlogPost[] } }>(`
     query BlogArticle($slug: String!) {
       posts(first: 1, where: { name: $slug, status: PUBLISH, hasPassword: false }) { nodes { ${fields} content status } }

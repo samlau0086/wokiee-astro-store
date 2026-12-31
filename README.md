@@ -2,6 +2,14 @@
 
 使用 Astro 4、Tailwind CSS、WordPress、WooCommerce 和 WPGraphQL 的店面。
 
+## 多语言与多币种
+
+前端支持 English、Italiano、Français、Deutsch 和 العربية。语言菜单会把当前语言保存到 `wokiee-language` Cookie，并将 `lang` 变量传给 WPML GraphQL。商品、Product Category、文章及文章分类查询都会按当前语言读取对应翻译，未由 WordPress 管理的界面文字使用前端语言包同步切换。
+
+非英语语言使用路径前缀，例如法语页面为 `/fr/`、`/fr/shop`、`/fr/product-category/{slug}`。英文保留根路径。服务端 middleware 会移除前缀后复用现有 Astro 页面，浏览器中的站内链接会自动保留当前语言前缀。
+
+国家菜单会把 WPML WooCommerce Multilingual 使用的 `wcml_client_currency` Cookie 设置为对应币种。目前提供 USD 和 EUR 选项，商品目录、购物车和结账沿用 WooCommerce/WPML 返回的金额和币种。部署站点需要启用 WPML Multilingual CMS、WooCommerce Multilingual、WPML String Translation、WPML GraphQL 及其依赖，并在 WPML 后台配置可用语言和币种。
+
 ## 本地运行
 
 ```powershell
