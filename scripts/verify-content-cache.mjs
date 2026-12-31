@@ -78,8 +78,8 @@ try {
   console.log('PASS 文件命中、12 个并发请求合并、返回值独立、跨进程持久化');
 
   const entry = JSON.parse(await readFile(path, 'utf8'));
-  assert.equal(entry.expiresAt - entry.savedAt, 3600000);
-  console.log('PASS 默认缓存有效期为 60 分钟');
+  assert.equal(entry.expiresAt - entry.savedAt, 86400000);
+  console.log('PASS 默认内容缓存有效期为 24 小时');
   let stockCalls = 0;
   const stockLoad = async () => ({ quantity: ++stockCalls });
   await cachedContent('stock-default', stockLoad, 'stock');
@@ -110,7 +110,7 @@ try {
   await cachedContent('parallel', load);
   await cachedContent('parallel', load);
   assert.equal(calls, 6);
-  process.env.CONTENT_CACHE_TTL_SECONDS = '3600';
+  process.env.CONTENT_CACHE_TTL_SECONDS = '86400';
   const beforeFailure = await readdir(directory);
   await assert.rejects(cachedContent('failure', async () => { throw new Error('模拟后端失败'); }));
   assert.deepEqual(await readdir(directory), beforeFailure);
@@ -296,7 +296,7 @@ try {
       const path = join(cacheDirectory, name);
       const entry = JSON.parse(await readFile(path, 'utf8'));
       const isStock = Object.hasOwn(entry.data, 'stock0');
-      assert.equal(entry.expiresAt - entry.savedAt, isStock ? 300000 : 3600000);
+      assert.equal(entry.expiresAt - entry.savedAt, isStock ? 300000 : 86400000);
       if (isStock) {
         await writeFile(path, JSON.stringify({ ...entry, savedAt: entry.savedAt - 300001, expiresAt: entry.expiresAt - 300001 }));
       } else {
@@ -312,7 +312,7 @@ try {
   assert.equal(counts.Product, 2);
   assert.equal(counts.MoreVariations, 1);
   assert.equal(counts.ProductStock, stockBefore + 4);
-  console.log('PASS 商品与 101 个变体分页缓存、库存 5 分钟独立刷新、60 分钟内容文件没有库存');
+  console.log('PASS 商品与 101 个变体分页缓存、库存 5 分钟独立刷新、24 小时内容文件没有库存');
 
   const productsBeforeLocale = counts.Product;
   await card('cached-product', { Cookie: 'wcml_client_currency=EUR' });

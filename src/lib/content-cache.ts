@@ -8,10 +8,10 @@ let nextCleanup = 0;
 
 function settings(kind: 'content' | 'stock') {
   const configuredTtl = process.env.CONTENT_CACHE_TTL_SECONDS ?? import.meta.env?.CONTENT_CACHE_TTL_SECONDS;
-  const ttl = configuredTtl === undefined ? 3600 : Number(configuredTtl);
+  const ttl = configuredTtl === undefined ? 86400 : Number(configuredTtl);
   const configuredStockTtl = process.env.PRODUCT_STOCK_CACHE_TTL_SECONDS ?? import.meta.env?.PRODUCT_STOCK_CACHE_TTL_SECONDS;
   const stockTtl = configuredStockTtl === undefined ? 300 : Number(configuredStockTtl);
-  const contentTtl = Number.isFinite(ttl) && ttl >= 0 ? ttl : 3600;
+  const contentTtl = Number.isFinite(ttl) && ttl >= 0 ? ttl : 86400;
   const seconds = kind === 'stock' && contentTtl !== 0
     ? (Number.isFinite(stockTtl) && stockTtl >= 0 ? stockTtl : 300)
     : contentTtl;

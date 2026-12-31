@@ -86,7 +86,7 @@ WORDPRESS_GRAPHQL_URL=https://store.local/graphql
 
 ## 公开内容文件缓存
 
-`src/lib/content-cache.ts` 将公开查询结果保存为 JSON 文件，默认目录为进程工作目录下的 `.cache/public-content/`。BlogList、BlogArticle、CategoryInfo、Catalog、Product 和 MoreVariations 默认缓存 3600 秒（60 分钟），覆盖博客列表、正文、推荐文章、商品目录、详情、价格、图片、属性、变体资料、尺码指南、商品信息折叠项，以及类目名称、说明、图片、数量和 FAQ。
+`src/lib/content-cache.ts` 将公开查询结果保存为 JSON 文件，默认目录为进程工作目录下的 `.cache/public-content/`。BlogList、BlogArticle、CategoryInfo、Catalog、Product 和 MoreVariations 默认缓存 86400 秒（24 小时），覆盖博客列表、正文、推荐文章、商品目录、详情、价格、图片、属性、变体资料、尺码指南、商品信息折叠项，以及类目名称、说明、图片、数量和 FAQ。
 
 商品和变体的 `stockStatus`、`stockQuantity`、`manageStock` 从商品资料查询中移出，通过独立的 ProductStock 查询按最多 50 个节点分批缓存，默认 300 秒（5 分钟）。读取商品时叠加库存结果，库存到期后只刷新相应库存批次，商品资料继续命中长缓存。详情中的变体分页也使用长缓存，库存覆盖已加载的全部变体。库存查询失败时走页面或接口错误处理，不保存错误结果；已删除或无法公开读取的库存节点返回空值时隐藏对应商品或变体。
 
@@ -96,17 +96,17 @@ WORDPRESS_GRAPHQL_URL=https://store.local/graphql
 
 ```dotenv
 CONTENT_CACHE_DIR=.cache/public-content
-CONTENT_CACHE_TTL_SECONDS=3600
+CONTENT_CACHE_TTL_SECONDS=86400
 PRODUCT_STOCK_CACHE_TTL_SECONDS=300
 ```
 
-将 `CONTENT_CACHE_TTL_SECONDS` 设为 `0` 可关闭全部文件缓存；仅将 `PRODUCT_STOCK_CACHE_TTL_SECONDS` 设为 `0` 可关闭库存文件缓存。更新 WordPress 后，已有缓存将在到期后的首次请求刷新；当前采用 TTL 刷新，后台撤回文章、修改密码保护或更改 FAQ 也需要等待缓存过期。价格和促销信息默认最多等待 60 分钟，库存默认最多等待 5 分钟；最终可售数量和成交金额继续由 WooCommerce 在购物车及结账时校验。紧急更新可在停止服务后删除该专用缓存目录中的 JSON 文件，再启动服务。商品和类目回源依赖上述 MU 插件绕过 WordPress 结果缓存；博客仍受 WordPress 自身缓存策略影响。
+将 `CONTENT_CACHE_TTL_SECONDS` 设为 `0` 可关闭全部文件缓存；仅将 `PRODUCT_STOCK_CACHE_TTL_SECONDS` 设为 `0` 可关闭库存文件缓存。更新 WordPress 后，已有缓存将在到期后的首次请求刷新；当前采用 TTL 刷新，后台撤回文章、修改密码保护或更改 FAQ 也需要等待缓存过期。价格和促销信息默认最多等待 24 小时，库存默认最多等待 5 分钟；最终可售数量和成交金额继续由 WooCommerce 在购物车及结账时校验。紧急更新可在停止服务后删除该专用缓存目录中的 JSON 文件，再启动服务。商品和类目回源依赖上述 MU 插件绕过 WordPress 结果缓存；博客仍受 WordPress 自身缓存策略影响。
 
 缓存通过同目录临时文件和重命名提交，同一 Node 进程的同键并发请求合并回源，每个调用获得独立数据副本。多进程共享目录时可能同时回源，完整文件以最后一次成功写入为准。写入后每分钟至多清理一次，将结果文件保留到最近写入的 1000 份，并清理超过一小时的遗留临时文件。无效、损坏或过期文件触发回源；后端错误直接交给原有错误处理；磁盘写入失败时记录服务端日志并返回本次后端结果。
 
 部署时为 Node 进程提供可写的专用目录，并保持在 Web 静态目录以外。需要跨重启或重新部署保留缓存时，将 `CONTENT_CACHE_DIR` 指向持久卷的绝对路径。每台服务器使用本地目录时，各自按 TTL 刷新。
 
-构建后执行 `node --experimental-strip-types scripts/verify-content-cache.mjs`，验证磁盘命中、跨进程及 Astro 重启持久化、并发合并、数据副本、60 分钟内容与 5 分钟库存、101 个变体及分页、库存独立过期、损坏、关闭缓存、写入失败、语言与币种及分页隔离、库存错误恢复、删除商品隐藏，以及购物车和评论继续回源。测试使用临时目录及模拟 WordPress，结束后清理。`scripts/verify-blog-retry.mjs` 显式关闭文件缓存以验证网络故障场景。
+构建后执行 `node --experimental-strip-types scripts/verify-content-cache.mjs`，验证磁盘命中、跨进程及 Astro 重启持久化、并发合并、数据副本、24 小时内容与 5 分钟库存、101 个变体及分页、库存独立过期、损坏、关闭缓存、写入失败、语言与币种及分页隔离、库存错误恢复、删除商品隐藏，以及购物车和评论继续回源。测试使用临时目录及模拟 WordPress，结束后清理。`scripts/verify-blog-retry.mjs` 显式关闭文件缓存以验证网络故障场景。
 
 ## 数据与购物流程
 
