@@ -2,7 +2,7 @@
 import '../styles/checkout.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import { Check, ChevronDown, LockKeyhole, Pencil, Plus, Trash2, X } from '@lucide/astro';
+import { Check, ChevronDown, CircleAlert, CircleCheck, LockKeyhole, Pencil, Plus, Tag, Trash2, X } from '@lucide/astro';
 ---
 <BaseLayout title="Checkout — Wokiee">
   <section class="site-container checkout-page" data-checkout-app aria-busy="true">
@@ -63,6 +63,22 @@ import { Check, ChevronDown, LockKeyhole, Pencil, Plus, Trash2, X } from '@lucid
       </div>
     </div>
     <div class="checkout-content" data-checkout-content hidden>
+      <div class="checkout-coupon" data-checkout-coupon hidden>
+        <details>
+          <summary><Tag size={19} aria-hidden="true" /><span>Have a coupon?</span><span class="checkout-coupon-toggle">Apply coupon <ChevronDown size={16} aria-hidden="true" /></span></summary>
+          <form class="checkout-coupon-form" data-coupon-checkout-form>
+            <label class="sr-only" for="checkout-coupon-code">Coupon code</label>
+            <input id="checkout-coupon-code" name="code" placeholder="Enter coupon code" autocomplete="off" required />
+            <button type="submit">Apply</button>
+          </form>
+        </details>
+        <div class="checkout-coupon-feedback" data-coupon-feedback role="status" aria-live="polite" hidden>
+          <CircleAlert size={18} class="checkout-coupon-error-icon" aria-hidden="true" />
+          <CircleCheck size={18} class="checkout-coupon-success-icon" aria-hidden="true" />
+          <span data-coupon-feedback-text></span>
+        </div>
+        <div class="checkout-coupon-applied" data-checkout-coupons></div>
+      </div>
       <section class="checkout-panel" data-checkout-panel="0" aria-labelledby="checkout-cart-title">
         <div class="checkout-panel-heading">
           <div><p class="checkout-eyebrow">Step 1 of 4</p><h2 id="checkout-cart-title">Your cart</h2></div>
@@ -127,7 +143,7 @@ import { Check, ChevronDown, LockKeyhole, Pencil, Plus, Trash2, X } from '@lucid
               <span id="checkout-phone-label">Phone number</span>
               <div class="checkout-phone">
                 <div class="checkout-field checkout-phone-country"><span class="sr-only">Phone country code</span><select name="phone_country" aria-label="Phone country code"></select></div>
-                <input name="phone" type="tel" autocomplete="tel-national" aria-labelledby="checkout-phone-label" />
+                <input name="phone" type="tel" autocomplete="tel-national" aria-labelledby="checkout-phone-label" required />
               </div>
             </div>
             <label class="checkout-field"><span>Postal code</span><input name="postcode" autocomplete="shipping postal-code" required /></label>

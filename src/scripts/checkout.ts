@@ -27,6 +27,7 @@ interface ShippingPackage {
   shipping_rates: ShippingRate[];
 }
 interface StoreCart {
+  coupons?: { code: string }[];
   extensions?: {
     wokiee_paypal?: PayPalConfig;
     wokiee_shipping_progress?: { threshold?: number; amount?: number; qualified?: boolean };
@@ -71,6 +72,11 @@ if (app) {
   const steps = [...app.querySelectorAll<HTMLElement>('[data-step-indicator]')];
   const deliveryForm = app.querySelector<HTMLFormElement>('[data-delivery-form]')!;
   const paymentForm = app.querySelector<HTMLFormElement>('[data-payment-form]')!;
+  const couponSection = app.querySelector<HTMLElement>('[data-checkout-coupon]')!;
+  const couponForm = app.querySelector<HTMLFormElement>('[data-coupon-checkout-form]')!;
+  const couponList = app.querySelector<HTMLElement>('[data-checkout-coupons]')!;
+  const couponFeedback = app.querySelector<HTMLElement>('[data-coupon-feedback]')!;
+  const couponFeedbackText = app.querySelector<HTMLElement>('[data-coupon-feedback-text]')!;
   const billingSame = deliveryForm.elements.namedItem('billing_same') as HTMLInputElement;
   const customerNoteField = paymentForm.elements.namedItem('customer_note') as HTMLTextAreaElement;
   const emailInput = deliveryForm.elements.namedItem('email') as HTMLInputElement;
@@ -204,6 +210,7 @@ if (app) {
   }
 
   function renderSteps() {
+    couponSection.hidden = step === 4 || !cart?.items_count;
     steps.forEach((item, index) => {
       item.classList.toggle('is-complete', step > index || step === 4);
       if (step === index) item.setAttribute('aria-current', 'step');
@@ -213,6 +220,90 @@ if (app) {
       panel.hidden = Number(panel.dataset.checkoutPanel) !== step;
     });
   }
+
+  function renderCoupons() {
+    couponList.replaceChildren();
+    for (const coupon of cart.coupons || []) {
+      const item = document.createElement('span');
+      item.className = 'checkout-coupon-item';
+      const code = document.createElement('span');
+      code.textContent = coupon.code;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', `Remove coupon ${coupon.code}`);
+      remove.addEventListener('click', () => void changeCoupon('removeCoupon', coupon.code));
+      item.append(code, remove);
+      couponList.append(item);
+    }
+  }
+
+  async function changeCoupon(action: 'applyCoupon' | 'removeCoupon', code: string) {
+    if (requestBusy) return;
+    const previousPayment = selectedPayment;
+    let refreshReview = false;
+    let message = '';
+    let isError = false;
+    let needsAttention = false;
+    couponFeedback.hidden = true;
+    if (step === 3) paymentMount++;
+    setBusy(true);
+    setStatus('Updating coupon…');
+    try {
+      cart = await api<StoreCart>({ action, code });
+      if (action === 'applyCoupon') couponForm.reset();
+      const shippingValid = !cart.needs_shipping || !!cart.shipping_rates?.length &&
+        cart.shipping_rates.every((shippingPackage) => shippingPackage.shipping_rates.some((rate) => rate.selected));
+      if (!shippingValid) {
+        deliveryPrepared = false;
+        furthestStep = 1;
+        if (step > 1) {
+          navigateStep(1);
+          message = 'Choose an available delivery method to continue.';
+          needsAttention = true;
+        }
+      }
+      renderAll();
+      if (step === 3 && previousPayment !== selectedPayment) {
+        navigateStep(2);
+        message = 'Choose a payment method to continue.';
+        needsAttention = true;
+      } else if (step === 3) {
+        refreshReview = true;
+      }
+      if (!message) message = action === 'applyCoupon' ? 'Coupon applied.' : 'Coupon removed.';
+    } catch (error) {
+      message = error instanceof Error ? error.message : 'Could not update coupon.';
+      isError = true;
+      refreshReview = step === 3;
+    } finally {
+      setBusy(false);
+    }
+    setStatus('');
+    if (refreshReview) await showReview();
+    if (needsAttention) {
+      setStatus(message, true);
+    } else {
+      const decoder = document.createElement('textarea');
+      decoder.innerHTML = message;
+      couponFeedbackText.textContent = decoder.value;
+      couponFeedback.dataset.error = String(isError);
+      couponFeedback.hidden = false;
+    }
+  }
+
+  couponForm.addEventListener('input', () => { couponFeedback.hidden = true; });
+  couponForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = couponForm.elements.namedItem('code') as HTMLInputElement;
+    if (!input.value.trim()) {
+      input.setCustomValidity('Enter a coupon code.');
+      input.reportValidity();
+      input.setCustomValidity('');
+      return;
+    }
+    void changeCoupon('applyCoupon', input.value.trim());
+  });
 
   function navigateStep(next: number, replace = false) {
     paymentMount++;
@@ -814,6 +905,7 @@ if (app) {
   }
 
   function renderAll() {
+    renderCoupons();
     renderItems(app!.querySelector<HTMLElement>('[data-checkout-items]')!);
     renderSummary();
     renderRates();

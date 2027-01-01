@@ -104,6 +104,20 @@ try {
         return;
       }
       const body = route.request().postDataJSON();
+      if (body.action === 'applyCoupon' || body.action === 'removeCoupon') {
+        if (body.code === 'invalid') {
+          await route.fulfill({ status: 400, json: { error: 'Your current cart hasn&#039;t met the conditions set for this coupon.' } });
+          return;
+        }
+        const applied = body.action === 'applyCoupon';
+        liveCart = {
+          ...liveCart,
+          coupons: applied ? [{ code: body.code }] : [],
+          totals: { ...liveCart.totals, total_discount: applied ? '1000' : '0', total_price: applied ? '8700' : '9700' },
+        };
+        await route.fulfill({ json: structuredClone(liveCart) });
+        return;
+      }
       if (body.action === 'updateCustomer') {
         await new Promise((resolve) => setTimeout(resolve, 500));
         liveCart = {
@@ -231,6 +245,15 @@ try {
       await page.getByRole('button', { name: 'Back to cart' }).click();
     }
     await page.locator('[data-checkout-panel="0"]').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('[data-checkout-coupon]').isVisible(), true);
+    await page.locator('.checkout-coupon summary').click();
+    await page.locator('#checkout-coupon-code').fill('save10');
+    await page.locator('[data-coupon-checkout-form] button').click();
+    await page.getByText('Coupon applied.').waitFor();
+    assert.match(await page.locator('[data-checkout-total]').textContent(), /87\.00/);
+    await page.getByRole('button', { name: 'Remove coupon save10' }).click();
+    await page.getByText('Coupon removed.').waitFor();
+    await page.locator('.checkout-coupon summary').click();
     assert.equal(new URL(page.url()).searchParams.get('step'), 'cart');
     assert.equal(await page.locator('[data-checkout-loading]').isVisible(), false);
     assert.equal(await page.locator('.checkout-item').count(), 1);
@@ -275,6 +298,21 @@ try {
     await page.locator('[data-next-step]').click();
     await page.locator('[data-checkout-panel="1"]').waitFor({ state: 'visible' });
     await checkMobileLayout(1);
+    await page.locator('.checkout-coupon summary').click();
+    const couponInput = page.locator('#checkout-coupon-code');
+    await couponInput.fill('invalid');
+    await page.locator('[data-coupon-checkout-form] button').click();
+    await page.getByText("Your current cart hasn't met the conditions set for this coupon.").waitFor();
+    assert.equal(await page.locator('[data-coupon-feedback]').getAttribute('data-error'), 'true');
+    assert.equal(await page.locator('[data-checkout-status]').textContent(), '');
+    await couponInput.fill('save10');
+    await page.locator('[data-coupon-checkout-form] button').click();
+    await page.getByText('Coupon applied.').waitFor();
+    assert.match(await page.locator('[data-checkout-discount]').textContent(), /10\.00/);
+    await page.getByRole('button', { name: 'Remove coupon save10' }).click();
+    await page.getByText('Coupon removed.').waitFor();
+    assert.match(await page.locator('[data-checkout-total]').textContent(), /97\.00/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     const deliveryPanelBox = await page.locator('[data-checkout-panel="1"]').boundingBox();
     if (width > 760) {
       assert.equal(deliveryPanelBox.x, cartPanelBox.x);
@@ -342,6 +380,18 @@ try {
       assert.ok(fieldBoxes.first_name.y < fieldBoxes.last_name.y);
     }
     const countrySearch = delivery.locator('#address-country-search');
+    const requiredMark = (field) => delivery.locator(field).evaluate((input) => {
+      const caption = input.closest('.checkout-field').querySelector(':scope > span:first-child');
+      return getComputedStyle(caption, '::after').content.startsWith('" *"');
+    });
+    for (const field of ['email', 'phone', 'postcode', 'first_name', 'last_name', 'address_1', 'city']) {
+      assert.equal(await requiredMark(`[name="${field}"]`), true, `${field} should show a required mark`);
+    }
+    assert.equal(await requiredMark('#address-country-search'), true);
+    assert.equal(await requiredMark('#address-state-search'), true);
+    for (const field of ['company', 'address_2']) {
+      assert.equal(await requiredMark(`[name="${field}"]`), false, `${field} should have no required mark`);
+    }
     const expectedCountryOrder = ['US', 'CA', 'FR', 'DE', 'AF', 'CN', 'IS', 'NO'];
     for (const field of ['country', 'billing_country', 'phone_country']) {
       assert.deepEqual(await delivery.locator(`select[name="${field}"] option`).evaluateAll((options) => (
@@ -360,8 +410,10 @@ try {
     await chooseAddressOption(page, 'country', 'France', 'FR');
     assert.equal(await delivery.locator('[name="phone_country"]').inputValue(), signedIn ? 'US' : 'FR');
     assert.equal(await delivery.locator('select[name="state"]').count(), 0);
+    assert.equal(await requiredMark('input[name="state"]'), false);
     await delivery.locator('input[name="state"]').fill('Île-de-France');
     await chooseAddressOption(page, 'country', 'CN', 'CN');
+    assert.equal(await requiredMark('#address-state-search'), true);
     assert.equal(await delivery.locator('[name="phone_country"]').inputValue(), signedIn ? 'US' : 'CN');
     assert.equal(await delivery.locator('[name="state"]').inputValue(), '');
     await chooseAddressOption(page, 'state', '广东', 'GD');
@@ -397,6 +449,13 @@ try {
     await chooseAddressOption(page, 'state', 'California', 'CA');
     await delivery.locator('[name="city"]').fill('Oakland');
     await delivery.locator('[name="postcode"]').fill('94612');
+    await delivery.locator('[name="phone"]').fill('');
+    assert.equal(await delivery.locator('[name="phone"]').evaluate((input) => input.validity.valueMissing), true);
+    await delivery.locator(signedIn ? '[data-address-save]' : 'button[type="submit"]').click();
+    assert.equal(new URL(page.url()).searchParams.get('step'), 'delivery');
+    assert.equal(await delivery.locator('[name="phone"]').evaluate((input) => document.activeElement === input), true);
+    await delivery.locator('[name="phone"]').fill('555-0100');
+    assert.equal(await delivery.locator('[name="phone"]').evaluate((input) => input.checkValidity()), true);
     if (!signedIn) {
       await delivery.locator('[name="billing_same"]').uncheck();
       await delivery.locator('[name="billing_address_1"]').fill('99 Invoice Street');
@@ -492,6 +551,13 @@ try {
     await page.getByRole('button', { name: /Continue to payment/ }).click();
     await page.locator('[data-checkout-panel="2"]').waitFor({ state: 'visible' });
     await checkMobileLayout(2);
+    assert.equal(await page.locator('[data-checkout-coupon]').isVisible(), true);
+    if (!await couponInput.isVisible()) await page.locator('.checkout-coupon summary').click();
+    await couponInput.fill('save10');
+    await page.locator('[data-coupon-checkout-form] button').click();
+    await page.getByText('Coupon applied.').waitFor();
+    await page.getByRole('button', { name: 'Remove coupon save10' }).click();
+    await page.getByText('Coupon removed.').waitFor();
     const paymentPanelBox = await page.locator('[data-checkout-panel="2"]').boundingBox();
     if (width > 760) {
       assert.equal(paymentPanelBox.x, cartPanelBox.x);
@@ -502,6 +568,15 @@ try {
     await page.getByRole('button', { name: /Review order/ }).click();
     await page.locator('[data-checkout-panel="3"]').waitFor({ state: 'visible' });
     await checkMobileLayout(3);
+    assert.equal(await page.locator('[data-checkout-coupon]').isVisible(), true);
+    if (!await couponInput.isVisible()) await page.locator('.checkout-coupon summary').click();
+    await couponInput.fill('save10');
+    await page.locator('[data-coupon-checkout-form] button').click();
+    await page.getByText('Coupon applied.').waitFor();
+    assert.match(await page.locator('[data-review-total]').textContent(), /87\.00/);
+    await page.getByRole('button', { name: 'Remove coupon save10' }).click();
+    await page.getByText('Coupon removed.').waitFor();
+    assert.match(await page.locator('[data-review-total]').textContent(), /97\.00/);
     const reviewPanelBox = await page.locator('[data-checkout-panel="3"]').boundingBox();
     if (width > 760) {
       assert.equal(reviewPanelBox.x, cartPanelBox.x);
@@ -522,6 +597,7 @@ try {
     await page.locator('[data-place-order]').click();
     await page.locator('[data-checkout-skeleton="3"]').waitFor({ state: 'visible' });
     await page.locator('[data-checkout-panel="4"]').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('[data-checkout-coupon]').isVisible(), false);
     assert.deepEqual(await page.locator('.checkout-success-mark').evaluate((mark) => {
       const style = getComputedStyle(mark);
       return [style.color, style.borderTopColor];

@@ -151,6 +151,12 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
         namespace: 'wokiee_paypal',
         data: { payment_method: input.payment_method, expected_total: input.expected_total },
       }, auth);
+    } else if (input.action === 'applyCoupon' || input.action === 'removeCoupon') {
+      if (typeof input.code !== 'string' || !input.code.trim() || input.code.length > 200) {
+        throw new Error('Enter a valid coupon code.');
+      }
+      const path = input.action === 'applyCoupon' ? 'cart/apply-coupon' : 'cart/remove-coupon';
+      result = await storeRequest(path, token, 'POST', { code: input.code.trim() }, auth);
     } else if (input.action === 'updateCustomer') {
       result = await storeRequest('cart/update-customer', token, 'POST', {
         billing_address: cleanAddress(input.billing_address),
