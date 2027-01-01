@@ -6,6 +6,8 @@
 .checkout-panel-heading > a { color: #2644e8; text-decoration: underline; text-underline-offset: 3px; }
 .checkout-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(760px, 100%); margin: 0 auto 32px; padding: 0; list-style: none; }
 .checkout-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #59616d; font-size: 14px; }
+.checkout-steps li[role="button"] { cursor: pointer; }
+.checkout-steps li[aria-disabled="true"] { cursor: default; }
 .checkout-steps li::before { position: absolute; top: 16px; left: 0; z-index: 0; width: 100%; height: 3px; background: #e3e6eb; content: ''; }
 .checkout-steps li:first-child::before { left: 50%; width: 50%; }
 .checkout-steps li:last-child::before { width: 50%; }

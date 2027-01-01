@@ -14,10 +14,10 @@ import { Check, ChevronDown, CircleAlert, CircleCheck, LockKeyhole, Pencil, Plus
       </div>
     </div>
     <ol class="checkout-steps" aria-label="Checkout progress">
-      <li data-step-indicator="0" aria-current="step"><span>1</span><b>Cart</b></li>
-      <li data-step-indicator="1"><span>2</span><b>Delivery</b></li>
-      <li data-step-indicator="2"><span>3</span><b>Payment</b></li>
-      <li data-step-indicator="3"><span>4</span><b>Review</b></li>
+      <li data-step-indicator="0" data-step-target="0" role="button" tabindex="0" aria-current="step"><span>1</span><b>Cart</b></li>
+      <li data-step-indicator="1" data-step-target="1" role="button" tabindex="0"><span>2</span><b>Delivery</b></li>
+      <li data-step-indicator="2" data-step-target="2" role="button" tabindex="0"><span>3</span><b>Payment</b></li>
+      <li data-step-indicator="3" data-step-target="3" role="button" tabindex="0"><span>4</span><b>Review</b></li>
     </ol>
     <p class="checkout-status" data-checkout-status data-loading="true" role="status" aria-live="polite">Loading your cart…</p>
     <div class="checkout-loading" data-checkout-loading role="status" aria-label="Loading checkout" aria-busy="true">

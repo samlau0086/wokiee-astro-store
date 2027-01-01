@@ -113,6 +113,14 @@ if (app) {
   let selectedAddressId = '';
   let editingAddressId: string | null = null;
   let editingAddress = false;
+  let addressEditorSnapshot: {
+    address: Address;
+    addressCardsHidden: boolean;
+    deliveryFieldsHidden: boolean;
+    addressEditActionsHidden: boolean;
+    deliveryOptionsHidden: boolean;
+    deliveryPrepared: boolean;
+  } | null = null;
   const addressSelectCleanups = new Map<string, () => void>();
   let paypal: Awaited<ReturnType<typeof preparePayPal>> | undefined;
   let paypalConfigKey = '';
@@ -215,6 +223,9 @@ if (app) {
       item.classList.toggle('is-complete', step > index || step === 4);
       if (step === index) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
+      const unavailable = step === 4 || index > step;
+      item.setAttribute('aria-disabled', String(unavailable));
+      item.tabIndex = unavailable ? -1 : 0;
     });
     panels.forEach((panel) => {
       panel.hidden = Number(panel.dataset.checkoutPanel) !== step;
@@ -681,6 +692,14 @@ if (app) {
   }
 
   function showAddressEditor(address?: SavedAddress) {
+    addressEditorSnapshot = {
+      address: readAddress(),
+      addressCardsHidden: addressCards.hidden,
+      deliveryFieldsHidden: deliveryFields.hidden,
+      addressEditActionsHidden: addressEditActions.hidden,
+      deliveryOptionsHidden: app!.querySelector<HTMLElement>('[data-delivery-options]')!.hidden,
+      deliveryPrepared,
+    };
     editingAddress = true;
     editingAddressId = address?.id || null;
     setAddress('', { ...address, email: readAddress().email });
@@ -767,14 +786,22 @@ if (app) {
     deliveryFields.hidden = !!addresses.length;
     addressEditActions.hidden = true;
     editingAddress = false;
+    addressEditorSnapshot = null;
   }
 
   app.querySelector<HTMLButtonElement>('[data-address-add]')!.addEventListener('click', () => showAddressEditor());
   app.querySelector<HTMLButtonElement>('[data-address-cancel]')!.addEventListener('click', () => {
-    const selected = addressSession?.book?.addresses.find((address) => address.id === selectedAddressId);
-    if (selected) setAddress('', { ...selected, email: readAddress().email });
-    renderAddressCards();
-    if (selected && !deliveryPrepared) void prepareDelivery(true);
+    if (!addressEditorSnapshot) return;
+    const snapshot = addressEditorSnapshot;
+    setAddress('', snapshot.address);
+    addressCards.hidden = snapshot.addressCardsHidden;
+    deliveryFields.hidden = snapshot.deliveryFieldsHidden;
+    addressEditActions.hidden = snapshot.addressEditActionsHidden;
+    app!.querySelector<HTMLElement>('[data-delivery-options]')!.hidden = snapshot.deliveryOptionsHidden;
+    deliveryPrepared = snapshot.deliveryPrepared;
+    editingAddressId = null;
+    editingAddress = false;
+    addressEditorSnapshot = null;
   });
   app.querySelector<HTMLButtonElement>('[data-address-save]')!.addEventListener('click', async () => {
     if (!deliveryForm.reportValidity() || !addressSession || requestBusy) return;
@@ -1117,6 +1144,21 @@ if (app) {
   app.querySelectorAll<HTMLButtonElement>('[data-previous-step]').forEach((button) => {
     button.addEventListener('click', () => {
       navigateStep(Math.max(0, step - 1));
+    });
+  });
+  steps.forEach((item) => {
+    const target = Number(item.dataset.stepTarget);
+    const activate = () => {
+      if (step === 4 || target > step || target === step) return;
+      navigateStep(target);
+      if (target === 3) void showReview();
+    };
+    item.addEventListener('click', activate);
+    item.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activate();
+      }
     });
   });
   async function placeOrder(paymentData: { key: string; value: string }[] = []) {
