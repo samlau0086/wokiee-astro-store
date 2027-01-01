@@ -32,6 +32,7 @@ interface Cart {
 }
 
 let busy = false;
+let pendingItemUpdate: { key: string; quantity: number } | undefined;
 let cart: Cart | undefined;
 let shippingProgress: { threshold: number; amount: number; qualified: boolean } | null = null;
 let noticeTimer: ReturnType<typeof setTimeout>;
@@ -150,8 +151,9 @@ function updateCheckoutAvailability(view: HTMLElement) {
 
 function renderCart() {
   if (!cart) return;
-  document.querySelectorAll('[data-cart-count]').forEach((node) => {
+  document.querySelectorAll<HTMLElement>('[data-cart-count]').forEach((node) => {
     node.textContent = String(cart!.contents.itemCount);
+    node.hidden = cart!.contents.itemCount <= 0;
   });
   document.querySelectorAll('[data-cart-trigger]').forEach((node) => {
     node.setAttribute('aria-label', `Cart, ${cart!.contents.itemCount} items`);
@@ -182,6 +184,16 @@ function renderCart() {
     const removeIcon = drawer ? document.querySelector<HTMLTemplateElement>('#mini-cart-remove-icon') : null;
     for (const item of cart!.contents.nodes) {
       const row = element('div', '', 'cart-item');
+      if (item.key === pendingItemUpdate?.key) {
+        row.setAttribute('aria-busy', 'true');
+        const loading = element('div', '', 'cart-item-loading');
+        loading.setAttribute('role', 'status');
+        loading.setAttribute('aria-label', pendingItemUpdate.quantity === 0 ? 'Removing item' : 'Updating item');
+        const spinner = element('span', '', 'cart-item-spinner');
+        spinner.setAttribute('aria-hidden', 'true');
+        loading.append(spinner);
+        row.append(loading);
+      }
       const product = item.product.node;
       const productCell = element('div', '', 'cart-item-product');
       if (product.image?.sourceUrl) {
@@ -272,6 +284,9 @@ async function request(input?: Record<string, unknown>) {
 async function act(input: Record<string, unknown>, trigger?: HTMLButtonElement) {
   if (busy) return;
   busy = true;
+  pendingItemUpdate = input.action === 'update' && typeof input.quantity === 'number' && typeof input.key === 'string'
+    ? { key: input.key, quantity: input.quantity }
+    : undefined;
   setCartActionLoading(true, trigger);
   updateBusyState();
   try {
@@ -293,6 +308,7 @@ async function act(input: Record<string, unknown>, trigger?: HTMLButtonElement) 
     document.dispatchEvent(new CustomEvent('cart:failed', { detail: message }));
   } finally {
     busy = false;
+    pendingItemUpdate = undefined;
     setCartActionLoading(false, trigger);
     updateBusyState();
   }

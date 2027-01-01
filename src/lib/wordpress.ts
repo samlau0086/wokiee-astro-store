@@ -10,6 +10,7 @@ const publicCacheKinds = {
   BlogArticle: 'blogArticle',
   CategoryInfo: 'category',
   Catalog: 'catalog',
+  Recommendations: 'recommendations',
   Product: 'product',
   MoreVariations: 'variations',
   ProductStock: 'stock',
@@ -37,10 +38,10 @@ export async function graphql<T>(
     language ? `wp-wpml_current_language=${encodeURIComponent(language)}` : '',
   ].filter(Boolean);
   if (cookieParts.length) headers.Cookie = cookieParts.join('; ');
-  const publicOperation = query.match(/^\s*query\s+(BlogList|BlogArticle|CategoryInfo|Catalog|Product|MoreVariations|ProductStock)\b/)?.[1] as keyof typeof publicCacheKinds | undefined;
+  const publicOperation = query.match(/^\s*query\s+(BlogList|BlogArticle|CategoryInfo|Catalog|Recommendations|Product|MoreVariations|ProductStock)\b/)?.[1] as keyof typeof publicCacheKinds | undefined;
   const publicQuery = cachePublicContent && !cookies && publicOperation !== undefined;
   const stockQuery = /^\s*query\s+ProductStock\b/.test(query);
-  if (publicQuery && /^\s*query\s+(CategoryInfo|Catalog|Product|MoreVariations|ProductStock)\b/.test(query)) {
+  if (publicQuery && /^\s*query\s+(CategoryInfo|Catalog|Recommendations|Product|MoreVariations|ProductStock)\b/.test(query)) {
     headers['x-wokiee-public-cache'] = '1';
   }
   const body = JSON.stringify({ query, variables });
@@ -113,16 +114,17 @@ export interface Variation {
 
 const variationFields = `databaseId price(format: RAW) attributes { nodes { name value } }`;
 const variationImageFields = `images: storefrontGallery { sourceUrl thumbnailUrl altText }`;
-const productFields = (variationImages = '') => `
-  __typename databaseId slug name description
+const stockFields = 'stockStatus stockQuantity manageStock';
+const productFields = (variationImages = '', description = true, includeStock = false) => `
+  __typename databaseId slug name ${description ? 'description' : ''}
   image { sourceUrl altText }
   galleryImages { nodes { sourceUrl } }
-  ... on SimpleProduct { sku price(format: RAW) regularPrice(format: RAW) attributes { nodes { name options variation } } }
+  ... on SimpleProduct { sku${includeStock ? ` ${stockFields}` : ''} price(format: RAW) regularPrice(format: RAW) attributes { nodes { name options variation } } }
   ... on VariableProduct {
-    sku
+    sku${includeStock ? ` ${stockFields}` : ''}
     price(format: RAW) regularPrice(format: RAW)
     attributes { nodes { name options variation } }
-    variations(first: 100) { nodes { ${variationFields} ${variationImages} } pageInfo { hasNextPage endCursor } }
+    variations(first: 100) { nodes { ${variationFields}${includeStock ? ` ${stockFields}` : ''} ${variationImages} } pageInfo { hasNextPage endCursor } }
   }
   ... on ExternalProduct { price(format: RAW) regularPrice(format: RAW) externalUrl }
 `;
@@ -176,6 +178,25 @@ export interface Category {
   description?: string;
   image?: { sourceUrl: string; altText?: string };
   categoryFaq?: { items?: { question?: string | null; answer?: string | null }[] | null } | null;
+}
+
+export async function getFooterCategories(locale?: RequestLocale) {
+  const result = await graphql<{ productCategories: { nodes: { slug: string; name: string }[] } }>(`query CategoryInfo {
+    productCategories(first: 6, where: { hideEmpty: true }) { nodes { slug name } }
+  }`, {}, undefined, true, true, locale);
+  return result.productCategories.nodes;
+}
+
+export async function getRecommendations(exclude: number, locale?: RequestLocale) {
+  // 推荐卡片的资料与库存使用同一份快照及有效期。
+  const result = await graphql<{ products: { nodes: Product[] }; storefrontCurrency: string }>(
+    `query Recommendations($exclude: [Int]) {
+      products(first: 4, where: { exclude: $exclude }) { nodes { ${productFields('', false, true)} } }
+      storefrontCurrency
+    }`, { exclude: [exclude] }, undefined, true, true, locale,
+  );
+  result.products.nodes = result.products.nodes.filter((product) => product.databaseId !== exclude).slice(0, 4);
+  return result;
 }
 
 export async function getCategoryCatalog(slug?: string, locale?: RequestLocale) {

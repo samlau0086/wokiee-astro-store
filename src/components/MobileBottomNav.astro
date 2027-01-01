@@ -25,7 +25,7 @@ const path = Astro.url.pathname;
   <button type="button" onclick="openDrawer('mini-cart')" aria-haspopup="dialog">
     <span class="mobile-bottom-icon">
       <ShoppingBag size={22} strokeWidth={1.8} />
-      <span class="mobile-bottom-badge" data-cart-count>0</span>
+      <span class="mobile-bottom-badge" data-cart-count hidden>0</span>
     </span>
     <span>Cart</span>
   </button>

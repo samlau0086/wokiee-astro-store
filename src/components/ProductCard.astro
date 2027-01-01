@@ -4,10 +4,12 @@ import { money, type Product } from '../lib/wordpress';
 import { getVariationGroups, matchesVariation } from '../lib/variations';
 import { catalogCardData } from '../lib/catalog-card';
 import StoreImage from './StoreImage.astro';
+import { localizedPath } from '../lib/seo';
+import type { LanguageCode } from '../lib/i18n';
 
-interface Props { product: Product; currency: string }
-const { product, currency } = Astro.props;
-const href = `/product/${encodeURIComponent(product.slug)}`;
+interface Props { product: Product; currency: string; language?: LanguageCode }
+const { product, currency, language = 'en' } = Astro.props;
+const href = localizedPath(`/product/${encodeURIComponent(product.slug)}`, language);
 const { groups, variations } = getVariationGroups(product);
 const firstAvailable = variations.find((variation) => variation.stockStatus !== 'OUT_OF_STOCK' && !!variation.price);
 const selectedValues = Object.fromEntries(groups.map((group) => [group.key, firstAvailable?.attributes[group.key] || group.options[0]?.value || '']));

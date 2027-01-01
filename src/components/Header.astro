@@ -4,7 +4,7 @@ import AccountMenu from './AccountMenu.astro';
 import LocaleMenu from './LocaleMenu.astro';
 import SocialLinks from './SocialLinks.astro';
 import { ChevronDown } from '@lucide/astro';
-const supportEmail = (process.env.STORE_SUPPORT_EMAIL ?? import.meta.env.STORE_SUPPORT_EMAIL ?? '').trim();
+const supportEmail = (process.env.STORE_SUPPORT_EMAIL ?? import.meta.env.STORE_SUPPORT_EMAIL ?? '').trim() || 'support@yourstore.com';
 const hasSupportEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail);
 ---
 
@@ -106,7 +106,7 @@ const hasSupportEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail);
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" />
         </svg>
-        <span data-cart-count class="cart-count absolute -top-1 -right-1 bg-black text-white rounded-full flex items-center justify-center font-semibold">0</span>
+        <span data-cart-count hidden class="cart-count absolute -top-1 -right-1 bg-black text-white rounded-full flex items-center justify-center font-semibold">0</span>
       </button>
     </div>
   </div>

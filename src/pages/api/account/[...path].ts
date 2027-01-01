@@ -5,6 +5,7 @@ import { getCountries, getCountryCallingCode } from 'libphonenumber-js';
 const cookieOptions = { httpOnly: true, sameSite: 'lax' as const, secure: import.meta.env.PROD, path: '/' };
 const actions = new Set(['session', 'login', 'register', 'logout', 'forgot-password', 'reset-password', 'verify-email', 'profile', 'countries', 'addresses', 'address', 'orders', 'tracking']);
 const attempts = new Map<string, { count: number; expires: number }>();
+let guestSession: { endpoint: string; expires: number; data: { user: null; registration: boolean } } | undefined;
 
 export const ALL: APIRoute = async ({ request, url, cookies, params, clientAddress }) => {
   const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store', 'Vary': 'Cookie' };
@@ -28,6 +29,10 @@ export const ALL: APIRoute = async ({ request, url, cookies, params, clientAddre
     target.pathname = target.pathname.replace(/\/graphql\/?$/, '') + `/wp-json/wokiee/v1/account/${action}`;
     target.search = url.search;
     const auth = cookies.get('wokiee_auth')?.value;
+    if (action === 'session' && request.method === 'GET' && !auth
+      && guestSession?.endpoint === target.href && guestSession.expires > Date.now()) {
+      return reply(guestSession.data);
+    }
     // 登录及密码重置忽略旧会话；物流查询携带可选登录身份，游客仍可访问。
     const publicAction = ['login', 'register', 'forgot-password', 'reset-password', 'verify-email'].includes(action);
     const outgoing: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -47,6 +52,13 @@ export const ALL: APIRoute = async ({ request, url, cookies, params, clientAddre
       if (action === 'session') return reply({ user: null });
     }
     if (!response.ok) return reply({ message: response.status < 500 ? data.message : 'Your account is temporarily unavailable. Please try again.' }, response.status);
+    if (action === 'session' && request.method === 'GET' && !auth
+      && data.user === null && typeof data.registration === 'boolean') {
+      guestSession = {
+        endpoint: target.href, expires: Date.now() + 30000,
+        data: { user: null, registration: data.registration },
+      };
+    }
     if (data.credential) {
       cookies.set('wokiee_auth', data.credential, { ...cookieOptions, maxAge: data.maxAge });
       delete data.credential;

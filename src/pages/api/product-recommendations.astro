@@ -1,0 +1,24 @@
+---
+import ProductCard from '../../components/ProductCard.astro';
+import { getRecommendations } from '../../lib/wordpress';
+import { getRequestLocale } from '../../lib/i18n';
+
+export const partial = true;
+const locale = getRequestLocale(Astro.url, Astro.cookies, Astro.locals);
+const exclude = Number(Astro.url.searchParams.get('exclude'));
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Vary', 'Cookie');
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+let result;
+if (!Number.isSafeInteger(exclude) || exclude <= 0) {
+  Astro.response.status = 400;
+} else {
+  try {
+    result = await getRecommendations(exclude, locale);
+  } catch (error) {
+    console.error('推荐商品读取失败', error);
+    Astro.response.status = 503;
+  }
+}
+---
+{result?.products.nodes.map((product) => <ProductCard product={product} currency={result.storefrontCurrency} language={locale.language} />)}

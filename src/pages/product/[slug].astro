@@ -2,18 +2,20 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StoreImage from '../../components/StoreImage.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import ProductCard from '../../components/ProductCard.astro';
+import ProductRecommendations from '../../components/ProductRecommendations.astro';
 import ProductVariationOptions from '../../components/ProductVariationOptions.astro';
 import SizeGuide from '../../components/SizeGuide.astro';
 import ProductQuestion from '../../components/ProductQuestion.astro';
 import ProductReviews from '../../components/ProductReviews.astro';
 import { Star, Layers, HandHeart, Truck, PackageCheck, ShieldCheck, Shirt, Ruler, Leaf, Info, ChevronLeft, ChevronRight, ShoppingBag, Flame } from '@lucide/astro';
-import { getProduct, getCatalog, money, type Product } from '../../lib/wordpress';
+import { getProduct, getFooterCategories, money, type Product } from '../../lib/wordpress';
 import { getRequestLocale } from '../../lib/i18n';
 import { canonicalUrl, demoContent, descriptionText } from '../../lib/seo';
 import { productSchema } from '../../lib/product-schema';
 import JsonLd from '../../components/JsonLd.astro';
 const locale = getRequestLocale(Astro.url, Astro.cookies, Astro.locals);
+// 立即处理失败，避免商品仍在读取时出现未处理的 Promise 拒绝。
+Astro.locals.footerCategories = getFooterCategories(locale).catch(() => []);
 let data;
 let error = '';
 try { data = await getProduct(Astro.params.slug!, locale); }
@@ -27,11 +29,6 @@ if (!error && !product) Astro.response.status = 404;
 const images = product ? [product.image, ...product.galleryImages.nodes].filter((image): image is NonNullable<typeof image> => !!image?.sourceUrl) : [];
 const canAdd = product && ['SimpleProduct', 'VariableProduct'].includes(product.__typename);
 const supportsLowStock = product && ['SimpleProduct', 'VariableProduct'].includes(product.__typename);
-let recommendations: Product[] = [];
-if (product) {
-  try { recommendations = (await getCatalog('', undefined, undefined, locale)).products.nodes.filter((item) => item.databaseId !== product.databaseId).slice(0, 4); }
-  catch { /* 推荐商品加载失败时仍可浏览和购买当前商品。 */ }
-}
 const variationAttributes = product?.attributes?.nodes.filter((attribute) => attribute.variation) || [];
 const optionHeading = variationAttributes.length === 1 ? variationAttributes[0].name.replace(/^pa_/, '').replace(/^./, (letter) => letter.toUpperCase()) : 'Options';
 const hasVariationImages = product?.variations?.nodes.some((variation) => !!variation.images?.length);
@@ -149,10 +146,5 @@ const variationLabel = (variation: NonNullable<Product['variations']>['nodes'][n
     </button>
   </aside>}
   {product && <ProductReviews productId={product.databaseId} />}
-  {data && !!recommendations.length && <section class="product-recommendations">
-    <h2 class="text-2xl font-medium text-center mb-8">You might also like</h2>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8">
-      {recommendations.map((item) => <ProductCard product={item} currency={data.storefrontCurrency} />)}
-    </div>
-  </section>}
+  {product && <ProductRecommendations productId={product.databaseId} language={locale.language} />}
 </BaseLayout>

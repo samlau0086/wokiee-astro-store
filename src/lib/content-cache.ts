@@ -6,7 +6,7 @@ const pending = new Map<string, Promise<unknown>>();
 const maxFiles = 1000;
 let nextCleanup = 0;
 
-export type ContentCacheKind = 'content' | 'stock' | 'blogList' | 'blogArticle' | 'category' | 'catalog' | 'product' | 'variations';
+export type ContentCacheKind = 'content' | 'stock' | 'blogList' | 'blogArticle' | 'category' | 'catalog' | 'recommendations' | 'product' | 'variations';
 
 function ttlSeconds(value: string | undefined, fallback: number) {
   if (value === undefined || value.trim() === '') return fallback;
@@ -22,11 +22,14 @@ function settings(kind: ContentCacheKind) {
     blogArticle: process.env.BLOG_ARTICLE_CACHE_TTL_SECONDS ?? import.meta.env?.BLOG_ARTICLE_CACHE_TTL_SECONDS,
     category: process.env.CATEGORY_CACHE_TTL_SECONDS ?? import.meta.env?.CATEGORY_CACHE_TTL_SECONDS,
     catalog: process.env.CATALOG_CACHE_TTL_SECONDS ?? import.meta.env?.CATALOG_CACHE_TTL_SECONDS,
+    recommendations: process.env.PRODUCT_RECOMMENDATIONS_CACHE_TTL_SECONDS ?? import.meta.env?.PRODUCT_RECOMMENDATIONS_CACHE_TTL_SECONDS,
     product: process.env.PRODUCT_CACHE_TTL_SECONDS ?? import.meta.env?.PRODUCT_CACHE_TTL_SECONDS,
     variations: process.env.PRODUCT_VARIATIONS_CACHE_TTL_SECONDS ?? import.meta.env?.PRODUCT_VARIATIONS_CACHE_TTL_SECONDS,
   };
   const contentTtl = ttlSeconds(configured.content, 86400);
-  const seconds = contentTtl === 0 ? 0 : ttlSeconds(configured[kind], kind === 'stock' ? 300 : contentTtl);
+  const defaults: Partial<Record<ContentCacheKind, number>> = { stock: 300, recommendations: 86400 };
+  const fallback = defaults[kind] ?? contentTtl;
+  const seconds = contentTtl === 0 ? 0 : ttlSeconds(configured[kind], fallback);
   return {
     ttl: seconds * 1000,
     directory: resolve(process.env.CONTENT_CACHE_DIR || import.meta.env?.CONTENT_CACHE_DIR || '.cache/public-content'),

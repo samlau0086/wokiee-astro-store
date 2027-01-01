@@ -1,13 +1,11 @@
 ---
 import StoreImage from './StoreImage.astro';
-import { graphql } from '../lib/wordpress';
+import { getFooterCategories } from '../lib/wordpress';
 import { getRequestLocale } from '../lib/i18n';
 let categories: { slug: string; name: string }[] = [];
 try {
-  const result = await graphql<{ productCategories: { nodes: typeof categories } }>(`query CategoryInfo {
-    productCategories(first: 6, where: { hideEmpty: true }) { nodes { slug name } }
-  }`, {}, undefined, true, true, getRequestLocale(Astro.url, Astro.cookies, Astro.locals));
-  categories = result.productCategories.nodes;
+  categories = await (Astro.locals.footerCategories
+    || getFooterCategories(getRequestLocale(Astro.url, Astro.cookies, Astro.locals)));
 } catch { /* 分类暂不可用时仍保留商品目录入口。 */ }
 ---
 <footer class="bg-black text-white pt-12 pb-6">

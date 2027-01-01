@@ -30,7 +30,7 @@ npm run dev
 - 页面主体、页头、页脚及大型菜单共用最大 1600px 的外层容器，桌面水平内边距为 24px，较窄屏幕为 16px。文章正文和账户表单保留适合阅读与填写的内部宽度。
 - 除 checkout 外，所有页面通过 `BaseLayout.astro` 在页脚前统一展示 `TrustBadges.astro` 服务区域，包含配送信息、退货咨询和支付信息三项。配送费用由结账地址和后台配置确定，退货咨询指向现有政策页。桌面采用三栏与竖向分隔线，手机端纵向排列，详情链接分别进入 Shipping & Returns 和 Payment 页面。
 - 桌面页头在宽屏展示联系电话、营业时间和搜索框，在较窄屏幕使用搜索图标以保持导航清晰，顶部社交媒体图标与文字比例一致。
-- 宽屏 Header 的联系入口显示 WhatsApp `+86 186 8218 8709`，点击图标、号码或营业时间会在新标签页打开 WhatsApp 聊天链接。右侧箭头控制下拉，悬停也可展开。下拉包含 WhatsApp 链接、二维码及已配置的社媒和客服邮箱。`STORE_SUPPORT_EMAIL` 填写有效邮箱后展示；`STORE_TIKTOK_URL`、`STORE_INSTAGRAM_URL`、`STORE_YOUTUBE_URL` 填写实际 HTTPS 主页路径后展示对应图标。二维码位于 `public/images/whatsapp-86qr.webp`，菜单支持键盘及 Escape 关闭。现有电话、营业时间和品牌主体仍需商家签收。
+- 宽屏 Header 的联系入口显示 WhatsApp `+86 186 8218 8709`，点击图标、号码或营业时间会在新标签页打开 WhatsApp 聊天链接。右侧箭头控制下拉，悬停也可展开。下拉包含 WhatsApp 链接、二维码、社媒图标及客服邮箱。`STORE_SUPPORT_EMAIL` 未配置或留空时沿用示例邮箱 `support@yourstore.com`，填写有效邮箱后覆盖，非空但格式无效时隐藏邮箱；`STORE_TIKTOK_URL`、`STORE_INSTAGRAM_URL`、`STORE_YOUTUBE_URL` 可覆盖社媒链接，未配置、留空或无效时沿用对应平台首页。默认邮箱为示例地址，社媒默认链接为平台首页，正式使用前需填写商家真实资料。二维码位于 `public/images/whatsapp-86qr.webp`，菜单支持键盘及 Escape 关闭。现有电话、营业时间和品牌主体仍需商家签收。
 - 桌面和移动端主菜单显示 Home、Shop、Blog、About us、Contact us。About us 和 Contact us 从顶部栏移至主菜单，顶部栏链接为 Shipping & Returns、Payment、Warranty。桌面 Shop 的箭头可展开大型菜单，支持鼠标悬停、点击及键盘操作，背景横贯视口，内容居中排列。移动端保留独立的账户与语言设置区域。
 - 768px 以下显示底部固定导航，依次为 Home、Shop、Account、Wishlist、Cart，顶部隐藏 Account 和 Wishlist 图标。Home 和 Shop 跳转页面，Account 复用账户菜单并在底栏上方向上展开，Wishlist 和 Cart 打开现有抽屉并同步数量角标。底栏采用参考图的紧凑图标与 12px 标签，兼容手机安全区域，商品页固定加购按钮位于底栏上方，结账页隐藏底栏。`node scripts/verify-mobile-nav.mjs` 验证导航顺序、顶部图标显隐、账户菜单、抽屉交互及响应式布局。
 - `/shop` 为全部商品目录，与类目页共用布局及筛选组件，支持关键词、属性、价格、库存、排序和数字分页。
@@ -66,7 +66,7 @@ npm run dev
 - Checkout 中游客填写的配送地址、账单地址、邮箱和电话自动保存至当前浏览器的 localStorage，下次访问自动回填。已登录顾客读取账户默认地址，确认配送地址时保存到账户地址簿并设为对应默认地址，复用已有相同地址。游客本地地址与账户地址独立，浏览器禁止存储时显示提示。地址保存沿用账户接口的身份验证和地址簿版本检查。
 - Checkout 的配送及账单地址国家、省份选项复用账户地址页的搜索下拉组件，支持名称或代码搜索、键盘选择和触屏操作。配送国家、账单国家及电话区号复用账户页的国家排序规则，依次优先显示美国、加拿大、法国、德国、西班牙、意大利，其余国家按英文名称排序。国家变化时刷新省份选项，无省份选项的国家继续手动填写省份；回填及提交使用后台对应代码。
 - 商品卡加购期间，按钮内购物袋图标前显示加载动画，当前卡片保持展开且按钮持续可见。商品详情页的主按钮和移动端固定按钮也在加购期间显示相同动画。Header 购物车图标前同步显示请求状态，请求完成或失败后恢复。
-- `/blog` 为博客列表，`/blog/{slug}` 为文章详情，内容来自 WordPress「文章」。
+- `/blog` 为博客列表，`/blog/{slug}` 为文章详情，内容来自 WordPress「文章」。两类页面的面包屑与页头之间保留顶部留白，桌面端为 32px，767px 及以下屏幕为 24px。
 - 原 `/product-variable` 地址跳转到商品目录。
 
 ## Google Tag Manager
@@ -113,9 +113,9 @@ WORDPRESS_GRAPHQL_URL=https://store.local/graphql
 
 ## 公开内容文件缓存
 
-`src/lib/content-cache.ts` 将公开查询结果保存为 JSON 文件，默认目录为进程工作目录下的 `.cache/public-content/`。BlogList、BlogArticle、CategoryInfo、Catalog、Product 和 MoreVariations 默认缓存 86400 秒（24 小时），覆盖博客列表、正文、推荐文章、商品目录、详情、价格、图片、属性、变体资料、尺码指南、商品信息折叠项，以及类目名称、说明、图片、数量和 FAQ。
+`src/lib/content-cache.ts` 将公开查询结果保存为 JSON 文件，默认目录为进程工作目录下的 `.cache/public-content/`。BlogList、BlogArticle、CategoryInfo、Catalog、Recommendations、Product 和 MoreVariations 默认缓存 86400 秒（24 小时），覆盖博客列表、正文、推荐文章、商品目录、详情、价格、图片、属性、变体资料、尺码指南、商品信息折叠项，以及类目名称、说明、图片、数量和 FAQ。Recommendations 使用独立的 `PRODUCT_RECOMMENDATIONS_CACHE_TTL_SECONDS`，默认 86400 秒，整份缓存推荐商品、价格、规格及库存。
 
-商品和变体的 `stockStatus`、`stockQuantity`、`manageStock` 从商品资料查询中移出，通过独立的 ProductStock 查询按最多 50 个节点分批缓存，默认 300 秒（5 分钟）。读取商品时叠加库存结果，库存到期后只刷新相应库存批次，商品资料继续命中长缓存。详情中的变体分页也使用长缓存，库存覆盖已加载的全部变体。库存查询失败时走页面或接口错误处理，不保存错误结果；已删除或无法公开读取的库存节点返回空值时隐藏对应商品或变体。
+商品详情与目录中的商品和变体 `stockStatus`、`stockQuantity`、`manageStock` 通过独立的 ProductStock 查询按最多 50 个节点分批缓存，默认 300 秒（5 分钟）。读取商品时叠加库存结果，库存到期后只刷新相应库存批次，商品资料继续命中长缓存。详情中的变体分页也使用长缓存，库存覆盖已加载的全部变体。库存查询失败时走页面或接口错误处理，不保存错误结果；已删除或无法公开读取的库存节点返回空值时隐藏对应商品或变体。推荐区在一次 Recommendations 查询中读取商品与变体库存，并按推荐区有效期保存快照。
 
 缓存键包含 WordPress GraphQL 地址、完整查询及变量、语言与币种上下文及缓存类型，分类、slug 和分页游标各自保存。仅显式启用且未传入 Cookie 对象的上述公开查询使用文件缓存，向 WordPress 传递的 Cookie 仅包含语言和币种。购物车、账户、结账、评论读取与所有写操作沿用各自的实时请求。
 
@@ -130,6 +130,7 @@ CATEGORY_CACHE_TTL_SECONDS=
 CATALOG_CACHE_TTL_SECONDS=
 PRODUCT_CACHE_TTL_SECONDS=
 PRODUCT_VARIATIONS_CACHE_TTL_SECONDS=
+PRODUCT_RECOMMENDATIONS_CACHE_TTL_SECONDS=86400
 PRODUCT_STOCK_CACHE_TTL_SECONDS=300
 ```
 
@@ -142,19 +143,38 @@ PRODUCT_STOCK_CACHE_TTL_SECONDS=300
 | `CATALOG_CACHE_TTL_SECONDS` | 商品目录、筛选用商品资料及目录查询附带的类目数据 | 继承全局默认值 |
 | `PRODUCT_CACHE_TTL_SECONDS` | 商品详情、首批变体、尺码指南及信息折叠项 | 继承全局默认值 |
 | `PRODUCT_VARIATIONS_CACHE_TTL_SECONDS` | 超过首批 100 个变体的后续分页资料 | 继承全局默认值 |
-| `PRODUCT_STOCK_CACHE_TTL_SECONDS` | 商品及全部已加载变体的库存 | 300 秒 |
+| `PRODUCT_RECOMMENDATIONS_CACHE_TTL_SECONDS` | 商品页推荐区的商品、价格、规格及库存快照 | 86400 秒 |
+| `PRODUCT_STOCK_CACHE_TTL_SECONDS` | 商品详情与目录中商品及全部已加载变体的库存 | 300 秒 |
 
-例如，`BLOG_LIST_CACHE_TTL_SECONDS=600` 表示列表缓存 10 分钟，`BLOG_ARTICLE_CACHE_TTL_SECONDS=3600` 表示文章详情缓存 1 小时。各类型设为 `0` 时只关闭对应类型。全局 `CONTENT_CACHE_TTL_SECONDS=0` 优先关闭全部文件缓存，即使某个类型配置了正数也会关闭。空值、负数、非数字或超出数值范围的有效期回退到表中的默认值。库存始终使用独立有效期。
+例如，`BLOG_LIST_CACHE_TTL_SECONDS=600` 表示列表缓存 10 分钟，`BLOG_ARTICLE_CACHE_TTL_SECONDS=3600` 表示文章详情缓存 1 小时。各类型设为 `0` 时只关闭对应类型。全局 `CONTENT_CACHE_TTL_SECONDS=0` 优先关闭全部文件缓存，即使某个类型配置了正数也会关闭。空值、负数、非数字或超出数值范围的有效期回退到表中的默认值。推荐区默认有效期独立为 86400 秒，详情与目录的库存独立为 300 秒。
 
 修改 `.env` 后重启开发服务。生产环境使用 `.env` 配置时需要重新构建并重启 Node 服务，也可通过 Node 进程环境变量覆盖并重启服务。已有缓存文件继续复用，缩短有效期后按写入时间重新校验，已经超过新有效期的缓存在下次访问时刷新。延长有效期时，已有文件仍在原到期时间刷新，新写入文件使用新有效期。
 
-更新 WordPress 后，已有缓存将在到期后的首次请求刷新。当前采用 TTL 刷新，后台撤回文章、修改密码保护或更改 FAQ 也需要等待对应类型缓存过期。价格和促销信息默认最多等待 24 小时，库存默认最多等待 5 分钟，最终可售数量和成交金额继续由 WooCommerce 在购物车及结账时校验。紧急更新可在停止服务后删除该专用缓存目录中的 JSON 文件，再启动服务。商品和类目回源依赖上述 MU 插件绕过 WordPress 结果缓存，博客仍受 WordPress 自身缓存策略影响。
+更新 WordPress 后，已有缓存将在到期后的首次请求刷新。当前采用 TTL 刷新，后台撤回文章、修改密码保护或更改 FAQ 也需要等待对应类型缓存过期。价格和促销信息默认最多等待 24 小时，商品详情与目录库存默认最多等待 5 分钟，推荐区的价格与库存快照默认最多等待 24 小时，最终可售数量和成交金额继续由 WooCommerce 在购物车及结账时校验。紧急更新可在停止服务后删除该专用缓存目录中的 JSON 文件，再启动服务。商品和类目回源依赖上述 MU 插件绕过 WordPress 结果缓存，博客仍受 WordPress 自身缓存策略影响。
 
 缓存通过同目录临时文件和重命名提交，同一 Node 进程的同键并发请求合并回源，每个调用获得独立数据副本。多进程共享目录时可能同时回源，完整文件以最后一次成功写入为准。写入后每分钟至多清理一次，将结果文件保留到最近写入的 1000 份，并清理超过一小时的遗留临时文件。无效、损坏或过期文件触发回源；后端错误直接交给原有错误处理；磁盘写入失败时记录服务端日志并返回本次后端结果。
 
 部署时为 Node 进程提供可写的专用目录，并保持在 Web 静态目录以外。需要跨重启或重新部署保留缓存时，将 `CONTENT_CACHE_DIR` 指向持久卷的绝对路径。每台服务器使用本地目录时，各自按 TTL 刷新。
 
-构建后执行 `node --experimental-strip-types scripts/verify-content-cache.mjs`，验证磁盘命中、跨进程及 Astro 重启持久化、并发合并、数据副本、24 小时内容与 5 分钟库存、101 个变体及分页、七类内容独立有效期及关闭、全局继承和关闭、空值及无效值回退、旧缓存复用与有效期调整、库存独立过期、损坏、写入失败、语言与币种及分页隔离、库存错误恢复、删除商品隐藏，以及购物车和评论继续回源。独立关闭配置同时通过生产页面及接口检查。测试使用临时目录及模拟 WordPress，结束后清理。`scripts/verify-blog-retry.mjs` 显式关闭文件缓存以验证网络故障场景。
+构建后执行 `node --experimental-strip-types scripts/verify-content-cache.mjs`，验证磁盘命中、跨进程及 Astro 重启持久化、并发合并、数据副本、24 小时内容与 5 分钟库存、101 个变体及分页、八类内容独立有效期及关闭、全局继承和关闭、空值及无效值回退、旧缓存复用与有效期调整、库存独立过期、损坏、写入失败、语言与币种及分页隔离、库存错误恢复、删除商品隐藏，以及购物车和评论继续回源。独立关闭配置同时通过生产页面及接口检查。测试使用临时目录及模拟 WordPress，结束后清理。`scripts/verify-blog-retry.mjs` 显式关闭文件缓存以验证网络故障场景。
+
+### 商品页首屏与缓存预热
+
+商品页在读取主商品时同时发起页脚分类查询，主商品标题、价格、图库、规格、库存及 JSON-LD 继续由服务端输出。推荐区在浏览器加载页面后请求 `/api/product-recommendations?exclude={商品ID}&lang={语言}`，使用独立的 Recommendations 查询读取最多四件商品，后台排除当前商品，省略正文与分类字段。推荐区完整数据按 WordPress 地址、排除商品 ID、语言及币种分别保存到服务端文件缓存，默认有效期为 86400 秒，命中后直接使用商品及变体库存快照。推荐请求失败时提供重试，空结果也按相同有效期缓存并隐藏区域，错误结果不写入缓存，禁用 JavaScript 时提供 Shop all 链接。卡片继续复用规格选择、加购、收藏、对比和快速查看逻辑，商品链接保留当前语言，币种来自当前偏好 Cookie。
+
+运行中的店面可使用以下只读脚本预热商品、对应库存、页脚分类和推荐数据。默认地址为 `http://localhost:4324`，默认商品为 `sample-color-size-sneakers`，语言为 `en`，币种为 `USD`。
+
+```powershell
+node scripts/warm-product-cache.mjs
+# 部署后替换 URL 和热门商品，可重复传入 slug、language、currency
+node scripts/warm-product-cache.mjs --url https://shop.example.com --slug popular-product --language en --currency USD
+# 常驻轮询，每轮顺序读取，完成后等待 60 秒
+node scripts/warm-product-cache.mjs --watch --interval 60
+```
+
+一次运行完成后退出，任一商品失败时退出码为 1。`--watch` 持续轮询，失败会在下一轮重试，部署时可由现有进程管理器运行。普通预热遵守原有 TTL，缓存到期后下一轮读取才会刷新，轮询间隔内到来的顾客请求仍可能承担一次回源。单进程同键并发继续合并，主商品库存保持独立的五分钟有效期，推荐区整份快照默认每天刷新。多实例需要分别预热各自的缓存，首次部署应先启动服务并完成一次预热再接入流量。开发模式首次访问还包含 Astro/Vite 编译开销，生产性能应使用构建后的 Node 服务评估。
+
+构建后运行 `node scripts/verify-product-performance.mjs`，使用临时生产服务和模拟 WordPress 验证首屏查询边界、页脚并行、慢推荐、动态卡片交互、缺货禁用、法语和 EUR、推荐失败重试及空结果、无 JavaScript 入口、预热命中、主商品库存独立刷新，以及推荐区整份缓存 86400 秒、短库存缓存过期后推荐区继续命中、推荐到期后刷新库存快照。测试不写入真实后台。
 
 ## 数据与购物流程
 
@@ -168,7 +188,11 @@ Astro 使用 Node adapter 进行服务端渲染，公开博客、商品和类目
 - 商品或当前选中的变体在 WooCommerce 开启 `Track stock quantity for this product` 且库存数量在 0 到 50 之间时，购买信息区显示橙色火焰图标和 `Just x left. Order soon!`。可变商品切换规格时同步更新提示，未满足条件时自动隐藏。
 - 商品图库包含多张图片时，桌面端鼠标悬停主图可显示上一张和下一张按钮，键盘聚焦时也会显示；手机端可在主图左右滑动。切换会同步缩略图选中状态，并按当前商品或变体图库循环浏览。
 - 购物车支持增减数量、移除商品、应用和移除优惠码。购物车页面提供免运费进度、订单备注、条款确认和结账摘要，Mini Cart 保留紧凑布局。
-- 购物车抽屉、数量角标、购物车页面共用后端会话。
+- 最后一件商品移除或数量减至零后，购物车接口自动清除 WooCommerce 会话中的全部优惠码，再返回更新后的金额。重新加载空购物车时也会清理历史残留优惠码。构建后运行 `node scripts/verify-cart-coupons.mjs` 验证服务端清理、失败重试、重新加购及桌面和手机端的 Cart、Mini Cart 同步。
+- Cart 和 Mini Cart 增减数量或移除商品时，在对应商品上覆盖半透明遮罩与蓝色旋转 loading，等待 WooCommerce 确认后更新数量、金额或移除商品。数量减至零时沿用此状态，失败后保留原数量并恢复操作。
+- 购物车抽屉、数量角标、购物车页面共用后端会话。页头与手机底栏的购物车数量角标在数量为 0 或尚未加载时隐藏，数量大于 0 时显示，清空购物车后同步隐藏。
+- 加购、数量和优惠码变更的 GraphQL mutation 直接返回完整购物车及免运费进度，避免操作完成后再串行查询一次购物车。MU 插件在 `RootMutation` 暴露相同的免运费进度字段，部署时需安装项目内更新后的 `wordpress/wokiee-storefront.php`。
+- `/api/cart` 对同时没有账户凭据和购物车会话的 GET 请求，按后台地址、语言和币种在当前 Node 进程中复用 30 秒空购物车结果，最多保留 64 组。仅复用无商品、无优惠码及无免运费进度的成功响应，首次空车读取不向浏览器签发购物车会话，首次加购正常建立会话。携带账户或购物车凭据的读取及所有写入继续实时回源，响应继续使用 `private, no-store`。冷启动和缓存过期后的首次读取仍等待 WordPress。
 - Mini Cart 商品项左侧显示商品图片，右侧显示品牌、单价、规格、数量控件、删除按钮和蓝色商品小计。品牌和单价根据 WooCommerce 返回的数据展示。
 - Mini Cart 加载骨架与商品列表共用 20px 两侧内边距、缩略图列宽和 120:154 图片比例，窄屏保持内容在抽屉内展示。
 - Cart 和 Mini Cart 商品上方显示当前配送区域的免运费进度。数据来自 WooCommerce 已启用的 Free shipping 配送方式，支持最低订单金额以及最低金额或免运费优惠券的条件，并按后台设置计算折扣。数量和优惠码变化时刷新。没有适用金额门槛、购物车无需配送或存在多个配送包时隐藏。配送地址改变后匹配的区域可能变化。
@@ -251,6 +275,8 @@ node scripts/verify-paypal-devices.mjs
 后端插件为 `wordpress/wokiee-account.php`，安装到 WordPress 的 `wp-content/mu-plugins/`。本机已安装。迁移时可在配置 `WORDPRESS_PATH` 后执行 `php scripts/setup-accounts.php`，该脚本安装插件并开启 WooCommerce 账户注册。它会覆盖目标目录中同名插件，部署前需核对目标副本有无独立修改。
 
 认证使用 WordPress 原生密码验证、登录 Cookie 签发与 `WP_Session_Tokens` 撤销功能，通过 Astro 同源 `/api/account/*` 代理访问。凭据仅保存在 HttpOnly、SameSite Cookie，所有账户响应禁止公共缓存，写入检查 Origin，认证及公开追踪入口限流。国家与省份列表为公开只读数据，供游客填写 Astro checkout 地址；地址簿、订单及个人资料仍要求登录。WooGraphQL 请求携带相同身份，沿用其原生登录购物车迁移；Astro checkout 使用对应 WooCommerce 会话签发 Store API 令牌并完成订单提交。退出时撤销当前会话并清除店面认证和购物车 Cookie。
+
+`/api/account/session` 在没有 `wokiee_auth` 凭据时，在当前 Node 进程中复用 30 秒游客状态及后台注册开关，后台关闭或开启注册最多等待此有效期反映到游客界面，实际注册提交仍由后台实时校验。携带账户凭据时每次验证 WordPress 会话，过期凭据继续清理。错误响应不保存，浏览器响应继续使用 `private, no-store`。此优化与空购物车复用通过构建后的 `node scripts/verify-session-cart-performance.mjs` 验证。
 
 找回密码邮件由 WordPress `wp_mail` 发送。部署到正式域名时，需设置 WordPress option `wokiee_storefront_url` 或在 `wp-config.php` 中定义 `WOKIEE_STOREFRONT_URL` 为正式店面地址，邮件链接使用该地址。本机默认 `http://127.0.0.1:4322`。正式邮件投递使用商店配置的邮件服务。
 
@@ -521,7 +547,7 @@ node dist/server/entry.mjs
 
 `node scripts/verify-skeletons.mjs` 在桌面和手机尺寸下拦截并延迟接口，验证账户各页、购物车页面和抽屉、评价摘要与提问按钮的骨架，以及成功、空数据、失败、重试和减少动态效果状态，截图保存到 `.astro/skeleton-*.png`。随后使用真实后端执行账户、购物车和评价的只读冒烟检查。提问提交使用模拟接口，整个脚本不写入后台数据或发送邮件。
 
-`node scripts/verify-cart-ui.mjs` 使用模拟购物车数据验证桌面和手机布局、条款默认勾选及结账按钮联动、Cart 和 Mini Cart 的免运费进度、数量更新、订单备注暂存和横向溢出，截图写入 `.astro/cart-{宽度}.png`。
+`node scripts/verify-cart-ui.mjs` 使用模拟购物车数据验证桌面和手机布局、条款默认勾选及结账按钮联动、Cart 和 Mini Cart 的免运费进度、数量更新、订单备注暂存和横向溢出，并延迟数量增减及删除响应检查商品覆盖 loading、布局稳定、失败后保留原数量并恢复操作及数量减至零删除。布局截图写入 `.astro/cart-{宽度}.png`，数量更新及删除状态截图分别写入 `.astro/cart-updating-{page或drawer}-{宽度}.png` 和 `.astro/cart-removing-{page或drawer}-{宽度}.png`。
 
 `node scripts/verify-product-cards.mjs` 验证商品卡片的普通与悬停状态、网格高度稳定、尺码及颜色组合、缺货禁用、列表和快速查看中的真实变体加购、收藏保持、对比、图库箭头和触屏操作，并检查五种屏宽。测试使用独立游客会话，截图写入 `.astro/product-card*.png`。
 

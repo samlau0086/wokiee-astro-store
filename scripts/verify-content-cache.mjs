@@ -16,6 +16,7 @@ const cacheTypes = [
   ['blogArticle', 'BLOG_ARTICLE_CACHE_TTL_SECONDS', 'BlogArticle', '/blog/cached-article'],
   ['category', 'CATEGORY_CACHE_TTL_SECONDS', 'CategoryInfo', '/product-category/shoes'],
   ['catalog', 'CATALOG_CACHE_TTL_SECONDS', 'Catalog', '/product-category/shoes'],
+  ['recommendations', 'PRODUCT_RECOMMENDATIONS_CACHE_TTL_SECONDS', 'Recommendations', '/api/product-recommendations?exclude=99'],
   ['product', 'PRODUCT_CACHE_TTL_SECONDS', 'Product', '/api/wishlist?slug=cached-product'],
   ['variations', 'PRODUCT_VARIATIONS_CACHE_TTL_SECONDS', 'MoreVariations', '/api/wishlist?slug=cached-variable'],
   ['stock', 'PRODUCT_STOCK_CACHE_TTL_SECONDS', 'ProductStock', '/api/wishlist?slug=cached-product'],
@@ -149,7 +150,8 @@ try {
       await cachedContent(fallbackKey, loadType, kind);
       const fallbackDigest = createHash('sha256').update(JSON.stringify({ key: fallbackKey, kind: storageKind })).digest('hex');
       const fallbackEntry = JSON.parse(await readFile(join(directory, `${fallbackDigest}.json`), 'utf8'));
-      assert.equal(fallbackEntry.expiresAt - fallbackEntry.savedAt, kind === 'stock' ? 300000 : 120000, `${variable}=${value}`);
+      const fallbackTtls = { stock: 300000, recommendations: 86400000 };
+      assert.equal(fallbackEntry.expiresAt - fallbackEntry.savedAt, fallbackTtls[kind] ?? 120000, `${variable}=${value}`);
     }
     delete process.env[variable];
   }
@@ -162,7 +164,7 @@ try {
     assert.equal(result.expiresAt - result.savedAt, 86400000);
   }
   delete process.env.CONTENT_CACHE_TTL_SECONDS;
-  console.log('PASS 七类独立有效期、全局继承及关闭、无效值回退、旧文件复用、缩短立即校验及延长保留原到期时间');
+  console.log('PASS 八类独立有效期、推荐区默认 86400 秒、全局关闭、无效值回退、旧文件复用与有效期调整');
 
   await writeFile(path, JSON.stringify({ ...entry, savedAt: Date.now() - 10000, expiresAt: Date.now() - 1 }));
   assert.equal((await cachedContent('parallel', load)).nested.value, 2);
@@ -256,7 +258,7 @@ try {
       response.end(JSON.stringify({ errors: [{ message: '模拟查询失败' }] }));
       return;
     }
-    if (['Catalog', 'Product', 'MoreVariations', 'CategoryInfo', 'ProductStock'].includes(operation)) {
+    if (['Catalog', 'Recommendations', 'Product', 'MoreVariations', 'CategoryInfo', 'ProductStock'].includes(operation)) {
       assert.equal(request.headers['x-wokiee-public-cache'], '1');
       assert.match(request.headers.cookie, /wp-wpml_current_language=/);
       assert.match(request.headers.cookie, /wcml_client_currency=/);
@@ -298,13 +300,15 @@ try {
       databaseId: 1, name: 'Shoes', slug: 'shoes', count: 0, description: 'Shoes description',
       categoryFaq: { items: [{ question: 'Cached question', answer: 'Cached answer' }] },
     };
+    let responseProduct = variables.slugs?.[0] === 'cached-variable' ? variable : product;
+    if (operation === 'Recommendations') responseProduct = { ...responseProduct, stockStatus };
     response.end(JSON.stringify({ data: {
       posts: { nodes: [post], pageInfo: { hasNextPage: false, hasPreviousPage: false } },
       popular: { nodes: [] },
       cart: { contents: { itemCount: 0, nodes: [] }, total: '0' },
       storefrontShippingProgress: null,
       productCategory: category, productCategories: { nodes: [category] },
-      products: { nodes: [variables.slugs?.[0] === 'cached-variable' ? variable : product], pageInfo: { hasNextPage: false } },
+      products: { nodes: [responseProduct], pageInfo: { hasNextPage: false } },
       storefrontCurrency: request.headers.cookie?.includes('wcml_client_currency=EUR') ? 'EUR' : 'USD',
     } }));
   });
@@ -313,8 +317,8 @@ try {
   const endpoint = `http://127.0.0.1:${backend.address().port}/graphql`;
   process.env.CONTENT_CACHE_DIR = join(directory, 'integration');
   let base = await startServer(endpoint);
-  const page = async (path, expected = 200) => {
-    const response = await fetch(`${base}${path}`);
+  const page = async (path, expected = 200, headers = {}) => {
+    const response = await fetch(`${base}${path}`, { headers });
     const text = await response.text();
     assert.equal(response.status, expected, `${path}\n${serverOutput}`);
     return text;
@@ -336,7 +340,8 @@ try {
   assert.equal(comments, 2);
   for (let index = 0; index < 2; index++) {
     assert.match(await page('/product-category/shoes'), /Cached question/);
-    await page('/api/cart');
+    // 携带会话验证实时读取，匿名空车另有短期缓存。
+    await page('/api/cart', 200, { Cookie: 'wokiee_session=content-cache-test' });
   }
   assert.equal(counts.CategoryInfo, 1);
   assert.equal(counts.Catalog, 1);
@@ -443,7 +448,7 @@ try {
     assert.equal(counts[otherOperation] - otherBefore, 1, `${operation} 的配置不应关闭 ${otherOperation}`);
     delete process.env[variable];
   }
-  console.log('PASS 七类配置通过生产页面及接口分别生效，独立关闭保持其他类型缓存命中');
+  console.log('PASS 八类配置通过生产页面及接口分别生效，独立关闭保持其他类型缓存命中');
 } finally {
   await stopServer();
   if (backend) {

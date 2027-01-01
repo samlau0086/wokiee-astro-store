@@ -20,6 +20,7 @@ try {
     page.on('pageerror', (error) => pageErrors.push(error.message));
     let quantity = 1;
     let threshold = 100;
+    let finishUpdate;
     const item = {
       key: 'cart-ui-test-item',
       quantity,
@@ -48,6 +49,13 @@ try {
       }
       const body = route.request().postDataJSON();
       if (body.action === 'update') {
+        const fail = await new Promise((resolve) => { finishUpdate = resolve; });
+        finishUpdate = undefined;
+        if (fail) {
+          const error = body.quantity === 0 ? 'Could not remove item. Please try again.' : 'Could not update item. Please try again.';
+          await route.fulfill({ status: 500, json: { error } });
+          return;
+        }
         quantity = body.quantity;
         await route.fulfill({ json: { cart: makeCart(), storefrontShippingProgress: threshold ? { threshold, amount: 37 * quantity, qualified: 37 * quantity >= threshold } : null } });
         return;
@@ -72,6 +80,56 @@ try {
     await page.goto('/cart');
     const cartPage = page.locator('main');
     await cartPage.locator('[data-cart-loading]').waitFor({ state: 'hidden' });
+    const verifyItemLoading = async (view, { quantity: nextQuantity, fail = false, button = 'Increase quantity' }) => {
+      const row = view.locator('.cart-item');
+      const previousQuantity = await row.locator('.cart-item-quantity span').innerText();
+      const before = await row.boundingBox();
+      await row.getByRole('button', { name: button, exact: true }).click();
+      const loading = row.getByRole('status', { name: nextQuantity === 0 ? 'Removing item' : 'Updating item' });
+      await loading.waitFor({ state: 'visible' });
+      assert.equal(await row.getAttribute('aria-busy'), 'true');
+      assert.equal(await row.getByRole('button', { name: 'Remove', exact: true }).isDisabled(), true);
+      assert.equal(await row.getByRole('button', { name: 'Increase quantity' }).isDisabled(), true);
+      assert.equal(await row.getByRole('button', { name: 'Decrease quantity' }).isDisabled(), true);
+      assert.equal(await row.locator('.cart-item-spinner').evaluate((node) => getComputedStyle(node).animationPlayState), 'running');
+      const after = await row.boundingBox();
+      const overlay = await loading.boundingBox();
+      assert.ok(before && after && overlay);
+      assert.deepEqual(after, before);
+      assert.ok(Math.abs(overlay.width - after.width) < 1 && Math.abs(overlay.height - after.height) <= 1);
+      await mkdir('.astro', { recursive: true });
+      assert.equal(await row.locator('.cart-item-quantity span').innerText(), previousQuantity);
+      await page.screenshot({ path: `.astro/cart-${nextQuantity === 0 ? 'removing' : 'updating'}-${view === cartPage ? 'page' : 'drawer'}-${width}.png` });
+      assert.equal(typeof finishUpdate, 'function');
+      finishUpdate(fail);
+      await loading.waitFor({ state: 'detached' });
+      if (fail) {
+        await page.locator('#store-status').filter({ hasText: nextQuantity === 0 ? 'Could not remove item' : 'Could not update item' }).waitFor({ state: 'visible' });
+        assert.equal(await row.locator('.cart-item-quantity span').innerText(), previousQuantity);
+      } else if (nextQuantity === 0) {
+        await row.waitFor({ state: 'detached' });
+      } else {
+        assert.equal(await row.locator('.cart-item-quantity span').innerText(), String(nextQuantity));
+      }
+      if (fail || nextQuantity > 0) {
+        assert.equal(await row.count(), 1);
+        assert.equal(await row.getAttribute('aria-busy'), null);
+        assert.equal(await row.getByRole('button', { name: 'Remove', exact: true }).isEnabled(), true);
+        assert.equal(await row.getByRole('button', { name: 'Increase quantity' }).isEnabled(), true);
+        assert.equal(await row.getByRole('button', { name: 'Decrease quantity' }).isEnabled(), true);
+      }
+    };
+    const assertCartBadges = async (count) => {
+      const badges = page.locator('[data-cart-count]');
+      assert.equal(await badges.count(), 2);
+      for (const badge of await badges.all()) {
+        const inHeader = await badge.evaluate((node) => !!node.closest('header'));
+        assert.equal(await badge.textContent(), String(count));
+        assert.equal(await badge.evaluate((node) => node.hidden), count === 0);
+        assert.equal(await badge.isVisible(), count > 0 && (inHeader || width < 768));
+      }
+    };
+    await assertCartBadges(1);
     assert.equal(await cartPage.locator('[data-cart-content]').isVisible(), true);
     assert.equal(await page.locator('[data-newsletter-popup]').isVisible(), false);
     if (await cartPage.locator('.cart-item').count() !== 1) {
@@ -106,15 +164,22 @@ try {
     await page.locator('[data-cart-note]').evaluate((note) => note.blur());
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: `.astro/cart-${width}.png`, fullPage: true });
-    await cartPage.locator('.cart-item-quantity button[aria-label="Increase quantity"]').click();
+    await verifyItemLoading(cartPage, { quantity: 2, fail: true });
+    await verifyItemLoading(cartPage, { quantity: 2 });
     await cartPage.getByText(/26\.00.*free shipping/i).waitFor();
     assert.equal(await cartPage.locator('.cart-shipping-track').getAttribute('aria-valuenow'), '74');
-    await cartPage.locator('.cart-item-quantity button[aria-label="Increase quantity"]').click();
+    await assertCartBadges(2);
+    await verifyItemLoading(cartPage, { quantity: 1, button: 'Decrease quantity', fail: true });
+    await verifyItemLoading(cartPage, { quantity: 1, button: 'Decrease quantity' });
+    await assertCartBadges(1);
+    await verifyItemLoading(cartPage, { quantity: 2 });
+    await verifyItemLoading(cartPage, { quantity: 3 });
     await cartPage.getByText("You've unlocked free shipping").waitFor();
     assert.equal(await cartPage.locator('.cart-shipping-track').getAttribute('aria-valuenow'), '100');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
-    await cartPage.getByRole('button', { name: 'Remove', exact: true }).click();
-    await cartPage.locator('.cart-item').waitFor({ state: 'detached' });
+    await verifyItemLoading(cartPage, { quantity: 0, button: 'Remove', fail: true });
+    await verifyItemLoading(cartPage, { quantity: 0, button: 'Remove' });
+    await assertCartBadges(0);
     assert.equal(await cartPage.locator('[data-checkout]').isDisabled(), true);
     assert.equal(await cartPage.locator('.cart-checkout-action').isVisible(), false);
     quantity = 1;
@@ -123,6 +188,7 @@ try {
     await page.locator('#mini-cart [data-cart-loading]').waitFor({ state: 'hidden' });
     await page.evaluate(() => window.openDrawer('mini-cart'));
     await page.locator('#mini-cart .cart-item').waitFor({ state: 'visible' });
+    await assertCartBadges(1);
     assert.equal(await page.locator('#mini-cart .cart-view-drawer').evaluate((view) => getComputedStyle(view).display), 'flex');
     assert.ok(await page.locator('#mini-cart .cart-item-image').evaluate((image) => {
       const { width, height } = image.getBoundingClientRect();
@@ -142,21 +208,28 @@ try {
     assert.equal(await miniCart.locator('[data-shipping-progress] [role="progressbar"]').getAttribute('aria-valuenow'), '74');
     assert.equal(await miniCart.locator('.cart-drawer-checkout').getAttribute('href'), '/checkout?step=delivery');
     assert.equal(await miniCart.getByRole('button', { name: 'Remove', exact: true }).locator('svg').count(), 1);
-    await miniCart.getByRole('button', { name: 'Increase quantity' }).click();
+    await verifyItemLoading(miniCart, { quantity: 2, fail: true });
+    await verifyItemLoading(miniCart, { quantity: 2 });
     await miniCart.locator('.cart-item-quantity span').filter({ hasText: /^2$/ }).waitFor();
     assert.equal(await miniCart.locator('[data-shipping-label]').innerText(), "You've unlocked free shipping");
     assert.equal(await miniCart.locator('[data-shipping-progress] [role="progressbar"]').getAttribute('aria-valuenow'), '100');
     threshold = 0;
-    await miniCart.getByRole('button', { name: 'Remove', exact: true }).click();
+    await verifyItemLoading(miniCart, { quantity: 0, button: 'Remove', fail: true });
+    await verifyItemLoading(miniCart, { quantity: 1, button: 'Decrease quantity', fail: true });
+    await verifyItemLoading(miniCart, { quantity: 1, button: 'Decrease quantity' });
+    await miniCart.locator('.cart-item-quantity span').filter({ hasText: /^1$/ }).waitFor();
+    await verifyItemLoading(miniCart, { quantity: 0, button: 'Decrease quantity' });
     await miniCart.getByText('Your cart is empty.').waitFor();
+    await assertCartBadges(0);
     assert.equal(await miniCart.locator('[data-shipping-progress]').isVisible(), false);
     await page.goto('/cart');
     await cartPage.locator('[data-cart-loading]').waitFor({ state: 'hidden' });
+    await assertCartBadges(0);
     assert.equal(await cartPage.locator('[data-shipping-progress]').isVisible(), false);
     assert.deepEqual(pageErrors, []);
     await context.close();
   }
-  console.log('Cart UI passed at 1440px and 390px. Terms consent, shipping progress, notes, quantity updates, and overflow checks passed.');
+  console.log('购物车 UI 在 1440px 和 390px 下通过，覆盖数量增减及删除 loading、失败恢复、减至零删除、条款、免邮进度、备注和溢出检查。');
 } finally {
   await browser.close();
 }

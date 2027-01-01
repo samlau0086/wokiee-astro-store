@@ -331,7 +331,8 @@ function initializeCard(card: HTMLElement) {
     content.replaceChildren(clone);
     const details = document.createElement('a');
     details.className = 'catalog-preview-link';
-    details.href = `/product/${encodeURIComponent(product.slug)}`;
+    details.href = card.querySelector<HTMLAnchorElement>('.catalog-card-name')?.getAttribute('href')
+      || `/product/${encodeURIComponent(product.slug)}`;
     details.textContent = 'View full details';
     clone.querySelector('.catalog-card-content')!.append(details);
     initializeCard(clone);
@@ -340,8 +341,20 @@ function initializeCard(card: HTMLElement) {
   updateOptions();
 }
 
-document.querySelectorAll<HTMLElement>('[data-catalog-card]').forEach(initializeCard);
-syncSavedButtons();
+const initializedCards = new WeakSet<HTMLElement>();
+export function initializeProductCards(root: ParentNode = document) {
+  root.querySelectorAll<HTMLElement>('[data-catalog-card]').forEach((card) => {
+    if (initializedCards.has(card)) return;
+    card.querySelectorAll<HTMLButtonElement>('[data-add-product]').forEach((button) => {
+      button.dataset.unavailable = String(button.disabled);
+    });
+    initializeCard(card);
+    initializedCards.add(card);
+  });
+  syncSavedButtons();
+  refreshCartButtons();
+}
+initializeProductCards();
 document.querySelectorAll<HTMLElement>('[data-open-wishlist], [data-open-compare]').forEach((button) => button.addEventListener('click', (event) => {
   event.preventDefault();
   const comparing = button.hasAttribute('data-open-compare');

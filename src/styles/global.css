@@ -22,6 +22,7 @@ html[dir="rtl"] .locale-options { text-align: right; }
 
 .skeleton { display: block; max-width: 100%; border-radius: 4px; background: #e9eaec; animation: skeleton-pulse 1.6s ease-in-out infinite; }
 .skeleton[hidden], [data-cart-loading][hidden] { display: none !important; }
+[data-cart-count][hidden] { display: none !important; }
 .skeleton-stack { display: grid; gap: 16px; min-width: 0; }
 .skeleton-line { height: 14px; }
 .skeleton-heading { width: 180px; height: 24px; }

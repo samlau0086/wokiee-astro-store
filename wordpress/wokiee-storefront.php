@@ -173,6 +173,10 @@ add_action( 'graphql_register_types', function () {
 		'type' => 'StorefrontShippingProgress',
 		'resolve' => 'wokiee_storefront_shipping_progress',
 	] );
+	register_graphql_field( 'RootMutation', 'storefrontShippingProgress', [
+		'type' => 'StorefrontShippingProgress',
+		'resolve' => 'wokiee_storefront_shipping_progress',
+	] );
 	register_graphql_field( 'RootQuery', 'storefrontCheckoutCartToken', [
 		'type' => 'String',
 		'resolve' => function () {
