@@ -1,21 +1,27 @@
 ---
 import { money, type Product } from '../lib/wordpress';
 import { getVariationGroups } from '../lib/variations';
+import StoreImage from './StoreImage.astro';
 
-interface Props { product: Product; currency: string }
-const { product, currency } = Astro.props;
+interface Props { product: Product; currency: string; initialVariationId?: number }
+const { product, currency, initialVariationId } = Astro.props;
 const { groups, variations, imageKey } = getVariationGroups(product);
 const choices = variations.map((variation) => ({ ...variation, price: money(variation.price, currency) }));
+const initial = variations.find((variation) => variation.id === initialVariationId)
+  || variations.find((variation) => variation.stockStatus !== 'OUT_OF_STOCK');
+const initialValues = Object.fromEntries(groups.map((group) => [
+  group.key, initial?.attributes[group.key] || group.options.find((option) => option.available)?.value,
+]));
 ---
-<div class="product-attribute-groups space-y-7" data-variation-matrix={JSON.stringify(choices)} data-image-attribute={imageKey} data-base-price={money(product.price, currency)}>
-  <input type="hidden" name="variationId" data-resolved-variation value="" />
+<div class="product-attribute-groups space-y-7" data-variation-matrix={JSON.stringify(choices)} data-initial-variation={initialVariationId} data-image-attribute={imageKey} data-base-price={money(product.price, currency)}>
+  <input type="hidden" name="variationId" data-resolved-variation value={initial?.stockStatus !== 'OUT_OF_STOCK' ? initial?.id : ''} />
   {groups.map((group) => <fieldset class="min-w-0" data-attribute-group={group.key}>
     <legend class="text-base font-medium mb-3">{group.name}<span data-selected-attribute></span></legend>
     <div class:list={['product-options', { 'product-image-options': group.imageOptions }]}>
       {group.options.map((option) => <label class="variation-option" title={option.value}>
-        <input type="radio" name={`attribute:${group.key}`} value={option.value} required disabled={!option.available} data-attribute-choice data-gallery={JSON.stringify(option.images)} class="sr-only" />
+        <input type="radio" name={`attribute:${group.key}`} value={option.value} required checked={initialValues[group.key] === option.value} disabled={!option.available} data-attribute-choice data-gallery={JSON.stringify(option.images)} class="sr-only" />
         <span class:list={['variation-tile', { 'variation-image-tile': !!option.images.length }]}>
-          {!!option.images.length && <img src={option.images[0].thumbnailUrl || option.images[0].sourceUrl} alt="" loading="lazy" />}
+          {!!option.images.length && <StoreImage src={option.images[0].thumbnailUrl || option.images[0].sourceUrl} alt="" width={160} height={160} loading="eager" />}
           <span class:list={['font-medium', { 'sr-only': !!option.images.length }]}>{option.value}</span>
         </span>
       </label>)}

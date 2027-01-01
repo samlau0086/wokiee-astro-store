@@ -1,0 +1,262 @@
+{
+  "generatedAt": "2027-01-01T11:51:32.693Z",
+  "base": "http://127.0.0.1:4339",
+  "lighthouseVersion": "13.9.1",
+  "environment": {
+    "networkUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+    "hostUserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "benchmarkIndex": 2992.5,
+    "credits": {
+      "axe-core": "4.14.1"
+    }
+  },
+  "runCount": 18,
+  "groups": [
+    {
+      "id": "home-mobile",
+      "name": "首页",
+      "device": "移动",
+      "baseline": {
+        "score": 89,
+        "lcpMs": 3222.3679999999995
+      },
+      "median": {
+        "score": 92,
+        "lcpMs": 2988.04649869888,
+        "cls": 0,
+        "tbtMs": 51.50000000000023
+      },
+      "runs": [
+        {
+          "file": "home-mobile-1.json",
+          "fetchTime": "2027-01-01T11:41:52.136Z",
+          "score": 90,
+          "lcpMs": 3109.226669786054,
+          "cls": 0,
+          "tbtMs": 2.5
+        },
+        {
+          "file": "home-mobile-2.json",
+          "fetchTime": "2027-01-01T11:42:29.501Z",
+          "score": 96,
+          "lcpMs": 2257.1513766886183,
+          "cls": 0,
+          "tbtMs": 78.5
+        },
+        {
+          "file": "home-mobile-3.json",
+          "fetchTime": "2027-01-01T11:42:57.735Z",
+          "score": 92,
+          "lcpMs": 2988.04649869888,
+          "cls": 0,
+          "tbtMs": 51.50000000000023
+        }
+      ]
+    },
+    {
+      "id": "shop-mobile",
+      "name": "商品目录",
+      "device": "移动",
+      "baseline": {
+        "score": 83,
+        "lcpMs": 3610.5992499999998
+      },
+      "median": {
+        "score": 91,
+        "lcpMs": 3041.8310578784194,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "runs": [
+        {
+          "file": "shop-mobile-1.json",
+          "fetchTime": "2027-01-01T11:43:33.158Z",
+          "score": 86,
+          "lcpMs": 3385.754954365167,
+          "cls": 0,
+          "tbtMs": 18.5
+        },
+        {
+          "file": "shop-mobile-2.json",
+          "fetchTime": "2027-01-01T11:44:02.822Z",
+          "score": 91,
+          "lcpMs": 3020.3407089270704,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "file": "shop-mobile-3.json",
+          "fetchTime": "2027-01-01T11:44:33.887Z",
+          "score": 91,
+          "lcpMs": 3041.8310578784194,
+          "cls": 0,
+          "tbtMs": 0
+        }
+      ]
+    },
+    {
+      "id": "category-mobile",
+      "name": "Shoes 类目",
+      "device": "移动",
+      "baseline": {
+        "score": 87,
+        "lcpMs": 3755.625046048711
+      },
+      "median": {
+        "score": 94,
+        "lcpMs": 2734.535028686006,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "runs": [
+        {
+          "file": "category-mobile-1.json",
+          "fetchTime": "2027-01-01T11:45:03.860Z",
+          "score": 85,
+          "lcpMs": 2796.0758079437774,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "file": "category-mobile-2.json",
+          "fetchTime": "2027-01-01T11:45:35.693Z",
+          "score": 94,
+          "lcpMs": 2734.535028686006,
+          "cls": 0,
+          "tbtMs": 17.5
+        },
+        {
+          "file": "category-mobile-3.json",
+          "fetchTime": "2027-01-01T11:46:01.631Z",
+          "score": 95,
+          "lcpMs": 2733.7858297158873,
+          "cls": 0,
+          "tbtMs": 0
+        }
+      ]
+    },
+    {
+      "id": "product-mobile",
+      "name": "商品详情",
+      "device": "移动",
+      "baseline": {
+        "score": 78,
+        "lcpMs": 4797.640720931094
+      },
+      "median": {
+        "score": 85,
+        "lcpMs": 3820.6148076994937,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "runs": [
+        {
+          "file": "product-mobile-1.json",
+          "fetchTime": "2027-01-01T11:46:31.123Z",
+          "score": 77,
+          "lcpMs": 3770.7095421503436,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "file": "product-mobile-2.json",
+          "fetchTime": "2027-01-01T11:47:07.468Z",
+          "score": 85,
+          "lcpMs": 3866.47990349449,
+          "cls": 0,
+          "tbtMs": 2
+        },
+        {
+          "file": "product-mobile-3.json",
+          "fetchTime": "2027-01-01T11:47:41.840Z",
+          "score": 86,
+          "lcpMs": 3820.6148076994937,
+          "cls": 0,
+          "tbtMs": 0
+        }
+      ]
+    },
+    {
+      "id": "blog-mobile",
+      "name": "文章",
+      "device": "移动",
+      "baseline": {
+        "score": 94,
+        "lcpMs": 2763.214
+      },
+      "median": {
+        "score": 93,
+        "lcpMs": 2987.3145008505926,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "runs": [
+        {
+          "file": "blog-mobile-1.json",
+          "fetchTime": "2027-01-01T11:48:14.767Z",
+          "score": 93,
+          "lcpMs": 2987.3145008505926,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "file": "blog-mobile-2.json",
+          "fetchTime": "2027-01-01T11:48:47.832Z",
+          "score": 93,
+          "lcpMs": 2962.21254724143,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "file": "blog-mobile-3.json",
+          "fetchTime": "2027-01-01T11:49:17.012Z",
+          "score": 93,
+          "lcpMs": 3001.252165786492,
+          "cls": 0,
+          "tbtMs": 0
+        }
+      ]
+    },
+    {
+      "id": "home-desktop",
+      "name": "首页",
+      "device": "桌面",
+      "baseline": {
+        "score": 96,
+        "lcpMs": 1074.06438
+      },
+      "median": {
+        "score": 99,
+        "lcpMs": 791.9404840345858,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "runs": [
+        {
+          "file": "home-desktop-1.json",
+          "fetchTime": "2027-01-01T11:49:55.033Z",
+          "score": 99,
+          "lcpMs": 807.3721674759892,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "file": "home-desktop-2.json",
+          "fetchTime": "2027-01-01T11:50:24.410Z",
+          "score": 99,
+          "lcpMs": 788.9975907933964,
+          "cls": 0,
+          "tbtMs": 0.5
+        },
+        {
+          "file": "home-desktop-3.json",
+          "fetchTime": "2027-01-01T11:50:57.930Z",
+          "score": 99,
+          "lcpMs": 791.9404840345858,
+          "cls": 0,
+          "tbtMs": 0
+        }
+      ]
+    }
+  ]
+}

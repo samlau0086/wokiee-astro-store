@@ -1,6 +1,7 @@
 import { matchesVariation } from '../lib/variations';
 import type { CardData } from '../lib/catalog-card';
 import { refreshCartButtons } from './storefront';
+import { optimizedImageUrl, setResponsiveImage } from '../lib/images';
 
 type SavedProduct = Omit<CardData, 'groups' | 'variations'>;
 const dialog = document.querySelector<HTMLDialogElement>('[data-catalog-dialog]');
@@ -108,7 +109,11 @@ function renderWishlist() {
     const stock = item.querySelector<HTMLElement>('[data-saved-stock]')!;
     stock.textContent = product.stock;
     const image = item.querySelector<HTMLImageElement>('img')!;
-    if (product.images[0]) { image.src = product.images[0]; image.alt = product.name; }
+    if (product.images[0]) {
+      image.src = optimizedImageUrl(product.images[0], 160, 200);
+      image.dataset.imageComponent = 'true';
+      image.alt = product.name;
+    }
     else image.remove();
     const remove = item.querySelector<HTMLButtonElement>('[data-saved-remove]')!;
     remove.setAttribute('aria-label', `Remove ${product.name} from wishlist`);
@@ -144,7 +149,8 @@ function renderWishlist() {
         const media = item.querySelector('[data-saved-link]')!;
         const photo = media.querySelector('img') || document.createElement('img');
         if (current.images[0]) {
-          photo.src = current.images[0];
+          photo.src = optimizedImageUrl(current.images[0], 160, 200);
+          photo.dataset.imageComponent = 'true';
           photo.alt = current.name;
           photo.width = 80;
           photo.height = 100;
@@ -218,7 +224,11 @@ function renderSaved(key: string) {
     item.querySelector('[data-saved-price]')!.textContent = product.price;
     item.querySelector('[data-saved-stock]')!.textContent = product.stock;
     const image = item.querySelector<HTMLImageElement>('img')!;
-    if (product.images[0]) { image.src = product.images[0]; image.alt = product.name; }
+    if (product.images[0]) {
+      image.src = optimizedImageUrl(product.images[0], 600, 800);
+      image.dataset.imageComponent = 'true';
+      image.alt = product.name;
+    }
     else image.remove();
     const attributes = item.querySelector('dl')!;
     if (key === compareKey) {
@@ -296,7 +306,7 @@ function initializeCard(card: HTMLElement) {
     button.addEventListener('click', () => {
       if (!picture || !product.images.length) return;
       imageIndex = (imageIndex + Number(button.dataset.cardStep) + product.images.length) % product.images.length;
-      picture.src = product.images[imageIndex];
+      setResponsiveImage(picture, product.images[imageIndex], 600, 800);
     });
   });
   card.querySelector('[data-card-save]')?.addEventListener('click', () => {

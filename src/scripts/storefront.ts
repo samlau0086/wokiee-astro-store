@@ -1,4 +1,5 @@
 import { matchesVariation, type VariationChoice } from '../lib/variations';
+import { optimizedImageUrl, setResponsiveImage } from '../lib/images';
 
 interface CartItem {
   key: string;
@@ -49,6 +50,19 @@ function updateLowStockNotice(candidate?: { manageStock?: string | null; stockQu
   if (label) label.textContent = visible ? `Just ${quantity} left. Order soon!` : '';
 }
 
+function updateProductStock(stock?: string) {
+  const container = document.querySelector<HTMLElement>('[data-product-stock]');
+  const label = container?.querySelector<HTMLElement>('[data-product-stock-label]');
+  if (!container || !label) return;
+  label.textContent = stock === 'OUT_OF_STOCK' ? 'Sold out' : stock === 'ON_BACKORDER' ? 'Available on backorder' : 'In stock';
+  container.classList.toggle('text-green-700', stock === 'IN_STOCK');
+  container.classList.toggle('text-gray-500', stock !== 'IN_STOCK');
+  const indicator = container.querySelector('span[aria-hidden]');
+  if (indicator) indicator.textContent = stock === 'IN_STOCK' ? '●' : '○';
+  const submit = document.querySelector<HTMLButtonElement>('#product-form button[type="submit"]');
+  if (submit) submit.textContent = stock === 'OUT_OF_STOCK' ? 'Sold out' : 'Add to cart';
+}
+
 export function refreshCartButtons() {
   const formSubmit = document.querySelector<HTMLButtonElement>('#product-form button[type="submit"]');
   const stickySubmit = document.querySelector<HTMLButtonElement>('[data-product-sticky-add]');
@@ -74,6 +88,12 @@ function setCartActionLoading(loading: boolean, trigger?: HTMLButtonElement) {
   if (purchase) {
     if (loading) purchase.dataset.cardLoading = 'true';
     else delete purchase.dataset.cardLoading;
+  }
+  if (trigger?.matches('#product-form button[type="submit"]')) {
+    document.querySelectorAll<HTMLButtonElement>('#product-form button[type="submit"], [data-product-sticky-add]').forEach((button) => {
+      if (loading) button.dataset.productLoading = 'true';
+      else delete button.dataset.productLoading;
+    });
   }
 }
 
@@ -133,6 +153,9 @@ function renderCart() {
   document.querySelectorAll('[data-cart-count]').forEach((node) => {
     node.textContent = String(cart!.contents.itemCount);
   });
+  document.querySelectorAll('[data-cart-trigger]').forEach((node) => {
+    node.setAttribute('aria-label', `Cart, ${cart!.contents.itemCount} items`);
+  });
   document.querySelectorAll<HTMLElement>('[data-cart-view]').forEach((view) => {
     const loading = view.querySelector<HTMLElement>('[data-cart-loading]')!;
     loading.hidden = true;
@@ -163,7 +186,10 @@ function renderCart() {
       const productCell = element('div', '', 'cart-item-product');
       if (product.image?.sourceUrl) {
         const image = element('img', '', 'cart-item-image');
-        image.src = product.image.sourceUrl;
+        image.src = optimizedImageUrl(product.image.sourceUrl, 240, 308);
+        image.dataset.imageComponent = 'true';
+        image.width = 240;
+        image.height = 308;
         image.alt = product.name;
         productCell.append(image);
       } else if (drawer) {
@@ -343,8 +369,13 @@ function selectProductImage(sourceUrl?: string, altText?: string) {
   if (!main) return;
   main.classList.toggle('hidden', !sourceUrl);
   productGallery?.querySelector('[data-product-image-empty]')?.classList.toggle('hidden', !!sourceUrl);
-  if (sourceUrl) main.src = sourceUrl;
-  else main.removeAttribute('src');
+  if (sourceUrl) {
+    setResponsiveImage(main, sourceUrl, 1200, 1500);
+  }
+  else {
+    main.removeAttribute('src');
+    main.removeAttribute('srcset');
+  }
   main.alt = altText || productGallery?.dataset.productName || '';
   productGallery?.querySelectorAll<HTMLButtonElement>('[data-product-image]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.productImage === sourceUrl));
@@ -362,7 +393,10 @@ function renderProductGallery(images: ProductImage[]) {
     button.dataset.imageAlt = image.altText || productGallery?.dataset.productName || '';
     button.ariaLabel = `View image ${index + 1}`;
     const thumbnail = element('img');
-    thumbnail.src = image.thumbnailUrl || image.sourceUrl;
+    thumbnail.src = optimizedImageUrl(image.thumbnailUrl || image.sourceUrl, 160, 200);
+    thumbnail.dataset.imageComponent = 'true';
+    thumbnail.width = 160;
+    thumbnail.height = 200;
     thumbnail.alt = '';
     button.append(thumbnail);
     thumbnails.append(button);
@@ -450,11 +484,12 @@ if (variationMatrix) {
       }
       group.querySelector('[data-selected-attribute]')!.textContent = values[key] ? `: ${values[key]}` : '';
     }
-    const selected = Object.keys(values).length === groups.length ? available.find((variation) => matchesVariation(variation, values)) : undefined;
+    const selected = Object.keys(values).length === groups.length ? variations.find((variation) => matchesVariation(variation, values)) : undefined;
     resolved.value = selected ? String(selected.id) : '';
     document.getElementById('product-price')!.textContent = selected?.price || variationMatrix!.dataset.basePrice || '';
     updateLowStockNotice(selected);
-    submit.dataset.unavailable = String(!selected);
+    updateProductStock(selected?.stockStatus);
+    submit.dataset.unavailable = String(!selected || selected.stockStatus === 'OUT_OF_STOCK');
     updateBusyState();
 
     if (changed?.name === `attribute:${variationMatrix!.dataset.imageAttribute}`) {
@@ -465,7 +500,7 @@ if (variationMatrix) {
   variationMatrix.addEventListener('change', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.hasAttribute('data-attribute-choice')) updateGroupedOptions(event.target);
   });
-  const firstAvailable = available[0];
+  const firstAvailable = variations.find((variation) => String(variation.id) === variationMatrix.dataset.initialVariation) || available[0];
   if (firstAvailable) {
     for (const group of groups) {
       const key = group.dataset.attributeGroup!;
@@ -478,8 +513,12 @@ if (variationMatrix) {
   const imageGroup = groups.find((group) => group.dataset.attributeGroup === variationMatrix.dataset.imageAttribute);
   const selectedValuesAtStart = selectedValues();
   const selectedAtStart = available.find((variation) => matchesVariation(variation, selectedValuesAtStart));
-  updateGroupedOptions(imageGroup?.querySelector<HTMLInputElement>('[data-attribute-choice]:checked') ?? undefined);
-  if (!imageGroup && selectedAtStart) renderProductGallery(selectedAtStart.images.length ? selectedAtStart.images : parentImages);
+  updateGroupedOptions();
+  const selectedImage = imageGroup?.querySelector<HTMLInputElement>('[data-attribute-choice]:checked');
+  if (selectedImage) {
+    const images: ProductImage[] = JSON.parse(selectedImage.dataset.gallery || '[]');
+    renderProductGallery(images.length ? images : parentImages);
+  } else if (selectedAtStart) renderProductGallery(selectedAtStart.images.length ? selectedAtStart.images : parentImages);
 }
 productForm?.addEventListener('change', (event) => {
   const selected = event.target;
@@ -488,6 +527,10 @@ productForm?.addEventListener('change', (event) => {
   if (selectedLabel) selectedLabel.textContent = `: ${selected.dataset.label || ''}`;
   const price = selected.dataset.price;
   if (price) document.getElementById('product-price')!.textContent = price;
+  updateProductStock(selected.dataset.stock);
+  const submit = productForm.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  submit.dataset.unavailable = String(selected.dataset.stock === 'OUT_OF_STOCK');
+  updateBusyState();
   updateLowStockNotice({
     manageStock: selected.dataset.manageStock,
     stockQuantity: selected.dataset.stockQuantity === '' ? null : Number(selected.dataset.stockQuantity),

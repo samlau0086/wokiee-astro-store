@@ -1,3 +1,15 @@
+---
+import StoreImage from './StoreImage.astro';
+import { graphql } from '../lib/wordpress';
+import { getRequestLocale } from '../lib/i18n';
+let categories: { slug: string; name: string }[] = [];
+try {
+  const result = await graphql<{ productCategories: { nodes: typeof categories } }>(`query CategoryInfo {
+    productCategories(first: 6, where: { hideEmpty: true }) { nodes { slug name } }
+  }`, {}, undefined, true, true, getRequestLocale(Astro.url, Astro.cookies, Astro.locals));
+  categories = result.productCategories.nodes;
+} catch { /* 分类暂不可用时仍保留商品目录入口。 */ }
+---
 <footer class="bg-black text-white pt-12 pb-6">
   <div class="site-container">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 pb-10 border-b border-white/10">
@@ -11,11 +23,12 @@
           <input
             type="email"
             placeholder="Email"
+            aria-label="Email address"
             class="flex-1 bg-transparent px-4 py-3 text-base text-white placeholder-gray-400 focus:outline-none"
           />
-          <button type="submit" class="px-4 text-white hover:bg-white/10">→</button>
+          <button type="submit" aria-label="Subscribe" class="px-4 text-white hover:bg-white/10">→</button>
         </form>
-        <p class="text-base text-gray-500 mt-2">
+        <p class="text-base text-gray-400 mt-2">
           By clicking the button you agree to the <a href="/privacy-policy" class="underline">Privacy Policy</a> and <a href="/terms-and-conditions" class="underline">Terms and Conditions</a>.
         </p>
       </div>
@@ -23,12 +36,8 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 py-10">
       <div class="lg:col-span-2 text-base space-y-2.5 text-gray-300">
-        <div><a href="#" class="hover:text-white">Women</a></div>
-        <div><a href="#" class="hover:text-white">Men</a></div>
-        <div><a href="#" class="hover:text-white">Shoes</a></div>
-        <div><a href="#" class="hover:text-white">Accessories</a></div>
-        <div><a href="#" class="hover:text-white">Clearance</a></div>
-        <div><a href="#" class="hover:text-white">New Arrivals</a></div>
+        <div><a href="/shop" class="hover:text-white">Shop all</a></div>
+        {categories.map((category) => <div><a href={`/product-category/${encodeURIComponent(category.slug)}`} class="hover:text-white">{category.name}</a></div>)}
       </div>
       <div class="lg:col-span-2 text-base space-y-2.5 text-gray-400">
         <div><a href="/about-us" class="hover:text-white">About Us</a></div>
@@ -39,15 +48,15 @@
         <div><a href="/contact-us" class="hover:text-white">Contacts</a></div>
       </div>
       <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <a href="#" class="relative rounded-xl overflow-hidden h-52 group">
-          <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600&q=80" alt="New In Weekly" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        <a href="/shop" class="relative rounded-xl overflow-hidden h-52 group">
+          <StoreImage src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600&q=80" alt="New In Weekly" width={600} height={400} loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-5 text-center">
             <span class="text-base text-white/80">Fresh drops. Nonstop style</span>
             <span class="text-xl font-bold">New In Weekly</span>
           </div>
         </a>
-        <a href="#" class="relative rounded-xl overflow-hidden h-52 group">
-          <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=600&q=80" alt="Style Starts Here" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        <a href="/shop" class="relative rounded-xl overflow-hidden h-52 group">
+          <StoreImage src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=600&q=80" alt="Style Starts Here" width={600} height={400} loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-5 text-center">
             <span class="text-xl font-bold">Style Starts Here</span>
             <span class="text-base text-white/80">Shop the collection</span>
@@ -56,7 +65,7 @@
       </div>
     </div>
 
-    <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-base text-gray-500">
+    <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-base text-gray-400">
       <div class="flex flex-wrap items-center gap-4">
         <span>© 2026 Wokiee. All Rights Reserved.</span>
       </div>

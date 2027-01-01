@@ -1,24 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import StoreImage from '../components/StoreImage.astro';
 import ProductCard from '../components/ProductCard.astro';
-import TrustBadges from '../components/TrustBadges.astro';
 import { getCatalog } from '../lib/wordpress';
 import { getRequestLocale } from '../lib/i18n';
-const locale = getRequestLocale(Astro.url, Astro.cookies);
+const locale = getRequestLocale(Astro.url, Astro.cookies, Astro.locals);
 let catalog;
 let error = '';
 try { catalog = await getCatalog('', undefined, undefined, locale); }
 catch { error = 'Products are temporarily unavailable. Please try again.'; Astro.response.status = 503; }
 ---
 
-<BaseLayout title="Wokiee — Home">
+<BaseLayout title="Wokiee | Clothing, Shoes & Accessories" description="Explore clothing, footwear and accessories at Wokiee. Browse collections, compare available colours and sizes, and view product details before you choose.">
   <section class="relative bg-[#ECEEF2] overflow-hidden">
     <div class="site-container py-20 lg:py-28 text-center relative z-10">
       <div class="text-[64px] sm:text-[110px] lg:text-[160px] font-extrabold tracking-tighter text-brand-blue leading-none select-none">
         wokiee
       </div>
-      <h1 class="text-xl sm:text-3xl font-bold mt-2 text-gray-900">All-in-One E-Commerce Theme</h1>
-      <p class="text-base sm:text-base text-gray-600 mt-2">More than just a theme — it's a complete design toolkit!</p>
+      <h1 class="text-xl sm:text-3xl font-bold mt-2 text-gray-900">Clothing, Shoes &amp; Accessories</h1>
+      <p class="text-base sm:text-base text-gray-600 mt-2">Explore everyday styles by category, colour and size.</p>
       <div class="mt-6 flex justify-center gap-3">
         <a href="/shop" class="bg-black text-white px-6 py-2.5 rounded text-base font-semibold hover:bg-brand-blue transition">
           Shop Collection
@@ -28,9 +28,9 @@ catch { error = 'Products are temporarily unavailable. Please try again.'; Astro
   </section>
 
   <section class="site-container py-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
-    {catalog?.productCategories.nodes.map((cat) => (
+    {catalog?.productCategories.nodes.map((cat, index) => (
       <a href={`/product-category/${encodeURIComponent(cat.slug)}`} class="relative h-64 rounded-lg overflow-hidden group bg-gray-100">
-        {cat.image && <img src={cat.image.sourceUrl} alt={cat.name} class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />}
+        {cat.image && <StoreImage src={cat.image.sourceUrl} alt={cat.name} width={600} height={400} loading={index < 2 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} sizes="(min-width: 1024px) 25vw, 50vw" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />}
         <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
           <span class="bg-white/95 text-black px-5 py-2 rounded font-bold text-base">{cat.name}</span>
         </div>
@@ -41,7 +41,7 @@ catch { error = 'Products are temporarily unavailable. Please try again.'; Astro
   <section class="site-container py-12">
     <div class="text-center mb-8">
       <div class="text-base text-brand-blue font-semibold uppercase tracking-wider">Featured</div>
-      <h2 class="text-2xl font-bold mt-1">Most Loved Products</h2>
+      <h2 class="text-2xl font-bold mt-1">Explore the Collection</h2>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
       {catalog?.products.nodes.map((product) => (
@@ -54,16 +54,9 @@ catch { error = 'Products are temporarily unavailable. Please try again.'; Astro
 
   <div class="bg-[#EFFF41] py-2.5 overflow-hidden text-base font-bold text-black uppercase tracking-wider my-8">
     <div class="animate-marquee gap-10">
-      <span>★ NEW SEASON DROP</span>
-      <span>★ UP TO 50% OFF</span>
-      <span>★ FREE SHIPPING OVER $50</span>
-      <span>★ NEW SEASON DROP</span>
-      <span>★ UP TO 50% OFF</span>
-      <span>★ FREE SHIPPING OVER $50</span>
-      <span>★ NEW SEASON DROP</span>
-      <span>★ UP TO 50% OFF</span>
+      <span>Clothing</span><span>Footwear</span><span>Accessories</span>
+      <span>Clothing</span><span>Footwear</span><span>Accessories</span>
     </div>
   </div>
 
-  <TrustBadges />
 </BaseLayout>

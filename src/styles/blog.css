@@ -61,6 +61,8 @@
 .blog-share { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 36px; font-size: 16px; }
 .blog-comments { margin-top: 80px; padding-top: 64px; border-top: 1px solid #e5e7eb; scroll-margin-top: 120px; }
 .blog-comments h2, .blog-comments-count { text-align: center; font-size: 28px; font-weight: 500; line-height: 1.3; }
+.blog-comments-loading { display: grid; gap: 20px; margin-top: 32px; min-height: 240px; }
+.blog-comments-loading .skeleton { display: block; border-radius: 5px; }
 .blog-comment-form { display: grid; gap: 20px; margin-top: 32px; }
 .blog-form-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .blog-comment-form label { display: grid; gap: 8px; min-width: 0; font-size: 16px; }

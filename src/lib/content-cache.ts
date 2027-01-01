@@ -6,15 +6,27 @@ const pending = new Map<string, Promise<unknown>>();
 const maxFiles = 1000;
 let nextCleanup = 0;
 
-function settings(kind: 'content' | 'stock') {
-  const configuredTtl = process.env.CONTENT_CACHE_TTL_SECONDS ?? import.meta.env?.CONTENT_CACHE_TTL_SECONDS;
-  const ttl = configuredTtl === undefined ? 86400 : Number(configuredTtl);
-  const configuredStockTtl = process.env.PRODUCT_STOCK_CACHE_TTL_SECONDS ?? import.meta.env?.PRODUCT_STOCK_CACHE_TTL_SECONDS;
-  const stockTtl = configuredStockTtl === undefined ? 300 : Number(configuredStockTtl);
-  const contentTtl = Number.isFinite(ttl) && ttl >= 0 ? ttl : 86400;
-  const seconds = kind === 'stock' && contentTtl !== 0
-    ? (Number.isFinite(stockTtl) && stockTtl >= 0 ? stockTtl : 300)
-    : contentTtl;
+export type ContentCacheKind = 'content' | 'stock' | 'blogList' | 'blogArticle' | 'category' | 'catalog' | 'product' | 'variations';
+
+function ttlSeconds(value: string | undefined, fallback: number) {
+  if (value === undefined || value.trim() === '') return fallback;
+  const seconds = Number(value);
+  return Number.isFinite(seconds * 1000) && seconds >= 0 ? seconds : fallback;
+}
+
+function settings(kind: ContentCacheKind) {
+  const configured = {
+    content: process.env.CONTENT_CACHE_TTL_SECONDS ?? import.meta.env?.CONTENT_CACHE_TTL_SECONDS,
+    stock: process.env.PRODUCT_STOCK_CACHE_TTL_SECONDS ?? import.meta.env?.PRODUCT_STOCK_CACHE_TTL_SECONDS,
+    blogList: process.env.BLOG_LIST_CACHE_TTL_SECONDS ?? import.meta.env?.BLOG_LIST_CACHE_TTL_SECONDS,
+    blogArticle: process.env.BLOG_ARTICLE_CACHE_TTL_SECONDS ?? import.meta.env?.BLOG_ARTICLE_CACHE_TTL_SECONDS,
+    category: process.env.CATEGORY_CACHE_TTL_SECONDS ?? import.meta.env?.CATEGORY_CACHE_TTL_SECONDS,
+    catalog: process.env.CATALOG_CACHE_TTL_SECONDS ?? import.meta.env?.CATALOG_CACHE_TTL_SECONDS,
+    product: process.env.PRODUCT_CACHE_TTL_SECONDS ?? import.meta.env?.PRODUCT_CACHE_TTL_SECONDS,
+    variations: process.env.PRODUCT_VARIATIONS_CACHE_TTL_SECONDS ?? import.meta.env?.PRODUCT_VARIATIONS_CACHE_TTL_SECONDS,
+  };
+  const contentTtl = ttlSeconds(configured.content, 86400);
+  const seconds = contentTtl === 0 ? 0 : ttlSeconds(configured[kind], kind === 'stock' ? 300 : contentTtl);
   return {
     ttl: seconds * 1000,
     directory: resolve(process.env.CONTENT_CACHE_DIR || import.meta.env?.CONTENT_CACHE_DIR || '.cache/public-content'),
@@ -41,10 +53,12 @@ async function cleanup(directory: string) {
 }
 
 // 仅由明确选择的公开内容查询调用，磁盘错误时继续使用后端结果。
-export async function cachedContent<T>(key: string, load: () => Promise<T>, kind: 'content' | 'stock' = 'content'): Promise<T> {
+export async function cachedContent<T>(key: string, load: () => Promise<T>, kind: ContentCacheKind = 'content'): Promise<T> {
   const { ttl, directory } = settings(kind);
   if (ttl === 0) return load();
-  const digest = createHash('sha256').update(JSON.stringify({ key, kind })).digest('hex');
+  // 完整查询键已包含内容类型，沿用原 content/stock 文件名以复用已有缓存。
+  const storageKind = kind === 'stock' ? 'stock' : 'content';
+  const digest = createHash('sha256').update(JSON.stringify({ key, kind: storageKind })).digest('hex');
   const path = join(directory, `${digest}.json`);
   const existing = pending.get(path);
   if (existing) return structuredClone(await existing) as T;

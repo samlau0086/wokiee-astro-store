@@ -1,10 +1,12 @@
 ---
 import { ArrowRight, Mail, X } from '@lucide/astro';
 import SocialLinks from './SocialLinks.astro';
+import StoreImage from './StoreImage.astro';
 ---
-<aside class="newsletter-popup" data-newsletter-popup aria-labelledby="newsletter-heading" hidden>
+<button type="button" class="newsletter-trigger" data-newsletter-open aria-controls="newsletter-popup" aria-expanded="false"><Mail size={20} aria-hidden="true" /><span>Newsletter</span></button>
+<aside id="newsletter-popup" class="newsletter-popup" data-newsletter-popup aria-labelledby="newsletter-heading" hidden>
   <button type="button" class="newsletter-close" data-newsletter-close aria-label="Close newsletter"><X size={22} /></button>
-  <img class="newsletter-image" src="/images/about-everyday.jpg" alt="Everyday fashion" width="300" height="340" loading="lazy" />
+  <StoreImage class="newsletter-image" src="/images/about-everyday.jpg" alt="Everyday fashion" width={300} height={340} loading="lazy" />
   <div class="newsletter-copy">
     <h2 id="newsletter-heading">Stay in the Loop</h2>
     <p>Discover new arrivals, exclusive offers, and the latest trends.</p>
@@ -25,6 +27,9 @@ import SocialLinks from './SocialLinks.astro';
 <style>
   .newsletter-popup { position: fixed; right: 24px; bottom: 24px; z-index: 45; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; width: min(660px, calc(100% - 32px)); padding: 32px; border-radius: 8px; background: white; color: #111; box-shadow: 0 8px 40px #0002; max-height: calc(100dvh - 32px); overflow-y: auto; animation: newsletter-enter .35s ease-out both; }
   .newsletter-popup[hidden] { display: none; }
+  .newsletter-trigger { position: fixed; right: 16px; bottom: 88px; z-index: 38; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 14px; border: 1px solid #ddd; border-radius: 6px; background: #fff; box-shadow: 0 2px 8px #0001; }
+  .newsletter-trigger[hidden] { display: none; }
+  @media (min-width: 768px) { .newsletter-trigger { bottom: 16px; } }
   .newsletter-popup[data-closing] { animation: newsletter-exit .35s ease-in both; pointer-events: none; }
   .newsletter-close { position: absolute; right: 5px; top: 5px; display: grid; place-items: center; width: 32px; height: 32px; }
   .newsletter-image { width: 100%; height: 100%; min-height: 290px; object-fit: cover; border-radius: 6px; }
@@ -49,7 +54,7 @@ import SocialLinks from './SocialLinks.astro';
   @keyframes newsletter-enter { from { transform: translateX(calc(100% + 32px)); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
   @keyframes newsletter-exit { to { transform: translateX(calc(100% + 32px)); opacity: 0; } }
   @media (max-width: 600px) {
-    .newsletter-popup { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); padding: 28px 20px 20px; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+    .newsletter-popup { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 160px); padding: 28px 20px 20px; gap: 16px; grid-template-columns: minmax(0, 1fr); }
     .newsletter-image { display: none; }
     h2 { font-size: 24px; }
     .newsletter-copy { gap: 14px; }
@@ -60,6 +65,7 @@ import SocialLinks from './SocialLinks.astro';
 <script>
   const popup = document.querySelector<HTMLElement>('[data-newsletter-popup]');
   if (popup) {
+  const trigger = document.querySelector<HTMLButtonElement>('[data-newsletter-open]')!;
   const form = popup.querySelector<HTMLFormElement>('form')!;
   const status = popup.querySelector<HTMLElement>('[data-newsletter-status]')!;
   const interval = 12 * 60 * 60 * 1000;
@@ -75,14 +81,13 @@ import SocialLinks from './SocialLinks.astro';
       subscribed = subscribed || localStorage.getItem(subscribedKey) === '1';
       dismissedAt = Math.max(dismissedAt, Number(localStorage.getItem(dismissedKey)) || 0);
     } catch {}
-    if (subscribed) return;
+    if (subscribed) { trigger.hidden = true; return; }
     const remaining = dismissedAt + interval - Date.now();
     if (remaining > 0) {
       reminderTimer = setTimeout(updateReminder, remaining);
       return;
     }
-    popup.removeAttribute('data-closing');
-    popup.hidden = false;
+    trigger.hidden = false;
   };
   const dismiss = () => {
     clearTimeout(dismissTimer);
@@ -94,12 +99,21 @@ import SocialLinks from './SocialLinks.astro';
     }
     if (popup.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     popup.setAttribute('data-closing', '');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (!subscribed) trigger.focus();
     setTimeout(() => { popup.hidden = true; }, 350);
   };
   updateReminder();
+  trigger.addEventListener('click', () => {
+    popup.removeAttribute('data-closing');
+    popup.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    popup.querySelector<HTMLInputElement>('input[type="email"]')?.focus();
+  });
   window.addEventListener('storage', (event) => {
     if (event.key === subscribedKey && event.newValue === '1') {
       subscribed = true;
+      trigger.hidden = true;
       clearTimeout(reminderTimer);
       if (!popup.hidden) dismiss();
     } else if (event.key === dismissedKey && event.newValue) {

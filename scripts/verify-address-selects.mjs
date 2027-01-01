@@ -7,7 +7,7 @@ const errors = [];
 const countries = {
   CN: 'China', US: 'United States (US)', CA: 'Canada', GB: 'United Kingdom (UK)',
   DE: 'Germany', SE: 'Sweden', NO: 'Norway', CH: 'Switzerland', IS: 'Iceland',
-  FR: 'France', AR: 'Argentina', AU: 'Australia', AT: 'Austria', BE: 'Belgium',
+  FR: 'France', ES: 'Spain', IT: 'Italy', AR: 'Argentina', AU: 'Australia', AT: 'Austria', BE: 'Belgium',
   BR: 'Brazil', AX: 'Åland Islands', CI: "Côte d'Ivoire", JP: 'Japan', KP: 'North Korea',
 };
 const states = { CN: { GD: 'Guangdong / 广东', BJ: 'Beijing / 北京' }, US: { CA: 'California', NY: 'New York' }, CA: { ON: 'Ontario', QC: 'Quebec' }, GB: [], FR: [] };
@@ -46,8 +46,8 @@ try {
     await country.click();
     const options = dialog.locator('.address-select-panel:not([hidden]) [role="option"]');
     const codes = await options.evaluateAll((nodes) => nodes.map((node) => node.dataset.value));
-    assert.deepEqual(codes.slice(0, 11), ['IS', 'NO', 'CH', 'DE', 'SE', 'BE', 'GB', 'CA', 'US', 'AT', 'FR']);
-    const otherNames = codes.slice(11).map((code) => countries[code]);
+    assert.deepEqual(codes.slice(0, 6), ['US', 'CA', 'FR', 'DE', 'ES', 'IT']);
+    const otherNames = codes.slice(6).map((code) => countries[code]);
     assert.deepEqual(otherNames, [...otherNames].sort(collator.compare));
     const countryFlags = await options.evaluateAll((nodes) => nodes.map((node) => {
       const flag = node.querySelector('.address-select-flag');
@@ -123,7 +123,7 @@ try {
     assert.equal(await add.locator('[name="country"]').inputValue(), 'CN');
     assert.equal(await add.getByRole('combobox', { name: 'State / province', exact: true }).evaluate((node) => node.checkValidity()), false);
     await add.getByRole('button', { name: 'Cancel', exact: true }).click();
-    console.log(`PASS ${width}px 新增/编辑回填、HDI/字母排序、国旗加载、搜索/重音/中文/代码、键盘/触屏、国家联动、自由输入、提交代码、必填和弹窗布局`);
+    console.log(`PASS ${width}px 新增/编辑回填、指定国家优先/字母排序、国旗加载、搜索/重音/中文/代码、键盘/触屏、国家联动、自由输入、提交代码、必填和弹窗布局`);
     await context.close();
   }
   assert.deepEqual(errors, [], '浏览器无脚本错误');

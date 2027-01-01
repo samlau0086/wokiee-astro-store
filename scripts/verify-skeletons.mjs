@@ -22,6 +22,21 @@ async function noOverflow(page) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '页面不能横向溢出');
 }
 
+async function checkDrawerSkeleton(page) {
+  await page.locator('#mini-cart [data-panel]').evaluate(async (panel) => {
+    await Promise.all(panel.getAnimations().map((animation) => animation.finished));
+  });
+  const drawerLoading = page.locator('#mini-cart [data-cart-loading]');
+  const loadingBounds = await drawerLoading.boundingBox();
+  const rowBounds = await drawerLoading.locator('.skeleton-cart-row').first().boundingBox();
+  assert.equal(rowBounds.x, loadingBounds.x + 20, '骨架屏保留商品列表左侧内边距');
+  assert.equal(rowBounds.width, loadingBounds.width - 40, '骨架屏保留商品列表两侧内边距');
+  const imageBounds = await drawerLoading.locator('.skeleton-product-image').first().boundingBox();
+  assert.ok(Math.abs(imageBounds.width - Math.min(120, rowBounds.width * .34)) < 1, '缩略图列宽与真实商品一致');
+  assert.ok(Math.abs(imageBounds.height - imageBounds.width * 154 / 120) < 1, '缩略图比例与真实商品一致');
+  assert.equal(await drawerLoading.evaluate((node) => node.scrollWidth <= node.clientWidth), true, '抽屉骨架屏不能横向溢出');
+}
+
 try {
   for (const width of [1440, 390]) {
     const context = await browser.newContext({ baseURL, viewport: { width, height: 1000 }, ignoreHTTPSErrors: true });
@@ -97,6 +112,7 @@ try {
     await page.locator('main [data-cart-loading] .skeleton').first().waitFor();
     await page.evaluate(() => window.openDrawer('mini-cart'));
     await page.locator('#mini-cart [data-cart-loading] .skeleton').first().waitFor();
+    await checkDrawerSkeleton(page);
     await noOverflow(page);
     await page.screenshot({ path: `.astro/skeleton-cart-${width}.png`, fullPage: true });
     cartGate.release();
@@ -152,6 +168,24 @@ try {
     await context.close();
     console.log(`PASS ${width}px 账户各页、购物车与抽屉、评价、提问按钮、成功/空数据/错误/重试、减少动态效果及横向溢出`);
   }
+  const narrow = await browser.newContext({ baseURL, viewport: { width: 320, height: 960 }, ignoreHTTPSErrors: true });
+  const narrowGate = hold();
+  await narrow.route('**/api/cart', async (route) => {
+    await narrowGate.promise;
+    await route.fulfill({ json: { cart } });
+  });
+  await narrow.route('**/api/account/session', (route) => route.fulfill({ json: { user: null, registration: true } }));
+  const narrowPage = await narrow.newPage();
+  narrowPage.on('pageerror', (error) => errors.push(error.message));
+  await narrowPage.goto('/shipping-returns');
+  await narrowPage.evaluate(() => window.openDrawer('mini-cart'));
+  await narrowPage.locator('#mini-cart [data-cart-loading] .skeleton').first().waitFor();
+  await checkDrawerSkeleton(narrowPage);
+  await narrowPage.screenshot({ path: '.astro/skeleton-cart-320.png', fullPage: true });
+  narrowGate.release();
+  await narrowPage.locator('#mini-cart [data-cart-loading]').waitFor({ state: 'hidden' });
+  await narrow.close();
+  console.log('PASS 320px Mini Cart 骨架屏间距、图片比例、抽屉内溢出及加载完成');
   const live = await browser.newContext({ baseURL, ignoreHTTPSErrors: true });
   const page = await live.newPage();
   page.on('pageerror', (error) => errors.push(error.message));

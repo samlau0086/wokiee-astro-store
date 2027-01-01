@@ -1,10 +1,19 @@
 import type { AstroCookies } from 'astro';
 import { requestGraphql } from './graphql-request';
-import { cachedContent } from './content-cache';
+import { cachedContent, type ContentCacheKind } from './content-cache';
 import { languages, type RequestLocale } from './i18n';
 
 const endpoint = process.env.WORDPRESS_GRAPHQL_URL || import.meta.env.WORDPRESS_GRAPHQL_URL;
 const sessionCookie = 'wokiee_session';
+const publicCacheKinds = {
+  BlogList: 'blogList',
+  BlogArticle: 'blogArticle',
+  CategoryInfo: 'category',
+  Catalog: 'catalog',
+  Product: 'product',
+  MoreVariations: 'variations',
+  ProductStock: 'stock',
+} satisfies Record<string, ContentCacheKind>;
 
 export async function graphql<T>(
   query: string,
@@ -28,8 +37,8 @@ export async function graphql<T>(
     language ? `wp-wpml_current_language=${encodeURIComponent(language)}` : '',
   ].filter(Boolean);
   if (cookieParts.length) headers.Cookie = cookieParts.join('; ');
-  const publicQuery = cachePublicContent && !cookies
-    && /^\s*query\s+(BlogList|BlogArticle|CategoryInfo|Catalog|Product|MoreVariations|ProductStock)\b/.test(query);
+  const publicOperation = query.match(/^\s*query\s+(BlogList|BlogArticle|CategoryInfo|Catalog|Product|MoreVariations|ProductStock)\b/)?.[1] as keyof typeof publicCacheKinds | undefined;
+  const publicQuery = cachePublicContent && !cookies && publicOperation !== undefined;
   const stockQuery = /^\s*query\s+ProductStock\b/.test(query);
   if (publicQuery && /^\s*query\s+(CategoryInfo|Catalog|Product|MoreVariations|ProductStock)\b/.test(query)) {
     headers['x-wokiee-public-cache'] = '1';
@@ -65,8 +74,8 @@ export async function graphql<T>(
     }
     return result.data as T;
   };
-  if (publicQuery) {
-    return cachedContent(JSON.stringify({ endpoint, body, context: cookieParts }), load, stockQuery ? 'stock' : 'content');
+  if (publicQuery && publicOperation) {
+    return cachedContent(JSON.stringify({ endpoint, body, context: cookieParts }), load, publicCacheKinds[publicOperation]);
   }
   return load();
 }

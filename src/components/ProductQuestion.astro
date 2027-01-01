@@ -8,7 +8,7 @@ const { productId, categoryId } = Astro.props;
 <dialog id="product-question" class="question-dialog" aria-labelledby="question-title">
   <header class="question-header">
     <h2 id="question-title">Have a question?</h2>
-    <button type="button" data-question-close aria-label="Close" autofocus>&times;</button>
+    <button type="button" data-question-close aria-label="Close">&times;</button>
   </header>
   <form class="question-form" data-product-id={productId} data-category-id={categoryId}>
     <label><span class="sr-only">Name</span><input name="name" placeholder="Name" autocomplete="name" maxlength="100" required /></label>
@@ -32,6 +32,7 @@ const { productId, categoryId } = Astro.props;
     trigger.addEventListener('click', () => {
       previousOverflow = document.body.style.overflow;
       dialog.showModal();
+      dialog.querySelector<HTMLButtonElement>('[data-question-close]')?.focus({ preventScroll: true });
       document.body.style.overflow = 'hidden';
       trigger.setAttribute('aria-expanded', 'true');
     });

@@ -2,7 +2,9 @@
 import CollectionPage from '../../components/CollectionPage.astro';
 import { getCategoryCatalog } from '../../lib/wordpress';
 import { getRequestLocale } from '../../lib/i18n';
-const locale = getRequestLocale(Astro.url, Astro.cookies);
+import { localizedPath } from '../../lib/seo';
+import { collectionPageRedirect } from '../../lib/catalog-filters';
+const locale = getRequestLocale(Astro.url, Astro.cookies, Astro.locals);
 
 const slug = Astro.params.slug!;
 let catalog: Awaited<ReturnType<typeof getCategoryCatalog>> = null;
@@ -14,6 +16,10 @@ try {
   console.error('Collection request failed', { slug, cause });
   error = 'This collection is temporarily unavailable. Please try again.';
   Astro.response.status = 503;
+}
+if (catalog) {
+  const query = collectionPageRedirect(catalog.products, Astro.url.searchParams);
+  if (query !== null) return Astro.redirect(localizedPath(Astro.url.pathname, locale.language) + query, 301);
 }
 ---
 <CollectionPage slug={slug} catalog={catalog} error={error} />

@@ -149,7 +149,15 @@ try {
     assert.equal(await page.locator('.collection-faq details').count(), 2);
   }
   await page.goto(`${base}${path}?page=999`);
+  assert.equal(new URL(page.url()).searchParams.get('page'), '10');
   assert.equal(await page.locator('[aria-current="page"].product-pagination-current').textContent(), '10');
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), `${base}${path}?page=10`);
+  for (const query of ['?page=1', '?page=-1', '?page=no', '?page=0', '?page=2&page=3']) {
+    const response = await fetch(`${base}${path}${query}`, { redirect: 'manual' });
+    assert.equal(response.status, 301, query);
+    assert.equal(response.headers.get('location'), query.includes('page=2') ? `${path}?page=2` : path);
+    await response.text();
+  }
   console.log('PASS 单页、空结果隐藏和越界页码处理');
   for (const width of [1440, 1044, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });

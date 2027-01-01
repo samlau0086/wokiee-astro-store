@@ -50,12 +50,15 @@
 .cart-drawer-shipping { margin-bottom: 24px; }
 .cart-drawer-items { display: grid; gap: 16px; }
 .cart-view-drawer .cart-item { display: block; min-height: 0; padding: 0 0 16px; }
-.cart-view-drawer .cart-item-product {
+.cart-view-drawer .cart-item-product, .cart-view-drawer .skeleton-cart-row {
   grid-template-columns: minmax(0, min(120px, 34%)) minmax(0, 1fr);
   align-items: start;
   gap: 15px;
 }
-.cart-view-drawer .cart-item-image { width: 100%; height: auto; aspect-ratio: 120 / 154; }
+.cart-view-drawer .cart-item-image, .cart-view-drawer .skeleton-product-image { width: 100%; height: auto; aspect-ratio: 120 / 154; }
+.cart-view-drawer .skeleton-cart-row { display: grid; padding-bottom: 16px; }
+.cart-view-drawer .skeleton-cart-row > .skeleton-stack { gap: 12px; }
+.cart-view-drawer .skeleton-cart-row .skeleton-field { width: 120px; height: 44px; }
 .cart-drawer-item-brand { margin-bottom: 6px; color: #333; font-size: 12px; text-transform: uppercase; }
 .cart-view-drawer .cart-item-name { display: block; font-size: 16px; overflow-wrap: anywhere; }
 .cart-drawer-item-unit { margin-top: 5px; color: #111; font-size: 13px; }
@@ -85,6 +88,7 @@
 .cart-drawer-view-button { background: #111; color: white; }
 .cart-drawer-checkout { background: #3045ff; color: white; }
 .cart-view [data-cart-loading] { padding-block: 24px; }
+.cart-view-drawer [data-cart-loading] { min-height: 0; padding: 20px; overflow-y: auto; }
 .cart-view [data-cart-loading][hidden] { display: none; }
 .cart-view [data-cart-content][hidden] { display: none !important; }
 .cart-view[data-cart-empty="true"] .cart-lower { display: none; }

@@ -4,6 +4,8 @@ import AccountMenu from './AccountMenu.astro';
 import LocaleMenu from './LocaleMenu.astro';
 import SocialLinks from './SocialLinks.astro';
 import { ChevronDown } from '@lucide/astro';
+const supportEmail = (process.env.STORE_SUPPORT_EMAIL ?? import.meta.env.STORE_SUPPORT_EMAIL ?? '').trim();
+const hasSupportEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail);
 ---
 
 <header class="w-full bg-white border-b border-gray-100 sticky top-0 z-40">
@@ -71,8 +73,7 @@ import { ChevronDown } from '@lucide/astro';
           </a>
           <img src="/images/whatsapp-86qr.webp" alt="WhatsApp QR code for +86 186 8218 8709" width="220" height="220" class="header-whatsapp-qr" />
           <div class="header-contact-social"><SocialLinks /></div>
-          <p>Email</p>
-          <a class="header-contact-email" href="mailto:support@yourstore.com">support@yourstore.com</a>
+          {hasSupportEmail && <Fragment><p>Email</p><a class="header-contact-email" href={`mailto:${supportEmail}`}>{supportEmail}</a></Fragment>}
         </div>
       </div>
       <button
@@ -101,7 +102,7 @@ import { ChevronDown } from '@lucide/astro';
       <span class="cart-action-loading" data-cart-action-loading hidden role="status" aria-label="Updating cart">
         <span aria-hidden="true"></span>
       </span>
-      <button onclick="openDrawer('mini-cart')" class="relative p-1" aria-label="Cart">
+      <button onclick="openDrawer('mini-cart')" class="relative p-1" aria-label="Cart, 0 items" data-cart-trigger>
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" />
         </svg>
@@ -118,7 +119,6 @@ import { ChevronDown } from '@lucide/astro';
   .cart-action-loading[hidden] { display: none; }
   .cart-action-loading span { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: cart-loading-spin .7s linear infinite; }
   @keyframes cart-loading-spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .cart-action-loading span { animation: none; } }
   .header-contact-search { white-space: nowrap; }
   .header-contact-dropdown { position: relative; align-self: stretch; display: flex; align-items: center; }
   .header-contact-toggle { display: flex; align-items: center; gap: 8px; min-height: 64px; text-align: right; line-height: 1.4; }

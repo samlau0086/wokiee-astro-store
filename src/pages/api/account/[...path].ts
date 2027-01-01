@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { graphql } from '../../../lib/wordpress';
+import { getCountries, getCountryCallingCode } from 'libphonenumber-js';
 
 const cookieOptions = { httpOnly: true, sameSite: 'lax' as const, secure: import.meta.env.PROD, path: '/' };
 const actions = new Set(['session', 'login', 'register', 'logout', 'forgot-password', 'reset-password', 'verify-email', 'profile', 'countries', 'addresses', 'address', 'orders', 'tracking']);
@@ -35,6 +36,11 @@ export const ALL: APIRoute = async ({ request, url, cookies, params, clientAddre
     if (body && body.length > 16000) return reply({ message: 'Request is too large.' }, 413);
     const response = await fetch(target, { method: request.method, headers: outgoing, body, cache: 'no-store', signal: AbortSignal.timeout(30000) });
     const data = await response.json();
+    if (action === 'countries' && data && typeof data === 'object' && !Array.isArray(data)) {
+      data.callingCodes = Object.fromEntries(
+        getCountries().map((country) => [country, getCountryCallingCode(country)]),
+      );
+    }
     if (response.status === 401 && !publicAction) {
       cookies.delete('wokiee_auth', { path: '/' });
       cookies.delete('wokiee_session', { path: '/' });

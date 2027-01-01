@@ -6,6 +6,9 @@ import { chromium } from 'playwright';
 
 let scenario = '';
 let calls = [];
+let commentMode = 'closed';
+let commentCalls = [];
+let submissions = [];
 const post = {
   databaseId: 1, slug: 'retry-article', title: 'Retry article', excerpt: 'Test excerpt',
   content: '<p>Test content</p>', date: '2026-12-31T00:00:00', dateGmt: '2026-12-31T00:00:00',
@@ -14,12 +17,34 @@ const post = {
 const backend = createServer(async (request, response) => {
   response.setHeader('Content-Type', 'application/json');
   if (request.method === 'GET') {
-    response.end(JSON.stringify({ comments: [], count: 0, page: 1, pages: 0, open: false, requiresLogin: false }));
+    commentCalls.push({ url: request.url, auth: request.headers['x-wokiee-auth'] });
+    if (commentMode === 'slow') await new Promise((resolve) => setTimeout(resolve, 1800));
+    if (commentMode === 'error') {
+      response.writeHead(503);
+      response.end('{}');
+      return;
+    }
+    const page = Number(new URL(request.url, 'http://test').searchParams.get('page') || 1);
+    response.end(JSON.stringify({
+      comments: commentMode === 'closed' ? [] : [{ id: page, name: '<Test reader>', content: `<p>Comment page ${page}</p>`, date: '2026-12-31T00:00:00' }],
+      count: commentMode === 'closed' ? 0 : 11, page, pages: commentMode === 'closed' ? 1 : 2,
+      open: commentMode !== 'closed', requiresLogin: commentMode === 'login',
+    }));
     return;
   }
   let body = '';
   for await (const chunk of request) body += chunk;
   const input = JSON.parse(body);
+  if (request.url.includes('/comments')) {
+    submissions.push(input);
+    response.writeHead(201);
+    response.end(JSON.stringify({ success: true }));
+    return;
+  }
+  if (input.query.includes('query CategoryInfo')) {
+    response.end(JSON.stringify({ data: { productCategories: { nodes: [] } } }));
+    return;
+  }
   calls.push(input);
   if (scenario === 'reset' && calls.length === 1) return request.socket.destroy();
   if (scenario === 'unavailable' || (scenario === 'recover' && calls.length === 1)) {
@@ -129,12 +154,78 @@ try {
   assert.equal(article.status, 200);
   const articleHtml = await article.text();
   assert.match(articleHtml, /Contenu en français/);
-  assert.match(articleHtml, /hreflang="en" href="\/blog\/retry-article"/);
+  assert.ok(articleHtml.includes(`hreflang="en" href="${base}/blog/retry-article"`));
   const untranslated = await fetch(`${base}/ar/blog/retry-article`);
   assert.equal(untranslated.status, 404);
   await untranslated.text();
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {
+    scenario = 'ok';
+    commentMode = 'slow';
+    commentCalls = [];
+    const start = performance.now();
+    const fastArticle = await fetch(`${base}/blog/retry-article`);
+    assert.match(await fastArticle.text(), /Test content/);
+    assert.ok(performance.now() - start < 1500, '正文响应应独立于慢评论');
+    assert.equal(commentCalls.length, 0);
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await context.addCookies([{ name: 'wokiee_auth', value: 'test-session', url: base }]);
+    const commentPage = await context.newPage();
+    await commentPage.route('**/api/account/**', (route) => route.fulfill({ json: {} }));
+    await commentPage.route('**/api/cart', (route) => route.fulfill({ json: {} }));
+    await commentPage.route('https://**/*', (route) => route.abort());
+    const commentErrors = [];
+    commentPage.on('pageerror', (error) => commentErrors.push(error.message));
+    await commentPage.goto(`${base}/blog/retry-article`, { waitUntil: 'domcontentloaded' });
+    assert.equal(await commentPage.locator('.blog-prose').innerText(), 'Test content');
+    await commentPage.locator('.blog-comments-loading:visible').waitFor();
+    await commentPage.locator('[data-blog-comment-form]').waitFor();
+    assert.equal(commentCalls.at(-1).auth, 'test-session');
+    assert.equal(await commentPage.locator('.blog-comment strong').innerText(), '<Test reader>');
+    assert.equal(await commentPage.locator('.blog-comment strong test').count(), 0);
+    const commentResponse = await context.request.get(`${base}/api/blog/comments/1`);
+    assert.equal(commentResponse.headers()['cache-control'], 'private, no-store');
+    assert.equal((await context.request.get(`${base}/api/blog/comments/invalid`)).status(), 400);
+    commentMode = 'error';
+    await commentPage.reload({ waitUntil: 'domcontentloaded' });
+    await commentPage.getByText('Comments are temporarily unavailable.', { exact: true }).waitFor();
+    assert.equal(await commentPage.locator('.blog-prose').innerText(), 'Test content');
+    commentMode = 'open';
+    await commentPage.getByRole('link', { name: 'Try again', exact: true }).click();
+    const commentForm = commentPage.locator('[data-blog-comment-form]');
+    await commentForm.waitFor();
+    await commentForm.getByLabel('Name', { exact: true }).fill('Test reader');
+    await commentForm.getByLabel('Email', { exact: true }).fill('reader@example.test');
+    await commentForm.getByLabel('Comment', { exact: true }).fill('New comment');
+    await commentPage.route('**/api/blog/comments', (route) => route.fulfill({ status: 502, json: { message: 'Please retry.' } }));
+    await commentForm.getByRole('button', { name: 'Post Comment' }).click();
+    await commentForm.getByText('Please retry.', { exact: true }).waitFor();
+    assert.equal(await commentForm.getByLabel('Comment', { exact: true }).inputValue(), 'New comment');
+    await commentPage.unroute('**/api/blog/comments');
+    await commentForm.getByRole('button', { name: 'Post Comment' }).click();
+    await commentForm.getByText('Your comment has been submitted and is awaiting approval.', { exact: true }).waitFor();
+    assert.equal(submissions.at(-1).comment, 'New comment');
+    await commentPage.getByRole('link', { name: 'Next comments' }).click();
+    await commentPage.getByText('Comment page 2', { exact: true }).waitFor();
+    assert.equal(new URL(commentPage.url()).searchParams.get('cpage'), '2');
+    assert.equal(await commentPage.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    commentMode = 'login';
+    await commentPage.reload({ waitUntil: 'domcontentloaded' });
+    await commentPage.locator('.blog-comment-notice a').getByText('Sign in', { exact: true }).waitFor();
+    assert.equal(await commentPage.locator('[data-blog-comment-form]').count(), 0);
+    commentMode = 'closed';
+    await commentPage.reload({ waitUntil: 'domcontentloaded' });
+    await commentPage.getByText('Comments are closed for this article.', { exact: true }).waitFor();
+    const noJs = await browser.newContext({ javaScriptEnabled: false });
+    const fallback = await noJs.newPage();
+    await fallback.goto(`${base}/blog/retry-article`, { waitUntil: 'domcontentloaded' });
+    await fallback.getByRole('link', { name: 'View comments' }).click();
+    await fallback.getByText('Comments are closed for this article.', { exact: true }).waitFor();
+    await noJs.close();
+    assert.deepEqual(commentErrors, []);
+    await context.close();
+    console.log('PASS 慢评论不阻塞正文、骨架、失败重试、分页、提交失败恢复、认证透传、登录及关闭状态、无 JS 回退、手机无溢出');
+    scenario = 'translation';
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.route('**/api/**', (route) => route.fulfill({
       status: 200, contentType: 'application/json', body: '{}',

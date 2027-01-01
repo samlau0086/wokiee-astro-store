@@ -53,3 +53,15 @@ export function filterCategoryProducts(products: Product[], params: URLSearchPar
   if (params.get('sort') === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name, 'en'));
   return filtered;
 }
+
+export function collectionPageRedirect(products: Product[], params: URLSearchParams) {
+  if (!params.has('page')) return null;
+  const pageCount = Math.max(1, Math.ceil(filterCategoryProducts(products, params).length / 24));
+  const requested = Number(params.get('page'));
+  const page = Math.min(pageCount, Number.isSafeInteger(requested) && requested > 0 ? requested : 1);
+  if (page > 1 && params.getAll('page').length === 1 && params.get('page') === String(page)) return null;
+  const normalized = new URLSearchParams(params);
+  normalized.delete('page');
+  if (page > 1) normalized.set('page', String(page));
+  return normalized.size ? `?${normalized}` : '';
+}

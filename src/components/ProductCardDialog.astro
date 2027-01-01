@@ -4,13 +4,13 @@ import { X, ShoppingBag, Trash2, ArrowUpRight, RotateCcw } from '@lucide/astro';
 <dialog class="catalog-dialog" aria-labelledby="catalog-dialog-title" data-catalog-dialog>
   <header class="catalog-dialog-header">
     <h2 id="catalog-dialog-title">Quick view</h2>
-    <button type="button" data-catalog-close aria-label="Close product dialog" title="Close" autofocus><X size={24} aria-hidden="true" /></button>
+    <button type="button" data-catalog-close aria-label="Close product dialog" title="Close"><X size={24} aria-hidden="true" /></button>
   </header>
   <div class="catalog-dialog-content" data-catalog-content></div>
 </dialog>
 <template data-catalog-saved-item>
   <article class="catalog-saved-item">
-    <a data-saved-link><img data-saved-image loading="lazy" width="300" height="400" /></a>
+    <a data-saved-link><img data-saved-image alt="" loading="lazy" width="300" height="400" /></a>
     <a class="catalog-card-name" data-saved-name></a>
     <p class="catalog-card-price" data-saved-price></p>
     <p class="catalog-saved-stock" data-saved-stock></p>
@@ -20,7 +20,7 @@ import { X, ShoppingBag, Trash2, ArrowUpRight, RotateCcw } from '@lucide/astro';
 </template>
 <template data-wishlist-item>
   <article class="wishlist-item">
-    <a class="wishlist-image" data-saved-link><img loading="lazy" width="80" height="100" /></a>
+    <a class="wishlist-image" data-saved-link><img alt="" loading="lazy" width="80" height="100" /></a>
     <div class="wishlist-detail">
       <a class="catalog-card-name" data-saved-link data-saved-name></a>
       <p class="catalog-card-price" data-card-price></p>

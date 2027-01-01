@@ -1,0 +1,244 @@
+{
+  "date": "2027-01-01T11:55:25.558Z",
+  "base": "http://127.0.0.1:4339",
+  "checks": [
+    {
+      "name": "元信息与功能页索引 /",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /shop",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/shop",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /blog",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/blog",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /about-us",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/about-us",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /contact-us",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/contact-us",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /shipping-returns",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/shipping-returns",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /payment",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/payment",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /warranty",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/warranty",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /privacy-policy",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/privacy-policy",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /terms-and-conditions",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/terms-and-conditions",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /cookies-policy",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/cookies-policy",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    {
+      "name": "元信息与功能页索引 /cart",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/cart",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /checkout",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/checkout",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /account",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/account",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /account/login",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/account/login",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /account/register",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/account/register",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /account/forgot-password",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/account/forgot-password",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /account/reset-password",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/account/reset-password",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /account/verify-email",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/account/verify-email",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /account/orders",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/account/orders",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /account/addresses",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/account/addresses",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /account/profile",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/account/profile",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /order-tracking",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/order-tracking",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "元信息与功能页索引 /request-return",
+      "passed": true,
+      "canonical": "http://127.0.0.1:4339/request-return",
+      "robots": "noindex, follow"
+    },
+    {
+      "name": "搜索、排序、库存、价格及重复属性参数索引",
+      "passed": true
+    },
+    {
+      "name": "英语别名、尾斜杠、语言参数、非法分页及旧商品地址永久跳转",
+      "passed": true
+    },
+    {
+      "name": "稳定 URL 语言、服务端本地化链接、语言菜单、RTL 及 HTML 缓存隔离",
+      "passed": true
+    },
+    {
+      "name": "商品结构化数据与响应式图片 /product/sample-color-size-sneakers",
+      "passed": true,
+      "type": "ProductGroup",
+      "variants": 12
+    },
+    {
+      "name": "商品结构化数据与响应式图片 /product/sample-gallery-sneakers",
+      "passed": true,
+      "type": "ProductGroup",
+      "variants": 2
+    },
+    {
+      "name": "商品结构化数据与响应式图片 /product/sample-sunglasses",
+      "passed": true,
+      "type": "Product",
+      "variants": 1
+    },
+    {
+      "name": "商品结构化数据与响应式图片 /product/sample-red-sneakers",
+      "passed": true,
+      "type": "Product",
+      "variants": 1
+    },
+    {
+      "name": "商品结构化数据与响应式图片 /product/sample-minimal-watch",
+      "passed": true,
+      "type": "Product",
+      "variants": 1
+    },
+    {
+      "name": "商品结构化数据与响应式图片 /product/sample-shoulder-bag",
+      "passed": true,
+      "type": "Product",
+      "variants": 1
+    },
+    {
+      "name": "商品结构化数据与响应式图片 /product/sample-cotton-tee",
+      "passed": true,
+      "type": "ProductGroup",
+      "variants": 3
+    },
+    {
+      "name": "商品结构化数据与响应式图片 /product/sample-denim-jeans",
+      "passed": true,
+      "type": "ProductGroup",
+      "variants": 3
+    },
+    {
+      "name": "商品结构化数据与响应式图片 /product/sample-leather-jacket",
+      "passed": true,
+      "type": "Product",
+      "variants": 1
+    },
+    {
+      "name": "商品结构化数据与响应式图片 /product/sample-casual-sneakers",
+      "passed": true,
+      "type": "Product",
+      "variants": 1
+    },
+    {
+      "name": "结构化数据变体 URL 的实际预选、价格与缺货禁用",
+      "passed": true,
+      "count": 6
+    },
+    {
+      "name": "文章 JSON-LD 与绝对、互相引用的真实译文链接",
+      "passed": true
+    },
+    {
+      "name": "博客跨语言切换清除分类与游标并保留追踪参数",
+      "passed": true
+    },
+    {
+      "name": "robots 与全部 sitemap URL 的 200、canonical、索引资格",
+      "passed": true,
+      "count": 18
+    },
+    {
+      "name": "320/390/1440px 布局、15 张截图、订阅主动打开关闭和导航无遮挡",
+      "passed": true
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import StoreImage from '../../components/StoreImage.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import ProductVariationOptions from '../../components/ProductVariationOptions.astro';
@@ -9,7 +10,10 @@ import ProductReviews from '../../components/ProductReviews.astro';
 import { Star, Layers, HandHeart, Truck, PackageCheck, ShieldCheck, Shirt, Ruler, Leaf, Info, ChevronLeft, ChevronRight, ShoppingBag, Flame } from '@lucide/astro';
 import { getProduct, getCatalog, money, type Product } from '../../lib/wordpress';
 import { getRequestLocale } from '../../lib/i18n';
-const locale = getRequestLocale(Astro.url, Astro.cookies);
+import { canonicalUrl, demoContent, descriptionText } from '../../lib/seo';
+import { productSchema } from '../../lib/product-schema';
+import JsonLd from '../../components/JsonLd.astro';
+const locale = getRequestLocale(Astro.url, Astro.cookies, Astro.locals);
 let data;
 let error = '';
 try { data = await getProduct(Astro.params.slug!, locale); }
@@ -31,7 +35,9 @@ if (product) {
 const variationAttributes = product?.attributes?.nodes.filter((attribute) => attribute.variation) || [];
 const optionHeading = variationAttributes.length === 1 ? variationAttributes[0].name.replace(/^pa_/, '').replace(/^./, (letter) => letter.toUpperCase()) : 'Options';
 const hasVariationImages = product?.variations?.nodes.some((variation) => !!variation.images?.length);
-const firstAvailableVariation = product?.variations?.nodes.find((variation) => variation.stockStatus !== 'OUT_OF_STOCK');
+const requestedVariation = product?.variations?.nodes.find((variation) => String(variation.databaseId) === Astro.url.searchParams.get('variation'));
+const firstAvailableVariation = requestedVariation || product?.variations?.nodes.find((variation) => variation.stockStatus !== 'OUT_OF_STOCK');
+const initialStock = requestedVariation?.stockStatus || product?.stockStatus;
 const lowStockQuantity = (item?: { manageStock?: string | null; stockQuantity?: number | null }) => {
   const quantity = item?.stockQuantity;
   return (item?.manageStock === 'TRUE' || item?.manageStock === 'true')
@@ -45,7 +51,8 @@ const informationIcons: Record<string, typeof Star> = { star: Star, layers: Laye
 const informationSections = product?.productInformation?.informationSections?.filter((section) => section.title?.trim() && section.description?.trim()) || [];
 const variationLabel = (variation: NonNullable<Product['variations']>['nodes'][number]) => variation.attributes.nodes.map((attribute) => variationAttributes.length === 1 ? attribute.value || 'Any' : `${attribute.name}: ${attribute.value || 'Any'}`).join(' / ');
 ---
-<BaseLayout title={product?.name || 'Product'}>
+<BaseLayout title={`${product?.name || 'Product'} | Wokiee`} description={product ? descriptionText(product.description, `View ${product.name} at Wokiee, including current price, availability and product options.`) : 'Product not found or temporarily unavailable.'} image={product?.image?.sourceUrl} noindex={!!product && demoContent(product.name, product.slug)}>
+  {product && data && <JsonLd slot="head" data={productSchema(product, data.storefrontCurrency, canonicalUrl(new URL(Astro.locals.storefrontUrl || Astro.url), locale.language))} />}
   <section class="product-page">
     <Breadcrumb items={product
       ? [{ label: 'Shop', href: '/shop' }, { label: product.name, current: true }]
@@ -55,10 +62,10 @@ const variationLabel = (variation: NonNullable<Product['variations']>['nodes'][n
     {product && data && <div class="product-layout">
       <div class="product-gallery" data-images={JSON.stringify(images)} data-product-name={product.name}>
         <div class="product-thumbnails" role="group" aria-label="Product images">
-          {images.map((image, index) => <button type="button" data-product-image={image.sourceUrl} data-image-alt={'altText' in image ? image.altText || product.name : product.name} aria-label={`View image ${index + 1}`} aria-pressed={index === 0} class="product-thumbnail"><img src={image.sourceUrl} alt="" /></button>)}
+          {images.map((image, index) => <button type="button" data-product-image={image.sourceUrl} data-image-alt={'altText' in image ? image.altText || product.name : product.name} aria-label={`View image ${index + 1}`} aria-pressed={index === 0} class="product-thumbnail"><StoreImage src={image.sourceUrl} alt="" width={160} height={200} loading="eager" /></button>)}
         </div>
             <div class="product-main-image">
-          <img id="product-image" src={images[0]?.sourceUrl} alt={product.name} fetchpriority="high" class:list={{ hidden: !images.length }} />
+          {images.length ? <StoreImage id="product-image" src={images[0].sourceUrl} alt={('altText' in images[0] && images[0].altText) || product.name} width={1200} height={1500} sizes="(min-width: 768px) 50vw, 100vw" loading="eager" fetchpriority="high" /> : <img id="product-image" alt={product.name} width="1200" height="1500" class="hidden" />}
           <div data-product-image-empty class:list={['h-full flex items-center justify-center text-gray-500', { hidden: !!images.length }]}>No product image</div>
           <div class="product-gallery-controls" data-gallery-controls hidden={images.length < 2}>
             <button type="button" data-gallery-step="-1" aria-label="Previous product image"><ChevronLeft size={22} aria-hidden="true" /></button>
@@ -70,13 +77,13 @@ const variationLabel = (variation: NonNullable<Product['variations']>['nodes'][n
         {product.sku && <p class="text-base text-gray-500 break-words mb-3">SKU: {product.sku}</p>}
         <h1 class="product-title">{product.name}</h1>
         <div class="mt-5 flex flex-wrap items-baseline gap-3">
-          <p id="product-price" class="text-3xl text-brand-blue font-medium">{money(product.price, data.storefrontCurrency)}</p>
+          <p id="product-price" class="text-3xl text-brand-blue font-medium">{money(requestedVariation?.price || product.price, data.storefrontCurrency)}</p>
           {Number(product.regularPrice) > Number(product.price) && <del class="text-base text-gray-400">{money(product.regularPrice, data.storefrontCurrency)}</del>}
         </div>
         <p class="text-base text-gray-500 mt-2">Shipping and taxes are calculated at checkout.</p>
-        {product.stockStatus && <p class:list={['product-stock', { 'text-green-700': product.stockStatus === 'IN_STOCK', 'text-gray-500': product.stockStatus !== 'IN_STOCK' }]}>
-          <span aria-hidden="true">{product.stockStatus === 'IN_STOCK' ? '●' : '○'}</span>
-          {product.stockStatus === 'OUT_OF_STOCK' ? 'Sold out' : product.stockStatus === 'ON_BACKORDER' ? 'Available on backorder' : 'In stock'}
+        {initialStock && <p data-product-stock class:list={['product-stock', { 'text-green-700': initialStock === 'IN_STOCK', 'text-gray-500': initialStock !== 'IN_STOCK' }]}>
+          <span aria-hidden="true">{initialStock === 'IN_STOCK' ? '●' : '○'}</span>
+          <span data-product-stock-label>{initialStock === 'OUT_OF_STOCK' ? 'Sold out' : initialStock === 'ON_BACKORDER' ? 'Available on backorder' : 'In stock'}</span>
         </p>}
         {supportsLowStock && <p class="product-low-stock" data-product-low-stock aria-live="polite" hidden={initialLowStockQuantity === null}>
           <Flame size={22} fill="currentColor" aria-hidden="true" />
@@ -84,13 +91,13 @@ const variationLabel = (variation: NonNullable<Product['variations']>['nodes'][n
         </p>}
         {sizeGuide?.status === 'publish' && sizeGuide.content?.trim() && <SizeGuide title={sizeGuide.title || 'Size Guide'} content={sizeGuide.content} />}
         {canAdd && <form id="product-form" data-product-id={product.databaseId} data-attributes={JSON.stringify(product.attributes?.nodes || [])} class="product-purchase space-y-6">
-          {product.__typename === 'VariableProduct' && (variationAttributes.length > 1 ? <ProductVariationOptions product={product} currency={data.storefrontCurrency} /> : <fieldset class="min-w-0">
+          {product.__typename === 'VariableProduct' && (variationAttributes.length > 1 ? <ProductVariationOptions product={product} currency={data.storefrontCurrency} initialVariationId={requestedVariation?.databaseId} /> : <fieldset class="min-w-0">
             <legend class="text-base font-medium mb-3">{optionHeading}<span data-selected-variation></span></legend>
             <div class:list={['product-options', { 'product-image-options': hasVariationImages }]}>
               {product.variations?.nodes.map((variation) => <label class="variation-option" title={variationLabel(variation)}>
-                <input type="radio" name="variationId" required value={variation.databaseId} checked={variation.databaseId === firstAvailableVariation?.databaseId} data-label={variationLabel(variation)} data-images={JSON.stringify(variation.images || [])} data-wildcards={JSON.stringify(variation.attributes.nodes.filter((attribute) => !attribute.value).map((attribute) => attribute.name))} data-price={money(variation.price, data.storefrontCurrency)} data-stock-quantity={variation.stockQuantity ?? ''} data-manage-stock={variation.manageStock || ''} disabled={variation.stockStatus === 'OUT_OF_STOCK'} class="sr-only" />
+                <input type="radio" name="variationId" required value={variation.databaseId} checked={variation.databaseId === firstAvailableVariation?.databaseId} data-stock={variation.stockStatus} data-label={variationLabel(variation)} data-images={JSON.stringify(variation.images || [])} data-wildcards={JSON.stringify(variation.attributes.nodes.filter((attribute) => !attribute.value).map((attribute) => attribute.name))} data-price={money(variation.price, data.storefrontCurrency)} data-stock-quantity={variation.stockQuantity ?? ''} data-manage-stock={variation.manageStock || ''} disabled={variation.stockStatus === 'OUT_OF_STOCK'} class="sr-only" />
                 <span class:list={['variation-tile', { 'variation-image-tile': !!variation.images?.length }]}>
-                  {!!variation.images?.length && <img src={variation.images[0].thumbnailUrl || variation.images[0].sourceUrl} alt="" loading="lazy" />}
+                  {!!variation.images?.length && <StoreImage src={variation.images[0].thumbnailUrl || variation.images[0].sourceUrl} alt="" width={160} height={160} loading="eager" />}
                   <span class:list={['font-medium', { 'sr-only': !!variation.images?.length }]}>{variationLabel(variation)}</span>
                   {variation.stockStatus === 'OUT_OF_STOCK' && <span class="sr-only">Sold out</span>}
                 </span>
@@ -107,7 +114,7 @@ const variationLabel = (variation: NonNullable<Product['variations']>['nodes'][n
                 <button type="button" data-quantity-step="1" aria-label="Increase quantity">+</button>
               </div>
             </div>
-            <button type="submit" disabled={product.stockStatus === 'OUT_OF_STOCK'} class="product-add-button">{product.stockStatus === 'OUT_OF_STOCK' ? 'Sold out' : 'Add to cart'}</button>
+            <button type="submit" disabled={initialStock === 'OUT_OF_STOCK'} class="product-add-button">{initialStock === 'OUT_OF_STOCK' ? 'Sold out' : 'Add to cart'}</button>
           </div>
         </form>}
         {product.__typename === 'ExternalProduct' && product.externalUrl && <a href={product.externalUrl} rel="noopener noreferrer" class="inline-block border px-5 py-3">Shop this product</a>}

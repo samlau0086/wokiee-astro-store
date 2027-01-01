@@ -1,10 +1,11 @@
 ---
 import InformationLayout from '../layouts/InformationLayout.astro';
+import StoreImage from '../components/StoreImage.astro';
 import { ArrowUpRight } from '@lucide/astro';
 ---
 <InformationLayout slug="about-us" description="Discover Wokiee clothing, footwear and accessories for everyday dressing.">
   <p class="information-lead">Clothing, footwear and accessories for the way you dress every day.</p>
-  <img class="information-cover" src="/images/about-everyday.jpg" alt="A white everyday cotton T-shirt" width="800" height="1000" fetchpriority="high" />
+  <StoreImage class="information-cover" src="/images/about-everyday.jpg" alt="A white everyday cotton T-shirt" width={800} height={1000} loading="lazy" />
   <h2>Find your everyday favourites</h2>
   <p>Browse our collections by category, compare colours and sizes, and take a closer look through our product galleries. Product descriptions, available options and prices are shown on each product page.</p>
   <a class="information-action" href="/shop">Explore the shop <ArrowUpRight size={18} /></a>

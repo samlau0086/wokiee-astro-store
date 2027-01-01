@@ -1,0 +1,1604 @@
+[
+  {
+    "path": "/",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Wokiee — Home",
+    "h1": [
+      "All-in-One E-Commerce Theme"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 30,
+      "domContentLoadedMs": 288,
+      "loadMs": 411
+    },
+    "errors": [],
+    "screenshot": "browser-1440-home.png"
+  },
+  {
+    "path": "/shop",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/shop",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Shop — Wokiee",
+    "h1": [
+      "Shop"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 32,
+      "domContentLoadedMs": 143,
+      "loadMs": 168
+    },
+    "errors": [],
+    "screenshot": "browser-1440-shop.png"
+  },
+  {
+    "path": "/product-category/sample-accessories",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product-category/sample-accessories",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Accessories — Wokiee",
+    "h1": [
+      "Accessories"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 28,
+      "domContentLoadedMs": 123,
+      "loadMs": 176
+    },
+    "errors": [],
+    "screenshot": "browser-1440-product-category-sample-accessories.png"
+  },
+  {
+    "path": "/product/sample-color-size-sneakers",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product/sample-color-size-sneakers",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sneaker Fit (Sample)",
+    "h1": [
+      "Sneaker Fit (Sample)"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 1878,
+      "domContentLoadedMs": 2141,
+      "loadMs": 2531
+    },
+    "errors": [],
+    "screenshot": "browser-1440-product-sample-color-size-sneakers.png"
+  },
+  {
+    "path": "/blog",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "News — Wokiee Blog",
+    "h1": [
+      "News"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 31,
+      "domContentLoadedMs": 140,
+      "loadMs": 163
+    },
+    "errors": [],
+    "screenshot": "browser-1440-blog.png"
+  },
+  {
+    "path": "/blog/sample-everyday-cotton",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog/sample-everyday-cotton",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Five Ways to Wear Your Everyday Cotton Tee — Wokiee",
+    "h1": [
+      "Five Ways to Wear Your Everyday Cotton Tee"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 20,
+      "domContentLoadedMs": 129,
+      "loadMs": 204
+    },
+    "errors": [],
+    "screenshot": "browser-1440-blog-sample-everyday-cotton.png"
+  },
+  {
+    "path": "/about-us",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/about-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "About us"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 14,
+      "domContentLoadedMs": 138,
+      "loadMs": 506
+    },
+    "errors": [],
+    "screenshot": "browser-1440-about-us.png"
+  },
+  {
+    "path": "/contact-us",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/contact-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Contact us | Wokiee",
+    "h1": [
+      "Contact us"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 12,
+      "domContentLoadedMs": 145,
+      "loadMs": 484
+    },
+    "errors": [],
+    "screenshot": "browser-1440-contact-us.png"
+  },
+  {
+    "path": "/cart",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/cart",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Your Cart — Wokiee",
+    "h1": [
+      "Your Cart"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 13,
+      "domContentLoadedMs": 115,
+      "loadMs": 139
+    },
+    "errors": [],
+    "screenshot": "browser-1440-cart.png"
+  },
+  {
+    "path": "/checkout",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/checkout",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Checkout — Wokiee",
+    "h1": [
+      "Checkout"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 10,
+      "domContentLoadedMs": 148,
+      "loadMs": 152
+    },
+    "errors": [],
+    "screenshot": "browser-1440-checkout.png"
+  },
+  {
+    "path": "/account/login",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/account/login",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sign in | Wokiee",
+    "h1": [
+      "Sign in"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 11,
+      "domContentLoadedMs": 133,
+      "loadMs": 158
+    },
+    "errors": [],
+    "screenshot": "browser-1440-account-login.png"
+  },
+  {
+    "path": "/fr/about-us",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/fr/about-us",
+    "lang": "fr",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "À propos"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/fr/shipping-returns",
+      "/fr/payment",
+      "/fr/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/fr/",
+      "/fr/",
+      "/fr/shop",
+      "/fr/shop",
+      "/fr/shop",
+      "/fr/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 16,
+      "domContentLoadedMs": 127,
+      "loadMs": 564
+    },
+    "errors": [],
+    "screenshot": "browser-1440-fr-about-us.png"
+  },
+  {
+    "path": "/ar/about-us",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/ar/about-us",
+    "lang": "ar",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "من نحن"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/ar/shipping-returns",
+      "/ar/payment",
+      "/ar/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/ar/",
+      "/ar/",
+      "/ar/shop",
+      "/ar/shop",
+      "/ar/shop",
+      "/ar/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 15,
+      "domContentLoadedMs": 128,
+      "loadMs": 489
+    },
+    "errors": [],
+    "screenshot": "browser-1440-ar-about-us.png"
+  },
+  {
+    "test": "back-navigation",
+    "width": 1440,
+    "delay": 0,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  },
+  {
+    "test": "back-navigation",
+    "width": 1440,
+    "delay": 1500,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  },
+  {
+    "path": "/",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Wokiee — Home",
+    "h1": [
+      "All-in-One E-Commerce Theme"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 22,
+      "domContentLoadedMs": 303,
+      "loadMs": 432
+    },
+    "errors": [],
+    "screenshot": "browser-390-home.png"
+  },
+  {
+    "path": "/shop",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/shop",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Shop — Wokiee",
+    "h1": [
+      "Shop"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 34,
+      "domContentLoadedMs": 273,
+      "loadMs": 288
+    },
+    "errors": [],
+    "screenshot": "browser-390-shop.png"
+  },
+  {
+    "path": "/product-category/sample-accessories",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product-category/sample-accessories",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Accessories — Wokiee",
+    "h1": [
+      "Accessories"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 44,
+      "domContentLoadedMs": 157,
+      "loadMs": 211
+    },
+    "errors": [],
+    "screenshot": "browser-390-product-category-sample-accessories.png"
+  },
+  {
+    "path": "/product/sample-color-size-sneakers",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product/sample-color-size-sneakers",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sneaker Fit (Sample)",
+    "h1": [
+      "Sneaker Fit (Sample)"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 30,
+      "domContentLoadedMs": 205,
+      "loadMs": 414
+    },
+    "errors": [],
+    "screenshot": "browser-390-product-sample-color-size-sneakers.png"
+  },
+  {
+    "path": "/blog",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "News — Wokiee Blog",
+    "h1": [
+      "News"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 24,
+      "domContentLoadedMs": 150,
+      "loadMs": 181
+    },
+    "errors": [],
+    "screenshot": "browser-390-blog.png"
+  },
+  {
+    "path": "/blog/sample-everyday-cotton",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog/sample-everyday-cotton",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Five Ways to Wear Your Everyday Cotton Tee — Wokiee",
+    "h1": [
+      "Five Ways to Wear Your Everyday Cotton Tee"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 17,
+      "domContentLoadedMs": 131,
+      "loadMs": 229
+    },
+    "errors": [],
+    "screenshot": "browser-390-blog-sample-everyday-cotton.png"
+  },
+  {
+    "path": "/about-us",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/about-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "About us"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 14,
+      "domContentLoadedMs": 128,
+      "loadMs": 470
+    },
+    "errors": [],
+    "screenshot": "browser-390-about-us.png"
+  },
+  {
+    "path": "/contact-us",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/contact-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Contact us | Wokiee",
+    "h1": [
+      "Contact us"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 12,
+      "domContentLoadedMs": 144,
+      "loadMs": 517
+    },
+    "errors": [],
+    "screenshot": "browser-390-contact-us.png"
+  },
+  {
+    "path": "/cart",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/cart",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Your Cart — Wokiee",
+    "h1": [
+      "Your Cart"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 14,
+      "domContentLoadedMs": 125,
+      "loadMs": 149
+    },
+    "errors": [],
+    "screenshot": "browser-390-cart.png"
+  },
+  {
+    "path": "/checkout",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/checkout",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Checkout — Wokiee",
+    "h1": [
+      "Checkout"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 11,
+      "domContentLoadedMs": 189,
+      "loadMs": 210
+    },
+    "errors": [],
+    "screenshot": "browser-390-checkout.png"
+  },
+  {
+    "path": "/account/login",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/account/login",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sign in | Wokiee",
+    "h1": [
+      "Sign in"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 9,
+      "domContentLoadedMs": 107,
+      "loadMs": 137
+    },
+    "errors": [],
+    "screenshot": "browser-390-account-login.png"
+  },
+  {
+    "path": "/fr/about-us",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/fr/about-us",
+    "lang": "fr",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "À propos"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/fr/shipping-returns",
+      "/fr/payment",
+      "/fr/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/fr/",
+      "/fr/",
+      "/fr/shop",
+      "/fr/shop",
+      "/fr/shop",
+      "/fr/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 12,
+      "domContentLoadedMs": 134,
+      "loadMs": 564
+    },
+    "errors": [],
+    "screenshot": "browser-390-fr-about-us.png"
+  },
+  {
+    "path": "/ar/about-us",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/ar/about-us",
+    "lang": "ar",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "من نحن"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/ar/shipping-returns",
+      "/ar/payment",
+      "/ar/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/ar/",
+      "/ar/",
+      "/ar/shop",
+      "/ar/shop",
+      "/ar/shop",
+      "/ar/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 16,
+      "domContentLoadedMs": 122,
+      "loadMs": 498
+    },
+    "errors": [],
+    "screenshot": "browser-390-ar-about-us.png"
+  },
+  {
+    "test": "back-navigation",
+    "width": 390,
+    "delay": 0,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  },
+  {
+    "test": "back-navigation",
+    "width": 390,
+    "delay": 1500,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  },
+  {
+    "path": "/",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Wokiee — Home",
+    "h1": [
+      "All-in-One E-Commerce Theme"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 24,
+      "domContentLoadedMs": 218,
+      "loadMs": 310
+    },
+    "errors": [],
+    "screenshot": "browser-320-home.png"
+  },
+  {
+    "path": "/shop",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/shop",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Shop — Wokiee",
+    "h1": [
+      "Shop"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 38,
+      "domContentLoadedMs": 156,
+      "loadMs": 181
+    },
+    "errors": [],
+    "screenshot": "browser-320-shop.png"
+  },
+  {
+    "path": "/product-category/sample-accessories",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product-category/sample-accessories",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Accessories — Wokiee",
+    "h1": [
+      "Accessories"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 33,
+      "domContentLoadedMs": 144,
+      "loadMs": 203
+    },
+    "errors": [],
+    "screenshot": "browser-320-product-category-sample-accessories.png"
+  },
+  {
+    "path": "/product/sample-color-size-sneakers",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product/sample-color-size-sneakers",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sneaker Fit (Sample)",
+    "h1": [
+      "Sneaker Fit (Sample)"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 29,
+      "domContentLoadedMs": 213,
+      "loadMs": 459
+    },
+    "errors": [],
+    "screenshot": "browser-320-product-sample-color-size-sneakers.png"
+  },
+  {
+    "path": "/blog",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "News — Wokiee Blog",
+    "h1": [
+      "News"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 31,
+      "domContentLoadedMs": 153,
+      "loadMs": 175
+    },
+    "errors": [],
+    "screenshot": "browser-320-blog.png"
+  },
+  {
+    "path": "/blog/sample-everyday-cotton",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog/sample-everyday-cotton",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Five Ways to Wear Your Everyday Cotton Tee — Wokiee",
+    "h1": [
+      "Five Ways to Wear Your Everyday Cotton Tee"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 21,
+      "domContentLoadedMs": 145,
+      "loadMs": 254
+    },
+    "errors": [],
+    "screenshot": "browser-320-blog-sample-everyday-cotton.png"
+  },
+  {
+    "path": "/about-us",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/about-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "About us"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 18,
+      "domContentLoadedMs": 133,
+      "loadMs": 502
+    },
+    "errors": [],
+    "screenshot": "browser-320-about-us.png"
+  },
+  {
+    "path": "/contact-us",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/contact-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Contact us | Wokiee",
+    "h1": [
+      "Contact us"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 21,
+      "domContentLoadedMs": 161,
+      "loadMs": 501
+    },
+    "errors": [],
+    "screenshot": "browser-320-contact-us.png"
+  },
+  {
+    "path": "/cart",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/cart",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Your Cart — Wokiee",
+    "h1": [
+      "Your Cart"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 11,
+      "domContentLoadedMs": 105,
+      "loadMs": 132
+    },
+    "errors": [],
+    "screenshot": "browser-320-cart.png"
+  },
+  {
+    "path": "/checkout",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/checkout",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Checkout — Wokiee",
+    "h1": [
+      "Checkout"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 9,
+      "domContentLoadedMs": 119,
+      "loadMs": 140
+    },
+    "errors": [],
+    "screenshot": "browser-320-checkout.png"
+  },
+  {
+    "path": "/account/login",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/account/login",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sign in | Wokiee",
+    "h1": [
+      "Sign in"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 12,
+      "domContentLoadedMs": 100,
+      "loadMs": 150
+    },
+    "errors": [],
+    "screenshot": "browser-320-account-login.png"
+  },
+  {
+    "path": "/fr/about-us",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/fr/about-us",
+    "lang": "fr",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "À propos"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/fr/shipping-returns",
+      "/fr/payment",
+      "/fr/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/fr/",
+      "/fr/",
+      "/fr/shop",
+      "/fr/shop",
+      "/fr/shop",
+      "/fr/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 36,
+      "domContentLoadedMs": 139,
+      "loadMs": 539
+    },
+    "errors": [],
+    "screenshot": "browser-320-fr-about-us.png"
+  },
+  {
+    "path": "/ar/about-us",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/ar/about-us",
+    "lang": "ar",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "من نحن"
+    ],
+    "canonical": [],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/ar/shipping-returns",
+      "/ar/payment",
+      "/ar/warranty",
+      "https://www.tiktok.com/",
+      "https://www.instagram.com/",
+      "https://www.youtube.com/",
+      "/ar/",
+      "/ar/",
+      "/ar/shop",
+      "/ar/shop",
+      "/ar/shop",
+      "/ar/shop"
+    ],
+    "newsletterVisible": true,
+    "navigation": {
+      "ttfbMs": 41,
+      "domContentLoadedMs": 147,
+      "loadMs": 563
+    },
+    "errors": [],
+    "screenshot": "browser-320-ar-about-us.png"
+  },
+  {
+    "test": "back-navigation",
+    "width": 320,
+    "delay": 0,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  },
+  {
+    "test": "back-navigation",
+    "width": 320,
+    "delay": 1500,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  }
+]

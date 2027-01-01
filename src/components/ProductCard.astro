@@ -3,6 +3,7 @@ import { Heart, Scale, Eye, ChevronLeft, ChevronRight, ShoppingBag, ArrowUpRight
 import { money, type Product } from '../lib/wordpress';
 import { getVariationGroups, matchesVariation } from '../lib/variations';
 import { catalogCardData } from '../lib/catalog-card';
+import StoreImage from './StoreImage.astro';
 
 interface Props { product: Product; currency: string }
 const { product, currency } = Astro.props;
@@ -22,7 +23,7 @@ const cardData = catalogCardData(product, currency);
   <div class="catalog-card-media">
     <div class="catalog-card-visual">
       <a href={href} class="catalog-card-image-link" aria-label={`View ${product.name}`}>
-        {images.length ? <img src={images[0]} alt={product.image?.altText || product.name} loading="lazy" width="600" height="800" data-card-image /> :
+        {images.length ? <StoreImage src={images[0]} alt={product.image?.altText || product.name} loading="lazy" width={600} height={800} data-card-image /> :
           <span class="catalog-card-empty">No product image</span>}
       </a>
       <div class="catalog-card-tools">

@@ -1,0 +1,3545 @@
+[
+  {
+    "path": "/",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Wokiee | Clothing, Shoes & Accessories",
+    "h1": [
+      "Clothing, Shoes & Accessories"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": "Wokiee",
+          "url": "http://127.0.0.1:4337"
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/",
+      "/it/",
+      "/fr/",
+      "/de/",
+      "/ar/",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 43,
+      "domContentLoadedMs": 112,
+      "loadMs": 212
+    },
+    "errors": [],
+    "screenshot": "browser-1440-home.png"
+  },
+  {
+    "path": "/shop",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/shop",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Shop | Wokiee",
+    "h1": [
+      "Shop"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/shop"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Shop",
+              "item": "http://127.0.0.1:4337/shop"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/shop",
+      "/it/shop",
+      "/fr/shop",
+      "/de/shop",
+      "/ar/shop",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 46,
+      "domContentLoadedMs": 118,
+      "loadMs": 163
+    },
+    "errors": [],
+    "screenshot": "browser-1440-shop.png"
+  },
+  {
+    "path": "/product-category/sample-accessories",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product-category/sample-accessories",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Accessories | Wokiee",
+    "h1": [
+      "Accessories"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/product-category/sample-accessories"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Shop",
+              "item": "http://127.0.0.1:4337/shop"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Accessories",
+              "item": "http://127.0.0.1:4337/product-category/sample-accessories"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/product-category/sample-accessories",
+      "/it/product-category/sample-accessories",
+      "/fr/product-category/sample-accessories",
+      "/de/product-category/sample-accessories",
+      "/ar/product-category/sample-accessories",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 40,
+      "domContentLoadedMs": 163,
+      "loadMs": 310
+    },
+    "errors": [],
+    "screenshot": "browser-1440-product-category-sample-accessories.png"
+  },
+  {
+    "path": "/product/sample-color-size-sneakers",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product/sample-color-size-sneakers",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sneaker Fit (Sample) | Wokiee",
+    "h1": [
+      "Sneaker Fit (Sample)"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/product/sample-color-size-sneakers"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "ProductGroup",
+          "name": "Sneaker Fit (Sample)",
+          "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+          "image": [
+            "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+            "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+          ],
+          "sku": "WOKIEE-SAMPLE-COLOR-SIZE-SNEAKERS",
+          "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers",
+          "productGroupID": "WOKIEE-SAMPLE-COLOR-SIZE-SNEAKERS",
+          "variesBy": [
+            "https://schema.org/color",
+            "https://schema.org/size"
+          ],
+          "hasVariant": [
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 41",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "41",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-64",
+              "productID": "64",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=64",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=64",
+                "price": 379,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 40",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "40",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-63",
+              "productID": "63",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=63",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=63",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/OutOfStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 39",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "39",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-62",
+              "productID": "62",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=62",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=62",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 38",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "38",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-61",
+              "productID": "61",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=61",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=61",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 37",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "37",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-60",
+              "productID": "60",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=60",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=60",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 36",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "36",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-59",
+              "productID": "59",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=59",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=59",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 41",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "41",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-58",
+              "productID": "58",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=58",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=58",
+                "price": 319,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 40",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "40",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-57",
+              "productID": "57",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=57",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=57",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 39",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "39",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-56",
+              "productID": "56",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=56",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=56",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 38",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "38",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-55",
+              "productID": "55",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=55",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=55",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 37",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "37",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-54",
+              "productID": "54",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=54",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=54",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 36",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "36",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-53",
+              "productID": "53",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=53",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=53",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Shop",
+              "item": "http://127.0.0.1:4337/shop"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Sneaker Fit (Sample)",
+              "item": "http://127.0.0.1:4337/product/sample-color-size-sneakers"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/product/sample-color-size-sneakers",
+      "/it/product/sample-color-size-sneakers",
+      "/fr/product/sample-color-size-sneakers",
+      "/de/product/sample-color-size-sneakers",
+      "/ar/product/sample-color-size-sneakers",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 42,
+      "domContentLoadedMs": 195,
+      "loadMs": 397
+    },
+    "errors": [],
+    "screenshot": "browser-1440-product-sample-color-size-sneakers.png"
+  },
+  {
+    "path": "/blog",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "News | Wokiee Blog",
+    "h1": [
+      "News"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/blog"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "News",
+              "item": "http://127.0.0.1:4337/blog"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/blog",
+      "/it/blog",
+      "/fr/blog",
+      "/de/blog",
+      "/ar/blog",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 33,
+      "domContentLoadedMs": 117,
+      "loadMs": 159
+    },
+    "errors": [],
+    "screenshot": "browser-1440-blog.png"
+  },
+  {
+    "path": "/blog/sample-everyday-cotton",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog/sample-everyday-cotton",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Five Ways to Wear Your Everyday Cotton Tee | Wokiee",
+    "h1": [
+      "Five Ways to Wear Your Everyday Cotton Tee"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/blog/sample-everyday-cotton"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          "headline": "Five Ways to Wear Your Everyday Cotton Tee",
+          "description": "A cotton tee can anchor a week of outfits. Try these five combinations with pieces you already reach for.",
+          "inLanguage": "en",
+          "mainEntityOfPage": "http://127.0.0.1:4337/blog/sample-everyday-cotton",
+          "datePublished": "2026-12-28T15:21:00Z",
+          "image": [
+            "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1521572163474-6864f9cf17ab.jpg"
+          ],
+          "author": {
+            "@type": "Person",
+            "name": "sam"
+          }
+        }
+      },
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "News",
+              "item": "http://127.0.0.1:4337/blog"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Five Ways to Wear Your Everyday Cotton Tee",
+              "item": "http://127.0.0.1:4337/blog/sample-everyday-cotton"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/blog/sample-everyday-cotton",
+      "/fr/blog/cinq-facons-de-porter-votre-t-shirt-en-coton-au-quotidien",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/product-variable"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 26,
+      "domContentLoadedMs": 140,
+      "loadMs": 211
+    },
+    "errors": [],
+    "screenshot": "browser-1440-blog-sample-everyday-cotton.png"
+  },
+  {
+    "path": "/about-us",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/about-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "About us"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/about-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "About us",
+              "item": "http://127.0.0.1:4337/about-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/about-us",
+      "/it/about-us",
+      "/fr/about-us",
+      "/de/about-us",
+      "/ar/about-us",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 23,
+      "domContentLoadedMs": 154,
+      "loadMs": 322
+    },
+    "errors": [],
+    "screenshot": "browser-1440-about-us.png"
+  },
+  {
+    "path": "/contact-us",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/contact-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Contact us | Wokiee",
+    "h1": [
+      "Contact us"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/contact-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Contact us",
+              "item": "http://127.0.0.1:4337/contact-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/contact-us",
+      "/it/contact-us",
+      "/fr/contact-us",
+      "/de/contact-us",
+      "/ar/contact-us",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 29,
+      "domContentLoadedMs": 158,
+      "loadMs": 324
+    },
+    "errors": [],
+    "screenshot": "browser-1440-contact-us.png"
+  },
+  {
+    "path": "/cart",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/cart",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Your Cart — Wokiee",
+    "h1": [
+      "Your Cart"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/cart"
+    ],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/cart",
+      "/it/cart",
+      "/fr/cart",
+      "/de/cart",
+      "/ar/cart",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 23,
+      "domContentLoadedMs": 106,
+      "loadMs": 122
+    },
+    "errors": [],
+    "screenshot": "browser-1440-cart.png"
+  },
+  {
+    "path": "/checkout",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/checkout",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Checkout — Wokiee",
+    "h1": [
+      "Checkout"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/checkout"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Cart",
+              "item": "http://127.0.0.1:4337/cart"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Checkout",
+              "item": "http://127.0.0.1:4337/checkout"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/checkout",
+      "/it/checkout",
+      "/fr/checkout",
+      "/de/checkout",
+      "/ar/checkout",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 17,
+      "domContentLoadedMs": 118,
+      "loadMs": 122
+    },
+    "errors": [],
+    "screenshot": "browser-1440-checkout.png"
+  },
+  {
+    "path": "/account/login",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/account/login",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sign in | Wokiee",
+    "h1": [
+      "Sign in"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/account/login"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Account",
+              "item": "http://127.0.0.1:4337/account"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Sign in",
+              "item": "http://127.0.0.1:4337/account/login"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/account/login",
+      "/it/account/login",
+      "/fr/account/login",
+      "/de/account/login",
+      "/ar/account/login",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 19,
+      "domContentLoadedMs": 118,
+      "loadMs": 142
+    },
+    "errors": [],
+    "screenshot": "browser-1440-account-login.png"
+  },
+  {
+    "path": "/fr/about-us",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/fr/about-us",
+    "lang": "fr",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "À propos"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/fr/about-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Accueil",
+              "item": "http://127.0.0.1:4337/fr/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "À propos",
+              "item": "http://127.0.0.1:4337/fr/about-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/fr/shipping-returns",
+      "/fr/payment",
+      "/fr/warranty",
+      "/about-us",
+      "/it/about-us",
+      "/fr/about-us",
+      "/de/about-us",
+      "/ar/about-us",
+      "/fr/",
+      "/fr/",
+      "/fr/shop",
+      "/fr/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 25,
+      "domContentLoadedMs": 136,
+      "loadMs": 314
+    },
+    "errors": [],
+    "screenshot": "browser-1440-fr-about-us.png"
+  },
+  {
+    "path": "/ar/about-us",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/ar/about-us",
+    "lang": "ar",
+    "direction": "rtl",
+    "title": "About us | Wokiee",
+    "h1": [
+      "من نحن"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/ar/about-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "الرئيسية",
+              "item": "http://127.0.0.1:4337/ar/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "من نحن",
+              "item": "http://127.0.0.1:4337/ar/about-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 1440,
+    "innerWidth": 1440,
+    "brokenImages": [],
+    "linkSample": [
+      "/ar/shipping-returns",
+      "/ar/payment",
+      "/ar/warranty",
+      "/about-us",
+      "/it/about-us",
+      "/fr/about-us",
+      "/de/about-us",
+      "/ar/about-us",
+      "/ar/",
+      "/ar/",
+      "/ar/shop",
+      "/ar/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 29,
+      "domContentLoadedMs": 176,
+      "loadMs": 315
+    },
+    "errors": [],
+    "screenshot": "browser-1440-ar-about-us.png"
+  },
+  {
+    "test": "back-navigation",
+    "width": 1440,
+    "delay": 0,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  },
+  {
+    "test": "back-navigation",
+    "width": 1440,
+    "delay": 1500,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  },
+  {
+    "path": "/",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Wokiee | Clothing, Shoes & Accessories",
+    "h1": [
+      "Clothing, Shoes & Accessories"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": "Wokiee",
+          "url": "http://127.0.0.1:4337"
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/",
+      "/it/",
+      "/fr/",
+      "/de/",
+      "/ar/",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 32,
+      "domContentLoadedMs": 81,
+      "loadMs": 181
+    },
+    "errors": [],
+    "screenshot": "browser-390-home.png"
+  },
+  {
+    "path": "/shop",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/shop",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Shop | Wokiee",
+    "h1": [
+      "Shop"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/shop"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Shop",
+              "item": "http://127.0.0.1:4337/shop"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/shop",
+      "/it/shop",
+      "/fr/shop",
+      "/de/shop",
+      "/ar/shop",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 46,
+      "domContentLoadedMs": 119,
+      "loadMs": 174
+    },
+    "errors": [],
+    "screenshot": "browser-390-shop.png"
+  },
+  {
+    "path": "/product-category/sample-accessories",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product-category/sample-accessories",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Accessories | Wokiee",
+    "h1": [
+      "Accessories"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/product-category/sample-accessories"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Shop",
+              "item": "http://127.0.0.1:4337/shop"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Accessories",
+              "item": "http://127.0.0.1:4337/product-category/sample-accessories"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/product-category/sample-accessories",
+      "/it/product-category/sample-accessories",
+      "/fr/product-category/sample-accessories",
+      "/de/product-category/sample-accessories",
+      "/ar/product-category/sample-accessories",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 41,
+      "domContentLoadedMs": 173,
+      "loadMs": 188
+    },
+    "errors": [],
+    "screenshot": "browser-390-product-category-sample-accessories.png"
+  },
+  {
+    "path": "/product/sample-color-size-sneakers",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product/sample-color-size-sneakers",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sneaker Fit (Sample) | Wokiee",
+    "h1": [
+      "Sneaker Fit (Sample)"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/product/sample-color-size-sneakers"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "ProductGroup",
+          "name": "Sneaker Fit (Sample)",
+          "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+          "image": [
+            "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+            "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+          ],
+          "sku": "WOKIEE-SAMPLE-COLOR-SIZE-SNEAKERS",
+          "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers",
+          "productGroupID": "WOKIEE-SAMPLE-COLOR-SIZE-SNEAKERS",
+          "variesBy": [
+            "https://schema.org/color",
+            "https://schema.org/size"
+          ],
+          "hasVariant": [
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 41",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "41",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-64",
+              "productID": "64",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=64",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=64",
+                "price": 379,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 40",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "40",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-63",
+              "productID": "63",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=63",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=63",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/OutOfStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 39",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "39",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-62",
+              "productID": "62",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=62",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=62",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 38",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "38",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-61",
+              "productID": "61",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=61",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=61",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 37",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "37",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-60",
+              "productID": "60",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=60",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=60",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 36",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "36",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-59",
+              "productID": "59",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=59",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=59",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 41",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "41",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-58",
+              "productID": "58",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=58",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=58",
+                "price": 319,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 40",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "40",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-57",
+              "productID": "57",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=57",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=57",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 39",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "39",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-56",
+              "productID": "56",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=56",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=56",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 38",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "38",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-55",
+              "productID": "55",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=55",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=55",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 37",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "37",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-54",
+              "productID": "54",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=54",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=54",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 36",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "36",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-53",
+              "productID": "53",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=53",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=53",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Shop",
+              "item": "http://127.0.0.1:4337/shop"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Sneaker Fit (Sample)",
+              "item": "http://127.0.0.1:4337/product/sample-color-size-sneakers"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/product/sample-color-size-sneakers",
+      "/it/product/sample-color-size-sneakers",
+      "/fr/product/sample-color-size-sneakers",
+      "/de/product/sample-color-size-sneakers",
+      "/ar/product/sample-color-size-sneakers",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 45,
+      "domContentLoadedMs": 225,
+      "loadMs": 326
+    },
+    "errors": [],
+    "screenshot": "browser-390-product-sample-color-size-sneakers.png"
+  },
+  {
+    "path": "/blog",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "News | Wokiee Blog",
+    "h1": [
+      "News"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/blog"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "News",
+              "item": "http://127.0.0.1:4337/blog"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/blog",
+      "/it/blog",
+      "/fr/blog",
+      "/de/blog",
+      "/ar/blog",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 38,
+      "domContentLoadedMs": 145,
+      "loadMs": 162
+    },
+    "errors": [],
+    "screenshot": "browser-390-blog.png"
+  },
+  {
+    "path": "/blog/sample-everyday-cotton",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog/sample-everyday-cotton",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Five Ways to Wear Your Everyday Cotton Tee | Wokiee",
+    "h1": [
+      "Five Ways to Wear Your Everyday Cotton Tee"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/blog/sample-everyday-cotton"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          "headline": "Five Ways to Wear Your Everyday Cotton Tee",
+          "description": "A cotton tee can anchor a week of outfits. Try these five combinations with pieces you already reach for.",
+          "inLanguage": "en",
+          "mainEntityOfPage": "http://127.0.0.1:4337/blog/sample-everyday-cotton",
+          "datePublished": "2026-12-28T15:21:00Z",
+          "image": [
+            "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1521572163474-6864f9cf17ab.jpg"
+          ],
+          "author": {
+            "@type": "Person",
+            "name": "sam"
+          }
+        }
+      },
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "News",
+              "item": "http://127.0.0.1:4337/blog"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Five Ways to Wear Your Everyday Cotton Tee",
+              "item": "http://127.0.0.1:4337/blog/sample-everyday-cotton"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/blog/sample-everyday-cotton",
+      "/fr/blog/cinq-facons-de-porter-votre-t-shirt-en-coton-au-quotidien",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/product-variable"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 33,
+      "domContentLoadedMs": 149,
+      "loadMs": 179
+    },
+    "errors": [],
+    "screenshot": "browser-390-blog-sample-everyday-cotton.png"
+  },
+  {
+    "path": "/about-us",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/about-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "About us"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/about-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "About us",
+              "item": "http://127.0.0.1:4337/about-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/about-us",
+      "/it/about-us",
+      "/fr/about-us",
+      "/de/about-us",
+      "/ar/about-us",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 24,
+      "domContentLoadedMs": 153,
+      "loadMs": 164
+    },
+    "errors": [],
+    "screenshot": "browser-390-about-us.png"
+  },
+  {
+    "path": "/contact-us",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/contact-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Contact us | Wokiee",
+    "h1": [
+      "Contact us"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/contact-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Contact us",
+              "item": "http://127.0.0.1:4337/contact-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/contact-us",
+      "/it/contact-us",
+      "/fr/contact-us",
+      "/de/contact-us",
+      "/ar/contact-us",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 26,
+      "domContentLoadedMs": 146,
+      "loadMs": 157
+    },
+    "errors": [],
+    "screenshot": "browser-390-contact-us.png"
+  },
+  {
+    "path": "/cart",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/cart",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Your Cart — Wokiee",
+    "h1": [
+      "Your Cart"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/cart"
+    ],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/cart",
+      "/it/cart",
+      "/fr/cart",
+      "/de/cart",
+      "/ar/cart",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 17,
+      "domContentLoadedMs": 90,
+      "loadMs": 137
+    },
+    "errors": [],
+    "screenshot": "browser-390-cart.png"
+  },
+  {
+    "path": "/checkout",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/checkout",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Checkout — Wokiee",
+    "h1": [
+      "Checkout"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/checkout"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Cart",
+              "item": "http://127.0.0.1:4337/cart"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Checkout",
+              "item": "http://127.0.0.1:4337/checkout"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/checkout",
+      "/it/checkout",
+      "/fr/checkout",
+      "/de/checkout",
+      "/ar/checkout",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 16,
+      "domContentLoadedMs": 114,
+      "loadMs": 117
+    },
+    "errors": [],
+    "screenshot": "browser-390-checkout.png"
+  },
+  {
+    "path": "/account/login",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/account/login",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sign in | Wokiee",
+    "h1": [
+      "Sign in"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/account/login"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Account",
+              "item": "http://127.0.0.1:4337/account"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Sign in",
+              "item": "http://127.0.0.1:4337/account/login"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/account/login",
+      "/it/account/login",
+      "/fr/account/login",
+      "/de/account/login",
+      "/ar/account/login",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 23,
+      "domContentLoadedMs": 104,
+      "loadMs": 157
+    },
+    "errors": [],
+    "screenshot": "browser-390-account-login.png"
+  },
+  {
+    "path": "/fr/about-us",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/fr/about-us",
+    "lang": "fr",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "À propos"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/fr/about-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Accueil",
+              "item": "http://127.0.0.1:4337/fr/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "À propos",
+              "item": "http://127.0.0.1:4337/fr/about-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/fr/shipping-returns",
+      "/fr/payment",
+      "/fr/warranty",
+      "/about-us",
+      "/it/about-us",
+      "/fr/about-us",
+      "/de/about-us",
+      "/ar/about-us",
+      "/fr/",
+      "/fr/",
+      "/fr/shop",
+      "/fr/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 22,
+      "domContentLoadedMs": 141,
+      "loadMs": 158
+    },
+    "errors": [],
+    "screenshot": "browser-390-fr-about-us.png"
+  },
+  {
+    "path": "/ar/about-us",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/ar/about-us",
+    "lang": "ar",
+    "direction": "rtl",
+    "title": "About us | Wokiee",
+    "h1": [
+      "من نحن"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/ar/about-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "الرئيسية",
+              "item": "http://127.0.0.1:4337/ar/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "من نحن",
+              "item": "http://127.0.0.1:4337/ar/about-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 390,
+    "innerWidth": 390,
+    "brokenImages": [],
+    "linkSample": [
+      "/ar/shipping-returns",
+      "/ar/payment",
+      "/ar/warranty",
+      "/about-us",
+      "/it/about-us",
+      "/fr/about-us",
+      "/de/about-us",
+      "/ar/about-us",
+      "/ar/",
+      "/ar/",
+      "/ar/shop",
+      "/ar/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 27,
+      "domContentLoadedMs": 169,
+      "loadMs": 178
+    },
+    "errors": [],
+    "screenshot": "browser-390-ar-about-us.png"
+  },
+  {
+    "test": "back-navigation",
+    "width": 390,
+    "delay": 0,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  },
+  {
+    "test": "back-navigation",
+    "width": 390,
+    "delay": 1500,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  },
+  {
+    "path": "/",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Wokiee | Clothing, Shoes & Accessories",
+    "h1": [
+      "Clothing, Shoes & Accessories"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": "Wokiee",
+          "url": "http://127.0.0.1:4337"
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/",
+      "/it/",
+      "/fr/",
+      "/de/",
+      "/ar/",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 31,
+      "domContentLoadedMs": 84,
+      "loadMs": 176
+    },
+    "errors": [],
+    "screenshot": "browser-320-home.png"
+  },
+  {
+    "path": "/shop",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/shop",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Shop | Wokiee",
+    "h1": [
+      "Shop"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/shop"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Shop",
+              "item": "http://127.0.0.1:4337/shop"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/shop",
+      "/it/shop",
+      "/fr/shop",
+      "/de/shop",
+      "/ar/shop",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 51,
+      "domContentLoadedMs": 169,
+      "loadMs": 180
+    },
+    "errors": [],
+    "screenshot": "browser-320-shop.png"
+  },
+  {
+    "path": "/product-category/sample-accessories",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product-category/sample-accessories",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Accessories | Wokiee",
+    "h1": [
+      "Accessories"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/product-category/sample-accessories"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Shop",
+              "item": "http://127.0.0.1:4337/shop"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Accessories",
+              "item": "http://127.0.0.1:4337/product-category/sample-accessories"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/product-category/sample-accessories",
+      "/it/product-category/sample-accessories",
+      "/fr/product-category/sample-accessories",
+      "/de/product-category/sample-accessories",
+      "/ar/product-category/sample-accessories",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 59,
+      "domContentLoadedMs": 164,
+      "loadMs": 173
+    },
+    "errors": [],
+    "screenshot": "browser-320-product-category-sample-accessories.png"
+  },
+  {
+    "path": "/product/sample-color-size-sneakers",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/product/sample-color-size-sneakers",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sneaker Fit (Sample) | Wokiee",
+    "h1": [
+      "Sneaker Fit (Sample)"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/product/sample-color-size-sneakers"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "ProductGroup",
+          "name": "Sneaker Fit (Sample)",
+          "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+          "image": [
+            "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+            "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+            "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+          ],
+          "sku": "WOKIEE-SAMPLE-COLOR-SIZE-SNEAKERS",
+          "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers",
+          "productGroupID": "WOKIEE-SAMPLE-COLOR-SIZE-SNEAKERS",
+          "variesBy": [
+            "https://schema.org/color",
+            "https://schema.org/size"
+          ],
+          "hasVariant": [
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 41",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "41",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-64",
+              "productID": "64",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=64",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=64",
+                "price": 379,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 40",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "40",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-63",
+              "productID": "63",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=63",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=63",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/OutOfStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 39",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "39",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-62",
+              "productID": "62",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=62",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=62",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 38",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "38",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-61",
+              "productID": "61",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=61",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=61",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 37",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "37",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-60",
+              "productID": "60",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=60",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=60",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Black / 36",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Black",
+              "size": "36",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-59",
+              "productID": "59",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=59",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=59",
+                "price": 359,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 41",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "41",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-58",
+              "productID": "58",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=58",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=58",
+                "price": 319,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 40",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "40",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-57",
+              "productID": "57",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=57",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=57",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 39",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "39",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-56",
+              "productID": "56",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=56",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=56",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 38",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "38",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-55",
+              "productID": "55",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=55",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=55",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 37",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg",
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1491553895911-0055eca6402d.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-black-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "37",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-54",
+              "productID": "54",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=54",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=54",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            },
+            {
+              "@type": "Product",
+              "name": "Sneaker Fit (Sample) - Red / 36",
+              "description": "Choose a color, then select your EU size. Sample product for testing color galleries and independent text size options. Black / 40 is sold out. Size 41 costs 20 more. Photos and...",
+              "image": [
+                "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1542291026-7eec264c27ff.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-detail.jpg",
+                "https://store.local/wp-content/uploads/2026/12/sample-sneaker-red-closeup.jpg"
+              ],
+              "color": "Red",
+              "size": "36",
+              "@id": "http://127.0.0.1:4337/product/sample-color-size-sneakers#variant-53",
+              "productID": "53",
+              "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=53",
+              "offers": {
+                "@type": "Offer",
+                "url": "http://127.0.0.1:4337/product/sample-color-size-sneakers?variation=53",
+                "price": 299,
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Shop",
+              "item": "http://127.0.0.1:4337/shop"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Sneaker Fit (Sample)",
+              "item": "http://127.0.0.1:4337/product/sample-color-size-sneakers"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/product/sample-color-size-sneakers",
+      "/it/product/sample-color-size-sneakers",
+      "/fr/product/sample-color-size-sneakers",
+      "/de/product/sample-color-size-sneakers",
+      "/ar/product/sample-color-size-sneakers",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 49,
+      "domContentLoadedMs": 225,
+      "loadMs": 279
+    },
+    "errors": [],
+    "screenshot": "browser-320-product-sample-color-size-sneakers.png"
+  },
+  {
+    "path": "/blog",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "News | Wokiee Blog",
+    "h1": [
+      "News"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/blog"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "News",
+              "item": "http://127.0.0.1:4337/blog"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/blog",
+      "/it/blog",
+      "/fr/blog",
+      "/de/blog",
+      "/ar/blog",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 37,
+      "domContentLoadedMs": 97,
+      "loadMs": 154
+    },
+    "errors": [],
+    "screenshot": "browser-320-blog.png"
+  },
+  {
+    "path": "/blog/sample-everyday-cotton",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/blog/sample-everyday-cotton",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Five Ways to Wear Your Everyday Cotton Tee | Wokiee",
+    "h1": [
+      "Five Ways to Wear Your Everyday Cotton Tee"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/blog/sample-everyday-cotton"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          "headline": "Five Ways to Wear Your Everyday Cotton Tee",
+          "description": "A cotton tee can anchor a week of outfits. Try these five combinations with pieces you already reach for.",
+          "inLanguage": "en",
+          "mainEntityOfPage": "http://127.0.0.1:4337/blog/sample-everyday-cotton",
+          "datePublished": "2026-12-28T15:21:00Z",
+          "image": [
+            "https://store.local/wp-content/uploads/2026/12/wokiee-sample-1521572163474-6864f9cf17ab.jpg"
+          ],
+          "author": {
+            "@type": "Person",
+            "name": "sam"
+          }
+        }
+      },
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "News",
+              "item": "http://127.0.0.1:4337/blog"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Five Ways to Wear Your Everyday Cotton Tee",
+              "item": "http://127.0.0.1:4337/blog/sample-everyday-cotton"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/blog/sample-everyday-cotton",
+      "/fr/blog/cinq-facons-de-porter-votre-t-shirt-en-coton-au-quotidien",
+      "/",
+      "/",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/shop",
+      "/product-variable"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 29,
+      "domContentLoadedMs": 144,
+      "loadMs": 159
+    },
+    "errors": [],
+    "screenshot": "browser-320-blog-sample-everyday-cotton.png"
+  },
+  {
+    "path": "/about-us",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/about-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "About us"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/about-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "About us",
+              "item": "http://127.0.0.1:4337/about-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/about-us",
+      "/it/about-us",
+      "/fr/about-us",
+      "/de/about-us",
+      "/ar/about-us",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 22,
+      "domContentLoadedMs": 151,
+      "loadMs": 161
+    },
+    "errors": [],
+    "screenshot": "browser-320-about-us.png"
+  },
+  {
+    "path": "/contact-us",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/contact-us",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Contact us | Wokiee",
+    "h1": [
+      "Contact us"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/contact-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Contact us",
+              "item": "http://127.0.0.1:4337/contact-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/contact-us",
+      "/it/contact-us",
+      "/fr/contact-us",
+      "/de/contact-us",
+      "/ar/contact-us",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 27,
+      "domContentLoadedMs": 154,
+      "loadMs": 171
+    },
+    "errors": [],
+    "screenshot": "browser-320-contact-us.png"
+  },
+  {
+    "path": "/cart",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/cart",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Your Cart — Wokiee",
+    "h1": [
+      "Your Cart"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/cart"
+    ],
+    "jsonLd": [],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/cart",
+      "/it/cart",
+      "/fr/cart",
+      "/de/cart",
+      "/ar/cart",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 26,
+      "domContentLoadedMs": 84,
+      "loadMs": 151
+    },
+    "errors": [],
+    "screenshot": "browser-320-cart.png"
+  },
+  {
+    "path": "/checkout",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/checkout",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Checkout — Wokiee",
+    "h1": [
+      "Checkout"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/checkout"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Cart",
+              "item": "http://127.0.0.1:4337/cart"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Checkout",
+              "item": "http://127.0.0.1:4337/checkout"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/checkout",
+      "/it/checkout",
+      "/fr/checkout",
+      "/de/checkout",
+      "/ar/checkout",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 13,
+      "domContentLoadedMs": 108,
+      "loadMs": 111
+    },
+    "errors": [],
+    "screenshot": "browser-320-checkout.png"
+  },
+  {
+    "path": "/account/login",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/account/login",
+    "lang": "en",
+    "direction": "ltr",
+    "title": "Sign in | Wokiee",
+    "h1": [
+      "Sign in"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/account/login"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "http://127.0.0.1:4337/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Account",
+              "item": "http://127.0.0.1:4337/account"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Sign in",
+              "item": "http://127.0.0.1:4337/account/login"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/shipping-returns",
+      "/payment",
+      "/warranty",
+      "/account/login",
+      "/it/account/login",
+      "/fr/account/login",
+      "/de/account/login",
+      "/ar/account/login",
+      "/",
+      "/",
+      "/shop",
+      "/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 21,
+      "domContentLoadedMs": 96,
+      "loadMs": 142
+    },
+    "errors": [],
+    "screenshot": "browser-320-account-login.png"
+  },
+  {
+    "path": "/fr/about-us",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/fr/about-us",
+    "lang": "fr",
+    "direction": "ltr",
+    "title": "About us | Wokiee",
+    "h1": [
+      "À propos"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/fr/about-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Accueil",
+              "item": "http://127.0.0.1:4337/fr/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "À propos",
+              "item": "http://127.0.0.1:4337/fr/about-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/fr/shipping-returns",
+      "/fr/payment",
+      "/fr/warranty",
+      "/about-us",
+      "/it/about-us",
+      "/fr/about-us",
+      "/de/about-us",
+      "/ar/about-us",
+      "/fr/",
+      "/fr/",
+      "/fr/shop",
+      "/fr/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 28,
+      "domContentLoadedMs": 148,
+      "loadMs": 172
+    },
+    "errors": [],
+    "screenshot": "browser-320-fr-about-us.png"
+  },
+  {
+    "path": "/ar/about-us",
+    "width": 320,
+    "status": 200,
+    "finalUrl": "http://127.0.0.1:4337/ar/about-us",
+    "lang": "ar",
+    "direction": "rtl",
+    "title": "About us | Wokiee",
+    "h1": [
+      "من نحن"
+    ],
+    "canonical": [
+      "http://127.0.0.1:4337/ar/about-us"
+    ],
+    "jsonLd": [
+      {
+        "valid": true,
+        "data": {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "الرئيسية",
+              "item": "http://127.0.0.1:4337/ar/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "من نحن",
+              "item": "http://127.0.0.1:4337/ar/about-us"
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false,
+    "documentWidth": 320,
+    "innerWidth": 320,
+    "brokenImages": [],
+    "linkSample": [
+      "/ar/shipping-returns",
+      "/ar/payment",
+      "/ar/warranty",
+      "/about-us",
+      "/it/about-us",
+      "/fr/about-us",
+      "/de/about-us",
+      "/ar/about-us",
+      "/ar/",
+      "/ar/",
+      "/ar/shop",
+      "/ar/shop"
+    ],
+    "newsletterVisible": false,
+    "navigation": {
+      "ttfbMs": 34,
+      "domContentLoadedMs": 178,
+      "loadMs": 184
+    },
+    "errors": [],
+    "screenshot": "browser-320-ar-about-us.png"
+  },
+  {
+    "test": "back-navigation",
+    "width": 320,
+    "delay": 0,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  },
+  {
+    "test": "back-navigation",
+    "width": 320,
+    "delay": 1500,
+    "passed": true,
+    "finalUrl": "http://127.0.0.1:4337/seo-audit-referrer"
+  }
+]

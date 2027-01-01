@@ -74,8 +74,12 @@ async function verifyServer(mode, firstPath) {
     await waitForPort(port, server, () => output);
     const first = await check(firstPath, 200, 'fr');
     assert.match(first.headers.get('set-cookie'), /wokiee-language=fr/);
-    await check('/fr/about-us?lang=de&source=locale-test', 200, 'fr',
+    await check('/fr/about-us?source=locale-test', 200, 'fr',
       'wokiee-language=de; wp-wpml_current_language=de; wcml_client_currency=EUR');
+    const normalized = await fetch(`${base}/fr/about-us?lang=de&source=locale-test`, { redirect: 'manual' });
+    assert.equal(normalized.status, 301);
+    assert.equal(normalized.headers.get('location'), '/fr/about-us?source=locale-test');
+    await normalized.text();
     await check('/fr/', 200, 'fr');
     await check('/fr/about-us', 200, 'fr');
     await check('/de/about-us', 200, 'de');

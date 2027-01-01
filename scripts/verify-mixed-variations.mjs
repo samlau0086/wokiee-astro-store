@@ -67,7 +67,7 @@ try {
     await choose('color', 'Black');
     assert.equal(await group('color').locator('legend').innerText(), 'Color: Black');
     assert.equal(await group('size').getByRole('radio', { name: '40', exact: true }).isDisabled(), true);
-    assert.equal(await page.locator('#product-image').getAttribute('src'), variant('Black', '36').storefrontGallery[0].sourceUrl);
+    assert.equal(new URL(await page.locator('#product-image').getAttribute('src'), baseURL).searchParams.get('href'), variant('Black', '36').storefrontGallery[0].sourceUrl);
     const retainedSize = await group('size').locator('input:checked').inputValue();
     assert.equal(await selectedId(), String(variant('Black', retainedSize).databaseId));
     await choose('size', '37');
@@ -88,7 +88,7 @@ try {
     await choose('color', 'Red');
     assert.equal(await group('size').getByRole('radio', { name: '41', exact: true }).isChecked(), true);
     assert.equal(await page.locator('#product-price').innerText(), '$319.00');
-    assert.equal(await page.locator('#product-image').getAttribute('src'), variant('Red', '36').storefrontGallery[0].sourceUrl);
+    assert.equal(new URL(await page.locator('#product-image').getAttribute('src'), baseURL).searchParams.get('href'), variant('Red', '36').storefrontGallery[0].sourceUrl);
     assert.deepEqual(await thumbnails.evaluateAll((buttons) => buttons.map((button) => button.dataset.productImage)), variant('Red', '36').storefrontGallery.map((image) => image.sourceUrl));
 
     await choose('size', '40');
@@ -151,7 +151,7 @@ try {
   }
   await page.goto('/cart');
   await page.waitForFunction(() => [...document.querySelectorAll('[data-cart-loading]')].every((node) => node.hidden));
-  assert.match(await page.locator('main').innerText(), /Black.*41/);
+  assert.match(await page.locator('main').innerText(), /Black.*41/s);
   assert.deepEqual(errors, []);
   console.log('尺码优先选择、键盘操作、真实 Black / 41 SKU 加购、金额和购物车会话通过');
 } finally {

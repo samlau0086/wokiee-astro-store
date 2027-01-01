@@ -11,7 +11,7 @@ const { productId } = Astro.props;
   <form class="review-form" hidden>
     <h3>Write a review</h3>
     <fieldset><legend>Rating</legend><div class="review-rating">
-      {[1, 2, 3, 4, 5].map((rating) => <label><input class="sr-only" type="radio" name="rating" value={rating} aria-label={`${rating} ${rating === 1 ? 'star' : 'stars'}`} required /><span aria-hidden="true">★</span></label>)}
+      {[1, 2, 3, 4, 5].map((rating) => <label><input class="sr-only" type="radio" name="rating" value={rating} aria-label={`${rating} ${rating === 1 ? 'star' : 'stars'}`} required /><span aria-hidden="true">★</span><span class="sr-only">{rating} {rating === 1 ? 'star' : 'stars'}</span></label>)}
     </div></fieldset>
     <div class="review-fields">
       <label>Name<input name="name" autocomplete="name" maxlength="100" required /></label>
@@ -33,8 +33,8 @@ const { productId } = Astro.props;
   <p data-review-message role="status" aria-live="polite"></p>
   <div data-review-list></div>
   <dialog class="review-photo-dialog" aria-label="Customer review photo">
-    <button type="button" class="review-photo-close" aria-label="Close photo" title="Close photo" autofocus><X size={24} aria-hidden="true" /></button>
-    <img class="review-photo-expanded" alt="Customer review photo" />
+    <button type="button" class="review-photo-close" aria-label="Close photo" title="Close photo"><X size={24} aria-hidden="true" /></button>
+    <img class="review-photo-expanded" alt="Customer review attachment" />
     <p class="review-photo-load-error" role="status" hidden>Could not load this photo. Please close and try again.</p>
   </dialog>
   <template data-review-icons>
@@ -58,6 +58,7 @@ const { productId } = Astro.props;
   <button type="button" class="review-more" data-review-more hidden>Load more reviews</button>
 </section>
 <script>
+  import { optimizedImageUrl } from '../lib/images';
   interface Review {
     id: number; author: string; date: string; content: string; rating: number; verified: boolean;
     images: string[]; votes: { up: number; down: number; selected: number };
@@ -186,17 +187,20 @@ const { productId } = Astro.props;
           button.setAttribute('aria-label', `Enlarge photo ${index + 1} from ${review.author}`);
           button.setAttribute('aria-haspopup', 'dialog');
           const image = document.createElement('img');
-          image.src = url;
-          image.alt = 'Customer review photo';
+          image.src = optimizedImageUrl(url, 160, 160);
+          image.dataset.imageComponent = 'true';
+          image.alt = `Review attachment ${index + 1} from ${review.author}`;
           image.loading = 'lazy';
           button.append(image);
           button.addEventListener('click', () => {
             photoTrigger = button;
             photoLoadError.hidden = true;
-            expandedPhoto.alt = `Photo ${index + 1} from ${review.author}'s review`;
-            expandedPhoto.src = review.fullImages?.[index] || url;
+            expandedPhoto.alt = `Review attachment ${index + 1} from ${review.author}`;
+            expandedPhoto.src = optimizedImageUrl(review.fullImages?.[index] || url, 1600, 1600);
+            expandedPhoto.dataset.imageComponent = 'true';
             previousOverflow = document.body.style.overflow;
             photoDialog.showModal();
+            photoDialog.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
             document.body.style.overflow = 'hidden';
           });
           images.append(button);

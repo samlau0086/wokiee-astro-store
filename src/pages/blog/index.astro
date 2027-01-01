@@ -1,12 +1,13 @@
 ---
 import { ChevronLeft, ChevronRight, MessageCircle } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import StoreImage from '../../components/StoreImage.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import BlogMeta from '../../components/BlogMeta.astro';
 import BlogRecommendations from '../../components/BlogRecommendations.astro';
 import { getBlogList, blogHref, blogText } from '../../lib/blog';
 import { getRequestLocale } from '../../lib/i18n';
-const locale = getRequestLocale(Astro.url, Astro.cookies);
+const locale = getRequestLocale(Astro.url, Astro.cookies, Astro.locals);
 import '../../styles/blog.css';
 
 const after = Astro.url.searchParams.get('after') || undefined;
@@ -16,6 +17,7 @@ let result: Awaited<ReturnType<typeof getBlogList>> | undefined;
 try { result = await getBlogList(after, before, category, locale); }
 catch (error) { console.error('Blog list failed', error); Astro.response.status = 503; }
 const pageInfo = result?.posts.pageInfo;
+if (result && !result.posts.nodes.length && (after || before || category)) Astro.response.status = 404;
 const heading = category && result?.posts.nodes[0]
   ? blogText(result.posts.nodes[0].categories.nodes.find((entry) => entry.slug === category)?.name || 'News') : 'News';
 const pageLink = (direction: string, cursor: string) => {
@@ -25,8 +27,7 @@ const pageLink = (direction: string, cursor: string) => {
   return `/blog?${params}`;
 };
 ---
-<BaseLayout title={`${heading} — Wokiee Blog`}>
-  <Fragment slot="head"><meta name="description" content="Style notes, wardrobe ideas and care guides from Wokiee." /></Fragment>
+<BaseLayout title={`${heading}${after || before ? ` | ${blogText(result?.posts.nodes[0]?.title || 'More articles')}` : ''} | Wokiee Blog`} description={`Read ${heading === 'News' ? 'style notes, wardrobe ideas and care guides' : `${heading} articles`} from Wokiee.${after || before ? ` This page features ${blogText(result?.posts.nodes[0]?.title || 'more articles')}.` : ''}`} noindex={!!category}>
   <div class="blog-container">
     <Breadcrumb items={[{ label: heading, current: true }]} />
     <section class="blog-index" aria-labelledby="blog-title">
@@ -37,7 +38,7 @@ const pageLink = (direction: string, cursor: string) => {
         <div class="blog-post-list">
           {result.posts.nodes.map((post) => <article class:list={['blog-post-row', { 'blog-post-row-text': !post.featuredImage?.node }]}>
             {post.featuredImage?.node && <a href={blogHref(post)} class="blog-list-image" aria-label={`Read ${blogText(post.title)}`}>
-              <img src={post.featuredImage.node.sourceUrl} alt={post.featuredImage.node.altText || blogText(post.title)} width="800" height="680" loading="lazy" />
+              <StoreImage src={post.featuredImage.node.sourceUrl} alt={post.featuredImage.node.altText || blogText(post.title)} width={800} height={680} loading="lazy" />
             </a>}
             <div class="blog-post-summary">
               <BlogMeta post={post} />

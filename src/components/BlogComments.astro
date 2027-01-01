@@ -1,0 +1,41 @@
+---
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
+import { blogDate, type BlogComments } from '../lib/blog';
+
+interface Props {
+  comments?: BlogComments;
+  postId: number;
+  page: number;
+  articlePath: string;
+  serverRendered?: boolean;
+}
+const { comments, postId, page, articlePath, serverRendered = false } = Astro.props;
+const pageHref = (page: number) => `?cpage=${page}${serverRendered ? '&comments=1' : ''}#comments`;
+---
+{!comments ? <div role="alert"><h2 id="blog-comments-title">Comments</h2><p>Comments are temporarily unavailable.</p><a href={`?cpage=${page}&comments=1#comments`} class="blog-all-posts" data-blog-comments-retry>Try again</a></div> :
+  <Fragment>
+    <h2 id="blog-comments-title">{comments.open ? 'Leave a Comment' : 'Comments'}</h2>
+    {comments.requiresLogin ? <p class="blog-comment-notice"><a href={`/account/login?redirect=${encodeURIComponent(articlePath)}`}>Sign in</a> to leave a comment.</p> :
+      comments.open && <form class="blog-comment-form" data-blog-comment-form data-post-id={postId}>
+        <div class="blog-form-fields">
+          <label>Name<input name="name" autocomplete="name" maxlength="100" required placeholder="Name" /></label>
+          <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required placeholder="Email" /></label>
+        </div>
+        <label>Comment<textarea name="comment" rows="5" maxlength="10000" required placeholder="Comment"></textarea></label>
+        <p class="blog-comment-notice">Your email address will not be published. Comments are reviewed before they appear.</p>
+        <button class="blog-button blog-comment-submit" type="submit"><span data-blog-submit-label>Post Comment</span><span class="skeleton blog-submit-skeleton" aria-hidden="true" hidden data-blog-submit-skeleton></span></button>
+        <p role="status" data-blog-comment-status></p>
+      </form>}
+    {!comments.open && <p class="blog-comment-notice">Comments are closed for this article.</p>}
+    <h3 class="blog-comments-count">{comments.count} {comments.count === 1 ? 'comment' : 'comments'}</h3>
+    <div class="blog-comment-list">
+      {comments.comments.map((comment) => <article class="blog-comment" id={`comment-${comment.id}`}>
+        <p><strong>{comment.name}</strong><span> on </span><time datetime={`${comment.date}Z`}>{blogDate(comment.date)}</time></p>
+        <div class="blog-comment-content" set:html={comment.content}></div>
+      </article>)}
+    </div>
+    {comments.pages > 1 && <nav class="blog-pagination" aria-label="Comment pagination">
+      {comments.page > 1 && <a href={pageHref(comments.page - 1)}><ChevronLeft size={18} />Previous comments</a>}
+      {comments.page < comments.pages && <a href={pageHref(comments.page + 1)}>Next comments<ChevronRight size={18} /></a>}
+    </nav>}
+  </Fragment>}

@@ -2,9 +2,8 @@ import {
   loadCheckoutAddresses, saveGuestAddresses, saveAccountAddresses, sameAddress, updateCheckoutAddress,
   type Address, type AddressSession, type CheckoutAddresses, type SavedAddress,
 } from './checkout-addresses';
-import { enhanceAddressSelect } from './address-select';
+import { enhanceAddressSelect, sortCountries } from './address-select';
 import { preparePayPal, type PayPalConfig } from './checkout-paypal';
-import { getCountries, getCountryCallingCode, type CountryCode } from 'libphonenumber-js';
 
 interface StoreImage { src: string; alt?: string }
 interface StoreItem {
@@ -60,6 +59,7 @@ interface CheckoutData {
 interface CountriesData {
   countries: Record<string, string>;
   states: Record<string, Record<string, string>>;
+  callingCodes?: Record<string, string>;
 }
 
 const app = document.querySelector<HTMLElement>('[data-checkout-app]');
@@ -73,10 +73,17 @@ if (app) {
   const paymentForm = app.querySelector<HTMLFormElement>('[data-payment-form]')!;
   const billingSame = deliveryForm.elements.namedItem('billing_same') as HTMLInputElement;
   const customerNoteField = paymentForm.elements.namedItem('customer_note') as HTMLTextAreaElement;
+  const emailInput = deliveryForm.elements.namedItem('email') as HTMLInputElement;
+  const emailDisplay = app.querySelector<HTMLElement>('[data-email-display]')!;
+  const emailValue = app.querySelector<HTMLElement>('[data-email-value]')!;
+  const emailEditor = app.querySelector<HTMLElement>('[data-email-editor]')!;
+  const emailEditButton = app.querySelector<HTMLButtonElement>('[data-email-edit]')!;
+  const emailSaveButton = app.querySelector<HTMLButtonElement>('[data-email-save]')!;
+  const emailCancelButton = app.querySelector<HTMLButtonElement>('[data-email-cancel]')!;
   const billingFields = app.querySelector<HTMLElement>('[data-billing-fields]')!;
   const phoneInput = deliveryForm.elements.namedItem('phone') as HTMLInputElement;
   const phoneCountry = deliveryForm.elements.namedItem('phone_country') as HTMLSelectElement;
-  const phoneCodes = new Map(getCountries().map((country) => [country, getCountryCallingCode(country)]));
+  let phoneCodes = new Map<string, string>();
   let phoneEdited = false;
   let cart: StoreCart;
   let checkout: CheckoutData;
@@ -89,6 +96,7 @@ if (app) {
   let requestBusy = false;
   let selectedPayment = '';
   let customerNote = '';
+  let savedEmail = '';
   let reviewedTotal = '';
   let addressSession: AddressSession | undefined;
   const addressStatus = app.querySelector<HTMLElement>('[data-address-save-status]')!;
@@ -109,6 +117,49 @@ if (app) {
     status.textContent = message;
     status.dataset.error = String(isError);
   }
+
+  function renderEmailValue() {
+    savedEmail = emailInput.value.trim();
+    emailValue.textContent = savedEmail;
+    setEmailEditing(false);
+  }
+
+  function setEmailEditing(editing: boolean) {
+    const showEditor = editing || !savedEmail;
+    emailDisplay.hidden = showEditor;
+    emailEditor.hidden = !showEditor;
+    emailCancelButton.hidden = !savedEmail;
+    if (editing) emailInput.focus();
+  }
+
+  function deliveryFormIsValid(report = false) {
+    if (!emailInput.checkValidity()) {
+      if (report) {
+        setEmailEditing(true);
+        emailInput.reportValidity();
+      }
+      return false;
+    }
+    return report ? deliveryForm.reportValidity() : deliveryForm.checkValidity();
+  }
+
+  emailEditButton.addEventListener('click', () => {
+    savedEmail = emailInput.value;
+    setEmailEditing(true);
+  });
+  emailSaveButton.addEventListener('click', () => {
+    if (!emailInput.reportValidity()) return;
+    savedEmail = emailInput.value.trim();
+    emailInput.value = savedEmail;
+    renderEmailValue();
+    deliveryPrepared = false;
+    furthestStep = 1;
+    saveGuestDraft();
+  });
+  emailCancelButton.addEventListener('click', () => {
+    emailInput.value = savedEmail;
+    renderEmailValue();
+  });
 
   function setLoading(value: boolean, panel = step) {
     loading.hidden = !value;
@@ -199,8 +250,6 @@ if (app) {
       const node = app!.querySelector<HTMLElement>(`[data-${prefix}-${name}]`);
       if (node) node.textContent = formattedPrice(value);
     });
-    const shippingRow = app!.querySelector<HTMLElement>(`[data-${prefix}-shipping-row]`);
-    if (shippingRow) shippingRow.hidden = Number(totals?.total_shipping || 0) === 0;
     const taxRow = app!.querySelector<HTMLElement>(`[data-${prefix}-tax-row]`);
     if (taxRow) taxRow.hidden = Number(totals?.total_tax || 0) === 0;
   }
@@ -376,8 +425,7 @@ if (app) {
     prompt.value = '';
     prompt.textContent = 'Choose a country';
     select.append(prompt);
-    Object.entries(countryData.countries)
-      .sort((left, right) => left[1].localeCompare(right[1]))
+    sortCountries(countryData.countries)
       .forEach(([code, name]) => {
         const option = document.createElement('option');
         option.value = code;
@@ -423,7 +471,7 @@ if (app) {
   }
 
   function setPhoneCountry(country: string) {
-    phoneCountry.value = phoneCodes.has(country as CountryCode) ? country : '';
+    phoneCountry.value = phoneCodes.has(country) ? country : '';
     phoneCountry.dispatchEvent(new Event('change'));
   }
 
@@ -449,22 +497,25 @@ if (app) {
   function readPhone() {
     const number = phoneInput.value.trim();
     if (!number || !phoneEdited || number.startsWith('+')) return number;
-    const callingCode = phoneCodes.get(phoneCountry.value as CountryCode);
+    const callingCode = phoneCodes.get(phoneCountry.value);
     return callingCode ? `+${callingCode} ${number}` : number;
   }
 
   function setupPhoneCountries() {
+    phoneCodes = new Map(Object.entries(countryData.callingCodes || {}));
     const prompt = document.createElement('option');
     prompt.value = '';
     prompt.textContent = 'Country code';
     phoneCountry.append(prompt);
     const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
-    [...phoneCodes].map(([code, callingCode]) => ({
-      code, callingCode, name: countryData.countries[code] || regionNames.of(code) || code,
-    })).sort((left, right) => left.name.localeCompare(right.name)).forEach(({ code, callingCode, name }) => {
+    const phoneCountries = Object.fromEntries([...phoneCodes.keys()].map((code) => [
+      code, countryData.countries[code] || regionNames.of(code) || code,
+    ]));
+    sortCountries(phoneCountries).forEach(([code, name]) => {
       const option = document.createElement('option');
       option.value = code;
-      option.textContent = `+${callingCode} ${name}`;
+      option.textContent = `+${phoneCodes.get(code)}`;
+      option.dataset.search = name;
       phoneCountry.append(option);
     });
     enhanceAddressSelect(phoneCountry, true);
@@ -489,7 +540,10 @@ if (app) {
     const country = deliveryForm.elements.namedItem(prefix ? `${prefix}country` : 'country') as HTMLSelectElement;
     const state = deliveryForm.elements.namedItem(prefix ? `${prefix}state` : 'state') as HTMLInputElement | HTMLSelectElement;
     installStates(country, state, address.state || '');
-    if (!prefix) setPhone(address.phone || '', address.country || '');
+    if (!prefix) {
+      renderEmailValue();
+      setPhone(address.phone || '', address.country || '');
+    }
   }
 
   function readAddress(prefix = ''): Address {
@@ -769,7 +823,7 @@ if (app) {
   }
 
   async function prepareDelivery(automatic = false) {
-    if (automatic ? !deliveryForm.checkValidity() : !deliveryForm.reportValidity()) return false;
+    if (!deliveryFormIsValid(!automatic)) return false;
     const shipping = readAddress();
     const billing = billingSame.checked ? { ...shipping } : readAddress('billing_');
     if (!billingSame.checked) {
@@ -880,6 +934,11 @@ if (app) {
   deliveryForm.addEventListener('input', (event) => {
     const target = event.target;
     if (target instanceof HTMLElement && target.closest('[data-shipping-rates]')) return;
+    if (target === emailInput) {
+      deliveryPrepared = false;
+      furthestStep = 1;
+      return;
+    }
     app!.querySelector('.checkout-free-shipping-hint')?.remove();
     deliveryPrepared = false;
     furthestStep = 1;
@@ -960,7 +1019,7 @@ if (app) {
         return;
       }
       navigateStep(1);
-      if (!deliveryPrepared && deliveryForm.checkValidity()) void prepareDelivery(true);
+      if (!deliveryPrepared && deliveryFormIsValid()) void prepareDelivery(true);
     });
   });
   app.querySelectorAll<HTMLButtonElement>('[data-previous-step]').forEach((button) => {
@@ -1049,7 +1108,9 @@ if (app) {
       selectedAddressId = addressSession.book?.shipping || addressSession.book?.billing || '';
       const selectedAddress = addressSession.book?.addresses.find((address) => address.id === selectedAddressId);
       if (selectedAddress && !selectedAddress.phone) selectedAddress.phone = readAddress().phone;
-      if (addressSession.book?.addresses.length && deliveryForm.checkValidity()) renderAddressCards();
+      if (addressSession.book?.addresses.length && deliveryFormIsValid()) renderAddressCards();
+      savedEmail = emailInput.value;
+      renderEmailValue();
       const initialStep = requestedStep();
       if (!cart.items_count) {
         navigateStep(0, true);
@@ -1067,7 +1128,7 @@ if (app) {
       setStatus('');
       app!.removeAttribute('aria-busy');
       navigateStep(Math.min(initialStep, 1), true);
-      if (initialStep >= 1 && deliveryForm.checkValidity()) {
+      if (initialStep >= 1 && deliveryFormIsValid()) {
         const ready = await prepareDelivery(true);
         if (initialStep >= 2 && ready) await preparePaymentMethods(true);
       }

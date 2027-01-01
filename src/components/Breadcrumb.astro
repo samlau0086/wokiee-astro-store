@@ -1,5 +1,8 @@
 ---
 import { Home } from '@lucide/astro';
+import JsonLd from './JsonLd.astro';
+import { canonicalUrl, localizedPath, siteOrigin } from '../lib/seo';
+import { getRequestLocale, translations } from '../lib/i18n';
 
 interface BreadcrumbItem {
   label: string;
@@ -12,7 +15,23 @@ interface Props {
 }
 
 const { items } = Astro.props;
+const locale = getRequestLocale(Astro.url, Astro.cookies, Astro.locals);
+const requestUrl = new URL(Astro.locals.storefrontUrl || Astro.url);
+const breadcrumbItems = [
+  { label: translations.Home[locale.language], href: '/' },
+  ...items,
+];
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumbItems.map((item, index) => ({
+    '@type': 'ListItem', position: index + 1,
+    name: translations[item.label]?.[locale.language] || item.label,
+    item: item.href ? new URL(localizedPath(item.href, locale.language), siteOrigin(requestUrl)).href : canonicalUrl(requestUrl, locale.language),
+  })),
+};
 ---
+<JsonLd data={data} />
 <nav aria-label="Breadcrumb" class="site-breadcrumb">
   <ol>
     <li>

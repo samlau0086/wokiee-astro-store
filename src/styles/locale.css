@@ -5,7 +5,9 @@
 .locale-menu summary::-webkit-details-marker { display: none; }
 .locale-menu summary img { width: 20px; height: 20px; object-fit: cover; border-radius: 50%; }
 .locale-options { position: absolute; top: 100%; right: 0; width: 218px; padding: 12px 16px; border-radius: 8px; box-shadow: 0 6px 22px #0002; background: #fff; z-index: 60; }
-.locale-options button { display: block; width: 100%; padding: 6px 0; text-align: left; color: #111; line-height: 1.35; }
+.locale-options :is(button, a) { display: block; width: 100%; padding: 6px 0; text-align: start; color: #111; line-height: 1.35; }
+.locale-options a[aria-current="page"], .locale-options a:hover { color: #2644e8; text-decoration: underline; text-underline-offset: 3px; }
+.locale-options a:focus-visible { outline: 2px solid #2644e8; outline-offset: 3px; }
 .locale-options button:hover, .locale-options button[aria-pressed="true"] { color: #2644e8; text-decoration: underline; text-underline-offset: 3px; }
 .locale-options p { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid #eee; font-size: 16px; line-height: 1.6; color: #737373; white-space: normal; }
 .locale-menu summary:focus-visible, .locale-options button:focus-visible { outline: 2px solid #2644e8; outline-offset: 3px; }

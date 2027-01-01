@@ -4,13 +4,15 @@
 
 ## 多语言与多币种
 
-前端提供 English、Italiano、Français、Deutsch 和 العربية 语言选项。语言菜单保存 `wokiee-language` 和 `wp-wpml_current_language` Cookie。界面使用前端语言包，目前字典覆盖部分导航和首页文字，信息页正文等内容仍需补齐。GraphQL 调用传入 Cookie 对象时会透传语言与币种 Cookie，商品公开查询也传递当前语言与币种，并使用独立缓存。商品翻译和价格切换的实际结果取决于后台 WPML 配置，仍需在部署站点验收。
+前端提供 English、Italiano、Français、Deutsch 和 العربية 语言选项。语言菜单使用服务端链接，并保存 `wokiee-language` 和 `wp-wpml_current_language` Cookie。公开页面的语言由 URL 决定，无前缀地址始终为英语，`/en/`、尾斜杠变体和旧 `?lang=` 地址以 301 规范化。API 继续支持语言参数与 Cookie。现有字典在服务端输出部分导航及界面译文，信息页正文和完整操作文案等仍需补齐。GraphQL 调用传入 Cookie 对象时会透传语言与币种 Cookie，商品公开查询也传递当前语言与币种，并使用独立缓存。商品翻译和价格切换的实际结果取决于后台 WPML 配置，仍需在部署站点验收。
 
 博客列表、分类筛选和推荐文章通过 WPML GraphQL 的 `where.language` 按当前语言查询，文章详情通过 `translations` 关联读取目标语言的已发布、无密码文章。语言菜单使用译文 slug，访问 `/fr/blog/英文-slug` 时会以 302 转到法语译文地址，并保留查询参数。没有公开译文时，列表省略该文章，详情返回 404。`src/lib/i18n.ts` 的 `wpmlCode` 对应后台实际语言代码，本机英语为 `en-us`，前端英语路径仍使用无前缀地址。迁移时应核对后台语言代码。
 
+博客列表跨语言切换时清除当前分类与分页游标，进入目标语言的博客首页，保留其他查询参数及浏览器锚点。当前语言的列表链接继续保留原有筛选与分页。
+
 构建后运行 `node scripts/verify-blog-retry.mjs`，验证博客请求重试、语言参数、译文正文、双向 slug 跳转、浏览器菜单切换、查询参数及锚点保持，以及缺失、草稿和密码保护译文的处理。测试使用模拟后台与 Edge，不修改 WordPress 内容。
 
-非英语语言使用路径前缀，例如法语页面为 `/fr/`、`/fr/shop`、`/fr/product-category/{slug}`。英文保留根路径。`astro.config.mjs` 显式配置 i18n 手动路由，`src/pages/[locale]/[...path].astro` 提供语言入口，确保生产 Node adapter 匹配路由并发送语言 Cookie。服务端 middleware 移除前缀后复用现有 Astro 页面，内部请求同步 URL 对应语言，浏览器中的站内链接会保留当前语言前缀。页面语言和菜单以服务端输出为准。首次增加 middleware 后，旧开发进程可能仍缓存无 middleware 的状态，需要重新加载配置或重启开发服务。
+非英语语言使用路径前缀，例如法语页面为 `/fr/`、`/fr/shop`、`/fr/product-category/{slug}`。英文保留根路径。`astro.config.mjs` 显式配置 i18n 手动路由，`src/pages/[locale]/[...path].astro` 提供语言入口，确保生产 Node adapter 匹配路由并发送语言 Cookie。服务端 middleware 将 URL 语言存入请求 locals，移除前缀后复用现有 Astro 页面，再通过 parse5 解析 HTML，为站内导航、表单和下拉跳转输出本地化路径。语言菜单保留各目标语言链接，文章使用真实译文 slug。阿拉伯语输出 `dir="rtl"`。HTML 响应采用 `private, no-store` 与 `Vary: Cookie`，公开内容文件缓存仍按语言与币种分别复用。首次增加 middleware 后，旧开发进程可能仍缓存无 middleware 的状态，需要重新加载配置或重启开发服务。
 
 国家菜单会把 WPML WooCommerce Multilingual 使用的 `wcml_client_currency` Cookie 设置为对应币种。目前提供 USD 和 EUR 选项，商品目录、购物车和结账沿用 WooCommerce/WPML 返回的金额和币种。部署站点需要启用 WPML Multilingual CMS、WooCommerce Multilingual、WPML String Translation、WPML GraphQL 及其依赖，并在 WPML 后台配置可用语言和币种。
 
@@ -26,8 +28,9 @@ npm run dev
 - `/` 为首页，商品与分类来自 WordPress。
 - 店面界面文字最小字号为 16px，覆盖导航、商品、筛选、账户、博客、表单和弹窗。购物车图标上的数量气泡使用 12px 字号。
 - 页面主体、页头、页脚及大型菜单共用最大 1600px 的外层容器，桌面水平内边距为 24px，较窄屏幕为 16px。文章正文和账户表单保留适合阅读与填写的内部宽度。
+- 除 checkout 外，所有页面通过 `BaseLayout.astro` 在页脚前统一展示 `TrustBadges.astro` 服务区域，包含配送信息、退货咨询和支付信息三项。配送费用由结账地址和后台配置确定，退货咨询指向现有政策页。桌面采用三栏与竖向分隔线，手机端纵向排列，详情链接分别进入 Shipping & Returns 和 Payment 页面。
 - 桌面页头在宽屏展示联系电话、营业时间和搜索框，在较窄屏幕使用搜索图标以保持导航清晰，顶部社交媒体图标与文字比例一致。
-- 宽屏 Header 的联系入口显示 WhatsApp `+86 186 8218 8709`，点击图标、号码或营业时间会在新标签页打开 WhatsApp 聊天链接。右侧箭头控制下拉，悬停也可展开。下拉包含 WhatsApp 链接、二维码、社媒及邮箱 `support@yourstore.com`。二维码位于 `public/images/whatsapp-86qr.webp`，菜单支持键盘及 Escape 关闭。
+- 宽屏 Header 的联系入口显示 WhatsApp `+86 186 8218 8709`，点击图标、号码或营业时间会在新标签页打开 WhatsApp 聊天链接。右侧箭头控制下拉，悬停也可展开。下拉包含 WhatsApp 链接、二维码及已配置的社媒和客服邮箱。`STORE_SUPPORT_EMAIL` 填写有效邮箱后展示；`STORE_TIKTOK_URL`、`STORE_INSTAGRAM_URL`、`STORE_YOUTUBE_URL` 填写实际 HTTPS 主页路径后展示对应图标。二维码位于 `public/images/whatsapp-86qr.webp`，菜单支持键盘及 Escape 关闭。现有电话、营业时间和品牌主体仍需商家签收。
 - 桌面和移动端主菜单显示 Home、Shop、Blog、About us、Contact us。About us 和 Contact us 从顶部栏移至主菜单，顶部栏链接为 Shipping & Returns、Payment、Warranty。桌面 Shop 的箭头可展开大型菜单，支持鼠标悬停、点击及键盘操作，背景横贯视口，内容居中排列。移动端保留独立的账户与语言设置区域。
 - 768px 以下显示底部固定导航，依次为 Home、Shop、Account、Wishlist、Cart，顶部隐藏 Account 和 Wishlist 图标。Home 和 Shop 跳转页面，Account 复用账户菜单并在底栏上方向上展开，Wishlist 和 Cart 打开现有抽屉并同步数量角标。底栏采用参考图的紧凑图标与 12px 标签，兼容手机安全区域，商品页固定加购按钮位于底栏上方，结账页隐藏底栏。`node scripts/verify-mobile-nav.mjs` 验证导航顺序、顶部图标显隐、账户菜单、抽屉交互及响应式布局。
 - `/shop` 为全部商品目录，与类目页共用布局及筛选组件，支持关键词、属性、价格、库存、排序和数字分页。
@@ -43,22 +46,43 @@ npm run dev
 - `/product/{slug}` 为商品详情，支持简单商品和可变商品。
 - 全站需要面包屑的商品、类目、博客、账户和信息页共用 `Breadcrumb.astro`，使用实心 Home 图标、浅灰竖线与文字。类目页和信息页的面包屑位于 Hero 区域底部，其他页面保留对应内容区位置。手机端长名称自动换行，首页图标保留英文无障碍名称与键盘焦点样式。
 - `/cart` 为购物车，按商品、数量和金额分列展示，并显示当前配送区域的免运费进度。顾客可编辑订单备注、应用优惠码并查看订单金额，条款默认勾选，取消勾选会禁用结账按钮。移动端结账按钮固定在底部导航上方。购物车备注在当前标签页暂存，并带入 Astro checkout 的订单备注。
-- `/checkout` 为 Astro 四步结账页，提供商品与金额复核、配送地址、WooCommerce 配送方式、支付方式及订单确认。初始化和异步操作按当前步骤展示 skeleton loading，支持减少动态效果设置。
+- `/checkout` 为 Astro 四步结账页，提供商品与金额复核、配送地址、WooCommerce 配送方式、支付方式及订单确认。初始化和异步操作按当前步骤展示 skeleton loading，与正式内容共用 1160px 最大宽度及左右边界。查询提示使用持续旋转的小型指示器与文字，系统开启减少动态效果时仍保持旋转；骨架屏脉冲动画遵循减少动态效果设置。
+- Checkout 的购物车与确认页金额摘要始终显示 Shipping，包含零运费，名称与 Mini Cart 一致。金额读取 WooCommerce Store API 返回的运费，切换配送方式后同步更新。
 - 移动端 checkout 隐藏面包屑、页面标题和各步骤的 Step 提示，步骤进度栏吸附在页头下方，各步骤操作按钮固定在屏幕底部，适配底部安全区域。支付服务商提供的付款控件保留在确认页付款区域。
 - 配送地址确认后，如果 WooCommerce 未返回可用配送方式，Delivery method 区域显示提示，可修改地址或重试。配送方式及费用由 WooCommerce 的配送区域配置决定。
 - 再次进入 Delivery 时，已回填的地址通过表单校验后自动查询配送方式和运费。点击继续时保存地址并校验所选配送方式。
 - 已保存的配送地址在结账页以地址卡展示，卡片包含该地址的电话号码，可选择、编辑、删除或新增地址。登录顾客使用账户地址簿，游客地址保存在当前浏览器。切换或保存地址后重新查询配送报价。
-- 配送电话号码支持独立选择带国旗的国际区号，号码为空时随配送国家自动调整，已有号码时保留所选区号。区号数据由 `libphonenumber-js` 提供，旧有本地格式号码在未修改时保持原样。
+- 配送地址表单中，Postal code 与 Company 在桌面端并排显示于 First name、Last name 上方，480px 及以下沿用单列顺序。
+- Email 未预填时直接显示输入框及保存对勾；已有邮箱时以文字显示，编辑按钮展开行内输入框及保存、取消按钮。保存前校验邮箱，取消恢复原值；输入框保留在 DOM 中供编辑，避免聚焦时重建表单节点。
+- 配送电话号码支持独立选择国际区号，选中项和下拉选项仅显示国旗与区号，支持按国家名称、国家代码或区号搜索。号码为空时随配送国家自动调整，已有号码时保留所选区号。区号数据由 `libphonenumber-js` 提供，旧有本地格式号码在未修改时保持原样。
 - 配送方式均收费且当前配送区域存在尚未达到的免邮金额门槛时，Delivery method 显示距离免邮还需消费的金额。金额复用购物车免邮计算，并随配送地址和购物车更新。
 - 结账步骤同步 URL 查询参数 `?step=cart`、`?step=delivery`、`?step=payment`、`?step=review`，下单成功后为 `?step=complete`。Mini Cart 与 Cart 的结账入口直接进入 delivery，页面保留返回 cart 步骤按钮。已加载页面内的前进、后退即时切换步骤。刷新配送页会回填地址，直接访问 payment 或刷新 review 时重新校验地址和配送，进入支付方式选择；缺少有效信息时回到 delivery，成功状态仅在订单提交成功后展示。
 - 各 checkout 步骤的内容区域共用相同最大宽度和左右边界。确认页采用付款与配送信息主列、商品及金额摘要侧栏，移动端纵向排列。信用卡托管输入框位于付款主列，金额摘要包含 WooCommerce 返回的税费。
 - Review 确认页的 Delivery 地址摘要在邮箱上方显示配送电话号码，未填写电话时自动省略该行。
 - 下单成功页的 Track your order 按钮进入 `/order-tracking` 并预填本次订单号。游客查单表单自动读取当前浏览器保存的 checkout 账单邮箱，顾客可修改后提交查询。已登录顾客仍可从账户菜单进入订单列表。
 - Checkout 中游客填写的配送地址、账单地址、邮箱和电话自动保存至当前浏览器的 localStorage，下次访问自动回填。已登录顾客读取账户默认地址，确认配送地址时保存到账户地址簿并设为对应默认地址，复用已有相同地址。游客本地地址与账户地址独立，浏览器禁止存储时显示提示。地址保存沿用账户接口的身份验证和地址簿版本检查。
-- Checkout 的配送及账单地址国家、省份选项复用账户地址页的搜索下拉组件，支持名称或代码搜索、键盘选择和触屏操作。国家变化时刷新省份选项，无省份选项的国家继续手动填写省份；回填及提交使用后台对应代码。
-- 商品卡加购期间，按钮内购物袋图标前显示加载动画，当前卡片保持展开且按钮持续可见。Header 购物车图标前同步显示请求状态，请求完成或失败后恢复。
+- Checkout 的配送及账单地址国家、省份选项复用账户地址页的搜索下拉组件，支持名称或代码搜索、键盘选择和触屏操作。配送国家、账单国家及电话区号复用账户页的国家排序规则，依次优先显示美国、加拿大、法国、德国、西班牙、意大利，其余国家按英文名称排序。国家变化时刷新省份选项，无省份选项的国家继续手动填写省份；回填及提交使用后台对应代码。
+- 商品卡加购期间，按钮内购物袋图标前显示加载动画，当前卡片保持展开且按钮持续可见。商品详情页的主按钮和移动端固定按钮也在加购期间显示相同动画。Header 购物车图标前同步显示请求状态，请求完成或失败后恢复。
 - `/blog` 为博客列表，`/blog/{slug}` 为文章详情，内容来自 WordPress「文章」。
 - 原 `/product-variable` 地址跳转到商品目录。
+
+## Google Tag Manager
+
+全站公共布局 `src/layouts/BaseLayout.astro` 加载一个 GTM Web 容器，覆盖信息页、商品页、购物车、结账和多语言入口。容器脚本位于 `<head>` 开头，无 JavaScript 的备用 iframe 位于 `<body>` 开头。
+
+在 `.env` 或部署环境中填写实际容器 ID。
+
+```dotenv
+GTM_CONTAINER_ID=GTM-AB12CDE3
+```
+
+上面的 ID 为格式示例，请替换为 GTM 后台创建的 Web 容器 ID。留空或格式不符合 `GTM-` 加大写字母、数字时关闭加载。运行时环境变量优先于构建时配置，可用空字符串覆盖并关闭构建时的容器。修改 `.env` 后重启开发服务，部署时修改 Node 进程环境并重启，或重新构建部署。容器 ID 会出现在网页中，属于公开配置。
+
+GA4 通过 GTM 配置。创建 GA4 媒体资源及 Web 数据流后，在 GTM 添加 Google tag，填写数据流的 `G-...` 测量 ID，触发器选择 `Initialization - All Pages`。使用 GTM Preview / Tag Assistant 和 GA4 DebugView 验证后发布容器。前端的 Google 标签入口统一由 GTM 管理，避免重复安装相同数据流导致重复统计。
+
+本次接入范围为 GTM 容器加载。GA4 报表采集依赖容器内的 Google tag 配置与发布，商品浏览、加购和购买等电商事件需要另行实现业务数据层及事件标签。目前尚未配置 Meta Pixel、TikTok Pixel 和 Bing UET，后续可在同一 GTM 容器中管理。
+
+当前项目没有 Cookie 同意管理组件。需要基于用户同意触发统计时，可在 GTM 的 Consent Initialization 阶段接入 CMP，并配置 Consent Mode 和标签同意检查。启用真实容器前需完成对应的同意配置与验证。
 
 ## 后端配置
 
@@ -92,21 +116,42 @@ WORDPRESS_GRAPHQL_URL=https://store.local/graphql
 
 缓存键包含 WordPress GraphQL 地址、完整查询及变量、语言与币种上下文及缓存类型，分类、slug 和分页游标各自保存。仅显式启用且未传入 Cookie 对象的上述公开查询使用文件缓存，向 WordPress 传递的 Cookie 仅包含语言和币种。购物车、账户、结账、评论读取与所有写操作沿用各自的实时请求。
 
-服务端环境变量可配置缓存目录和有效期，也可在项目 `.env` 中配置。运行时环境变量优先。
+项目根目录 `.env` 可分别配置各内容类型的缓存目录和有效期，时间单位统一为秒。运行时环境变量优先于构建时的 `.env` 值。`.env.example` 提供完整配置项。
 
 ```dotenv
 CONTENT_CACHE_DIR=.cache/public-content
 CONTENT_CACHE_TTL_SECONDS=86400
+BLOG_LIST_CACHE_TTL_SECONDS=
+BLOG_ARTICLE_CACHE_TTL_SECONDS=
+CATEGORY_CACHE_TTL_SECONDS=
+CATALOG_CACHE_TTL_SECONDS=
+PRODUCT_CACHE_TTL_SECONDS=
+PRODUCT_VARIATIONS_CACHE_TTL_SECONDS=
 PRODUCT_STOCK_CACHE_TTL_SECONDS=300
 ```
 
-将 `CONTENT_CACHE_TTL_SECONDS` 设为 `0` 可关闭全部文件缓存；仅将 `PRODUCT_STOCK_CACHE_TTL_SECONDS` 设为 `0` 可关闭库存文件缓存。更新 WordPress 后，已有缓存将在到期后的首次请求刷新；当前采用 TTL 刷新，后台撤回文章、修改密码保护或更改 FAQ 也需要等待缓存过期。价格和促销信息默认最多等待 24 小时，库存默认最多等待 5 分钟；最终可售数量和成交金额继续由 WooCommerce 在购物车及结账时校验。紧急更新可在停止服务后删除该专用缓存目录中的 JSON 文件，再启动服务。商品和类目回源依赖上述 MU 插件绕过 WordPress 结果缓存；博客仍受 WordPress 自身缓存策略影响。
+| 环境变量 | 控制范围 | 未配置或留空时的有效期 |
+| --- | --- | --- |
+| `CONTENT_CACHE_TTL_SECONDS` | 全局默认值及全部文件缓存开关 | 86400 秒 |
+| `BLOG_LIST_CACHE_TTL_SECONDS` | 博客列表、分类筛选及列表中的推荐文章 | 继承全局默认值 |
+| `BLOG_ARTICLE_CACHE_TTL_SECONDS` | 文章正文、翻译关联及详情中的推荐文章 | 继承全局默认值 |
+| `CATEGORY_CACHE_TTL_SECONDS` | 商品类目名称、描述、图片、数量及 FAQ | 继承全局默认值 |
+| `CATALOG_CACHE_TTL_SECONDS` | 商品目录、筛选用商品资料及目录查询附带的类目数据 | 继承全局默认值 |
+| `PRODUCT_CACHE_TTL_SECONDS` | 商品详情、首批变体、尺码指南及信息折叠项 | 继承全局默认值 |
+| `PRODUCT_VARIATIONS_CACHE_TTL_SECONDS` | 超过首批 100 个变体的后续分页资料 | 继承全局默认值 |
+| `PRODUCT_STOCK_CACHE_TTL_SECONDS` | 商品及全部已加载变体的库存 | 300 秒 |
+
+例如，`BLOG_LIST_CACHE_TTL_SECONDS=600` 表示列表缓存 10 分钟，`BLOG_ARTICLE_CACHE_TTL_SECONDS=3600` 表示文章详情缓存 1 小时。各类型设为 `0` 时只关闭对应类型。全局 `CONTENT_CACHE_TTL_SECONDS=0` 优先关闭全部文件缓存，即使某个类型配置了正数也会关闭。空值、负数、非数字或超出数值范围的有效期回退到表中的默认值。库存始终使用独立有效期。
+
+修改 `.env` 后重启开发服务。生产环境使用 `.env` 配置时需要重新构建并重启 Node 服务，也可通过 Node 进程环境变量覆盖并重启服务。已有缓存文件继续复用，缩短有效期后按写入时间重新校验，已经超过新有效期的缓存在下次访问时刷新。延长有效期时，已有文件仍在原到期时间刷新，新写入文件使用新有效期。
+
+更新 WordPress 后，已有缓存将在到期后的首次请求刷新。当前采用 TTL 刷新，后台撤回文章、修改密码保护或更改 FAQ 也需要等待对应类型缓存过期。价格和促销信息默认最多等待 24 小时，库存默认最多等待 5 分钟，最终可售数量和成交金额继续由 WooCommerce 在购物车及结账时校验。紧急更新可在停止服务后删除该专用缓存目录中的 JSON 文件，再启动服务。商品和类目回源依赖上述 MU 插件绕过 WordPress 结果缓存，博客仍受 WordPress 自身缓存策略影响。
 
 缓存通过同目录临时文件和重命名提交，同一 Node 进程的同键并发请求合并回源，每个调用获得独立数据副本。多进程共享目录时可能同时回源，完整文件以最后一次成功写入为准。写入后每分钟至多清理一次，将结果文件保留到最近写入的 1000 份，并清理超过一小时的遗留临时文件。无效、损坏或过期文件触发回源；后端错误直接交给原有错误处理；磁盘写入失败时记录服务端日志并返回本次后端结果。
 
 部署时为 Node 进程提供可写的专用目录，并保持在 Web 静态目录以外。需要跨重启或重新部署保留缓存时，将 `CONTENT_CACHE_DIR` 指向持久卷的绝对路径。每台服务器使用本地目录时，各自按 TTL 刷新。
 
-构建后执行 `node --experimental-strip-types scripts/verify-content-cache.mjs`，验证磁盘命中、跨进程及 Astro 重启持久化、并发合并、数据副本、24 小时内容与 5 分钟库存、101 个变体及分页、库存独立过期、损坏、关闭缓存、写入失败、语言与币种及分页隔离、库存错误恢复、删除商品隐藏，以及购物车和评论继续回源。测试使用临时目录及模拟 WordPress，结束后清理。`scripts/verify-blog-retry.mjs` 显式关闭文件缓存以验证网络故障场景。
+构建后执行 `node --experimental-strip-types scripts/verify-content-cache.mjs`，验证磁盘命中、跨进程及 Astro 重启持久化、并发合并、数据副本、24 小时内容与 5 分钟库存、101 个变体及分页、七类内容独立有效期及关闭、全局继承和关闭、空值及无效值回退、旧缓存复用与有效期调整、库存独立过期、损坏、写入失败、语言与币种及分页隔离、库存错误恢复、删除商品隐藏，以及购物车和评论继续回源。独立关闭配置同时通过生产页面及接口检查。测试使用临时目录及模拟 WordPress，结束后清理。`scripts/verify-blog-retry.mjs` 显式关闭文件缓存以验证网络故障场景。
 
 ## 数据与购物流程
 
@@ -116,19 +161,20 @@ Astro 使用 Node adapter 进行服务端渲染，公开博客、商品和类目
 - 可变商品默认选择按后台顺序排列的第一个可购买完整规格组合，选中后更新价格；售罄规格显示禁用状态，支持键盘选择。规格价格及库存来自 WooCommerce。
 - 配置专属图片的变体使用横向平铺、可换行的 Primary 缩略图作为选择项。缩略图框为 80×80 的正方形，图片按框内高度等比缩放并居中裁切，填满框内区域。选中项显示黑色细边框，颜色名称显示在上方标题中。图片下方隐藏名称，同时保留单选项的无障碍名称和悬停提示。进入页面时默认选中第一个可购买规格，同步显示对应图库的 Primary，左侧缩略图可继续切换细节图。没有专属图片的变体使用父商品图库。变体图库仅在详情查询中加载。
 - 多属性商品按 Color、Size 等属性分组选择，显示各组当前值。按图库在属性值之间的对应关系识别图片属性，文字属性使用平铺按钮和黑色选中态。选择图片属性时切换整套图库，切换文字尺码时保留当前细节图。只有完整且可购买的组合才能加购，更换颜色时会清除在新颜色中缺货的尺码。价格与加购 ID 按真实 WooCommerce 组合变体匹配。
-- 商品详情采用左侧大图与桌面竖排缩略图、右侧购买信息的布局，手机端缩略图横排。支持图片选中状态、数量加减、折叠描述与属性详情，下方展示后台其他商品。手机端滚动到购买按钮上方后显示底部固定加购按钮，关联同一商品表单并保留所选变体和数量；滚回主按钮处自动收起。库存和购物车请求状态同步更新，iPhone 安全区域留白。手机商品页隐藏 Stay in the Loop 订阅弹窗，避免遮挡底部操作。
+- 商品详情采用左侧大图与桌面竖排缩略图、右侧购买信息的布局，手机端缩略图横排。支持图片选中状态、数量加减、折叠描述与属性详情，下方展示后台其他商品。手机端滚动到购买按钮上方后显示底部固定加购按钮，关联同一商品表单并保留所选变体和数量；滚回主按钮处自动收起。库存和购物车请求状态同步更新，iPhone 安全区域留白。订阅表单通过 Newsletter 入口主动打开，初次访问保持收起，手机商品页继续隐藏该入口和弹窗。
 - 商品或当前选中的变体在 WooCommerce 开启 `Track stock quantity for this product` 且库存数量在 0 到 50 之间时，购买信息区显示橙色火焰图标和 `Just x left. Order soon!`。可变商品切换规格时同步更新提示，未满足条件时自动隐藏。
 - 商品图库包含多张图片时，桌面端鼠标悬停主图可显示上一张和下一张按钮，键盘聚焦时也会显示；手机端可在主图左右滑动。切换会同步缩略图选中状态，并按当前商品或变体图库循环浏览。
 - 购物车支持增减数量、移除商品、应用和移除优惠码。购物车页面提供免运费进度、订单备注、条款确认和结账摘要，Mini Cart 保留紧凑布局。
 - 购物车抽屉、数量角标、购物车页面共用后端会话。
 - Mini Cart 商品项左侧显示商品图片，右侧显示品牌、单价、规格、数量控件、删除按钮和蓝色商品小计。品牌和单价根据 WooCommerce 返回的数据展示。
+- Mini Cart 加载骨架与商品列表共用 20px 两侧内边距、缩略图列宽和 120:154 图片比例，窄屏保持内容在抽屉内展示。
 - Cart 和 Mini Cart 商品上方显示当前配送区域的免运费进度。数据来自 WooCommerce 已启用的 Free shipping 配送方式，支持最低订单金额以及最低金额或免运费优惠券的条件，并按后台设置计算折扣。数量和优惠码变化时刷新。没有适用金额门槛、购物车无需配送或存在多个配送包时隐藏。配送地址改变后匹配的区域可能变化。
 - Mini Cart 的金额、优惠码及 View cart（黑底白字）、Proceed to checkout 按钮位于抽屉底部，商品列表独立滚动。金额及优惠码区域在空间不足时可滚动。
 - 金额、折扣和库存校验由 WooCommerce 计算。
 - `/checkout` 页面由 Astro 渲染，通过同源 `/api/checkout` 代理访问 WooCommerce Store API。WooCommerce 返回当前可用配送和支付方式并计算税费、优惠及最终金额，订单在后台创建。支付网关继续由 WooCommerce 处理，网关要求的卡片组件或支付数据由对应网关集成提供，店面不会采集或保存卡号。
 - 外部商品详情提供外部购买链接。组合商品目前提示用户选择独立商品。
 
-原模板的首页品牌文案、底部信息及部分展示导航仍需按实际商店内容调整。账户与订单管理使用 Astro 店面页面，付款页面由 WooCommerce 承载。
+首页按现有服饰、鞋履和配饰目录描述主营品类。正式品牌主体、客服资料、商品内容和政策仍需商家核实。账户、订单管理和结账使用 Astro 店面页面，付款服务由 WooCommerce 及已配置的支付提供商承载。
 
 ## PayPal、信用卡与钱包支付
 
@@ -191,7 +237,7 @@ node scripts/verify-paypal-devices.mjs
 - `/account/orders` 为当前用户订单列表，每页 10 条；`/account/orders/{ID}` 显示订单商品、下单时的地址、金额明细及物流。订单接口始终校验当前用户归属，兼容 WooCommerce CRUD 与 HPOS。
 - `/account/addresses` 支持最多 30 个地址，提供新增、编辑、删除，以及分别设置默认 shipping / billing 地址。首次读取兼容 WooCommerce 已有默认地址，默认地址同步原生 customer 字段供结账使用。删除默认地址后优先使用剩余第一个地址，清空地址簿时同步清空默认地址。版本号及数据库锁避免不同标签页覆盖修改。
 - 新增和编辑地址中的国家与省份使用可搜索下拉框，支持名称、国家代码或省份代码搜索，以及方向键、Enter、Escape 和 Tab 操作。国家选项和已选国家显示本地打包的 SVG 国旗，素材依赖固定版本的 `flag-icons`，选择器在打开地址弹窗时按需加载。切换国家会清空旧省份并重新读取对应选项；WooCommerce 未提供省份列表的国家保留自由输入。
-- 国家优先顺序使用 UNDP《2025 Human Development Report》的 2023 年 HDI 数据，欧美 HDI ≥ 0.900 的国家先按数值降序排列，同分按英文名称排序，其余国家按英文名称排序。固定数据位于 `src/scripts/address-select.ts` 的 `priorityHdi`，不随接口实时变化。数据来源为 [UNDP 完整时间序列 CSV](https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv)。
+- 国家下拉依次优先显示美国、加拿大、法国、德国、西班牙、意大利，其余国家按英文名称排序。固定顺序位于 `src/scripts/address-select.ts` 的 `priorityCountries`，仅显示后台提供的国家选项。
 - `/account/profile` 支持姓名、显示名、邮箱和密码修改。更改邮箱或密码需要当前密码，修改密码会撤销旧会话并建立新会话。
 - `/account/login`、`/account/register`、`/account/forgot-password`、`/account/reset-password` 和 `/account/verify-email` 提供登录、注册、邮件找回密码及邮箱验证。未登录时，Sign in 和 Create account 在同一组 Tab 中切换，页面内即时更新并支持浏览器前进和后退。注册需要两次输入一致的密码，创建账户后通过 WordPress `wp_mail` 自动发送验证链接。邮箱未验证不影响登录和账户使用，验证链接默认有效 24 小时。新密码至少 12 个字符。Remember me 为 14 天，普通登录为 2 天。注册开关使用 WooCommerce → Settings → Accounts & Privacy → Allow customers to create an account on the My account page。
 - `/order-tracking` 无需登录即可访问，游客填写原生 WooCommerce 订单号与下单时的 billing email 查询订单状态、承运商和运单号。登录后仅填写订单号，服务端通过当前账户校验订单归属，订单 billing email 与账户邮箱不同时也可查询。查询结果仅显示必要订单与物流信息。账户会话检查失败时仍提供游客表单；提交时登录过期会保留订单号并显示 billing email 输入框。
@@ -313,6 +359,8 @@ opcache.cache_id=wokiee-store-c33RNfGNS
 在 WordPress 后台的「文章 → 写文章」维护内容，右侧设置特色图片、分类及标签后发布。摘要为空时使用 WordPress 自动生成的摘要。草稿、私密和密码保护文章不会出现在店面博客中，直接访问其详情返回 404。顶部、移动菜单及页脚已有 Blog 入口。
 
 ### 评论配置
+
+文章正文返回后，浏览器通过同源 `/api/blog/comments/{文章ID}` 独立读取评论，加载期间显示骨架屏。评论接口延迟或失败时，正文仍可正常阅读，评论区域提供重试。读取和提交继续携带当前账户的 HttpOnly Cookie，响应使用 `private, no-store`，每次访问实时读取后台。评论分页保留 `?cpage=`，禁用 JavaScript 时可点击 View comments，通过 `?comments=1` 在服务端渲染评论。
 
 本机已将 [wokiee-blog.php](wordpress/wokiee-blog.php) 安装到 `wp-content/mu-plugins/`。迁移或更新时同步此文件，依赖 WordPress 原生评论功能。列表及正文使用 WPGraphQL，评论读取和提交使用插件的 REST 接口；浏览器只通过同源 `/api/blog/comments` 提交。姓名、邮箱、正文经过前后端校验，评论邮箱不在公开列表中返回。新评论进入待审核状态，已有的垃圾评论判定继续生效，后台「评论」可审核、回复、标记垃圾或删除，已批准内容按每页 10 条显示。店面按平铺列表展示已批准评论及后台回复。
 
@@ -456,6 +504,16 @@ node dist/server/entry.mjs
 
 `npm run build` 验证 Astro 构建。`npm run verify:integration` 使用 Playwright 和已安装的 Microsoft Edge 进行端到端验证，Playwright 已列入开发依赖。
 
+### Astro Audit 与图片优化
+
+商品主图、缩略图、变体选项、商品卡、首页分类、博客封面、信息页及页脚图片共用 `src/components/StoreImage.astro`，通过 Astro `Image` 和 Sharp 输出 WebP。图库、收藏、对比及购物车中的动态图片通过 `src/lib/images.ts` 复用 Astro 图片服务。WordPress 博客正文、商品描述和尺码指南内的图片在浏览器初始化时接入同一服务，仅处理允许的图片域名。首屏图片优先加载，屏外图片延迟加载，`src/scripts/image-loading.ts` 在响应式布局或弹窗显隐变化时同步加载属性。
+
+`astro.config.mjs` 允许优化 `WORDPRESS_GRAPHQL_URL` 对应域名及现有 Unsplash 图片域名。迁移 WordPress 后需要重新构建；如果媒体改用其他 CDN，需要将实际图片域名加入 `imageDomains` 后重新构建。Node 服务需要能访问图片源站并信任其 TLS 证书。本地静态照片通过模块导入参与 Astro 优化。
+
+页脚商品入口读取后台真实分类，分类读取失败时保留 Shop all。Shop 菜单中的收藏、对比、订单和资料入口连接现有功能，尚未实现的模板演示项显示为普通文字。弹窗在打开后主动设置焦点，支持原有 Escape 关闭与焦点返回。
+
+启动开发服务后执行 `node scripts/verify-audit.mjs`，默认连接 `http://127.0.0.1:4322`，可通过 `STOREFRONT_URL` 覆盖。脚本直接执行当前安装的 Astro Audit 无障碍与性能规则，覆盖桌面和手机页面、Shop 菜单、快速查看、图库和规格切换、尺码指南、商品提问，以及弹窗焦点与横向溢出。商品截图保存到 `.astro/audit-product-{宽度}.png`。商品、分类、博客内容读取真实后台，购物车、游客会话和评价列表使用模拟空数据，避免连续导航堆积后台请求。脚本不提交订单或表单。
+
 构建后执行 `node scripts/verify-locale-routing.mjs`，分别在开发模式和生产模式启动独立进程，将 `/fr/about-us` 和 `/fr/` 作为冷启动首次请求，验证 HTTP 状态、HTML 语言、语言 Cookie、冲突偏好处理、刷新、语言切换及查询参数和锚点保留，同时检查未知页面、未知前缀的 404 与静态资源。测试使用临时模拟 GraphQL 后台和 Edge，不写入真实后台。
 
 `node scripts/verify-skeletons.mjs` 在桌面和手机尺寸下拦截并延迟接口，验证账户各页、购物车页面和抽屉、评价摘要与提问按钮的骨架，以及成功、空数据、失败、重试和减少动态效果状态，截图保存到 `.astro/skeleton-*.png`。随后使用真实后端执行账户、购物车和评价的只读冒烟检查。提问提交使用模拟接口，整个脚本不写入后台数据或发送邮件。
@@ -490,3 +548,29 @@ php scripts/fixtures.php cleanup 商品ID 变体ID 优惠码ID
 本机 WooCommerce 原先启用了“即将上线”模式，本次对接已将 `woocommerce_coming_soon` 设置为 `no`，使游客可以进入结账页。本机 PayPal 插件已连接 Sandbox，PayPal 和信用卡网关已启用，正式收款前需在 WooCommerce 后台配置正式商户并完成实际付款验收。
 
 当前依赖审计报告 7 项问题，其中 2 项 critical、4 项 high、1 项 moderate，涉及 Astro 4 及其依赖。修复方案包含核心依赖跨大版本升级，需要单独进行兼容性验证。此任务保留现有 Astro 主版本。
+
+## 全站 SEO 审计
+
+2027 年 1 月 1 日的 [SEO 审计报告](docs/seo-audit-2027-01-01/报告.md) 与 [验收清单](docs/seo-audit-2027-01-01/验收清单.md) 已保存。审计覆盖本机生产构建的五种语言入口、10 件商品、6 个商品类目、8 篇公开文章，以及信息页和交易账户入口，共抓取 216 个发现地址并执行 27 个诊断请求，另含 39 次浏览器页面检查与 6 次 Lighthouse 检测。
+
+报告目录保留逐页 CSV、内链 CSV、JSON 原始结果和截图，另有 9 个补充请求用于核对全部 60 个不同站内链接目标。[整改报告](docs/seo-audit-2027-01-01/整改报告.md) 与验收清单记录后续修复和本机复测。正式域名的收录、搜索流量、真实用户指标与外链仍需线上平台数据验收。
+
+生产服务运行后，可通过 `STOREFRONT_URL` 指定地址并执行 `node scripts/audit-seo.mjs` 重新生成只读检测结果，默认输出到 `.astro/seo-audit/`。`SEO_AUDIT_OUTPUT` 可指定其他目录。完整命令与检测边界见审计报告。
+
+### SEO 配置与索引策略
+
+部署前在 `.env` 或 Node 进程环境中设置 `SITE_URL`，值为实际前端 HTTPS origin，含协议且不含子路径、查询参数或凭据。构建配置和运行时 SEO 输出使用此值，修改后重新构建并重启服务。留空时使用请求 origin，便于本机测试。正式域名尚未填写时，HTTPS、域名归一及公网图片仍需上线验收。
+
+`BaseLayout.astro` 统一输出唯一 canonical、description、robots、Open Graph 和 Twitter 字段。商品使用真实名称、描述与图片，类目使用后台描述或基于类目名称的摘要。正常目录分页独立 canonical；第一页、非法、重复及越界页码以 301 规范化。搜索、排序、库存、价格与属性筛选组合采用 `noindex, follow`，canonical 保留正常目录页码。博客分类采用 `noindex, follow` 和自身分类 canonical，前后游标分页分别 canonical，空的分类或游标页返回 404。交易、账户、密码、查单和退货申请页统一 noindex。错误页输出 noindex，HTTP 错误状态保持原样。
+
+现有非英语页面的正文及模板翻译尚不完整，暂时 noindex 并从 sitemap 排除；真实公开译文文章保持可索引，输出绝对地址 hreflang，并在生成时校验目标为公开译文。完整翻译验收完成后，需要在对应页面明确传入 `translatedContent` 并同步 sitemap 的语言发布范围。
+
+`(Sample)` 商品、`sample-*` 商品与类目、`Uncategorized` 类目及默认 Hello world 文章默认 noindex，继续保留现有访问和购物测试。普通文章按真实标题与发布状态处理。`SEO_INDEX_DEMO_CONTENT=true` 可显式允许示例商品和类目索引，默认关闭；默认 Hello world 文章及空类目继续排除。当前 10 件商品均属于演示内容，因此默认 sitemap 暂无商品详情。正式运营应先发布真实商品和已确认的目录内容，再复核索引清单。
+
+`/robots.txt` 允许公开页面抓取，以便读取 noindex，并限制 `/api/`。`/sitemap.xml` 按当前公开目录及五种语言的真实文章分页生成，排除功能页、演示内容和未就绪的语言模板。后台故障时返回 503 及 Retry-After，避免将不完整结果作为成功 sitemap。正式上线后提交 GSC 并验证。
+
+商品详情输出 Product/Offer 或 ProductGroup/hasVariant，价格、币种、库存和变体 ID 来自当前 WooCommerce 数据。`?variation={ID}` 可预选真实规格，canonical 指向商品主地址；缺货变体保留价格和缺货状态，禁用购买。面包屑输出 BreadcrumbList，文章输出 BlogPosting、后台作者和实际发布时间。JSON-LD 序列化转义 `<`，评分、组织资料、促销截止时间和政策属性需要真实资料后再加入。
+
+图片通过 `StoreImage.astro` 输出 WebP、`srcset` 和 `sizes`，图库切换同步候选图片。字体使用 `@fontsource-variable/inter` 本地交付，预加载 Latin 可变字体并使用 `font-display: swap`。favicon 位于 `public/favicon.png`。parse5 是服务端 HTML 解析依赖。
+
+构建并启动生产服务后运行 `node scripts/verify-seo.mjs`，默认地址为 `http://127.0.0.1:4337`，可用 `STOREFRONT_URL` 覆盖。脚本验证元信息、索引规则、规范跳转、语言链接、商品与文章 JSON-LD、全部 sitemap URL、规格深链接及三种屏宽的布局和订阅交互。结果默认写入 `.astro/seo-recheck/`，`SEO_VERIFY_OUTPUT` 可指定目录。浏览器购物车接口使用模拟空数据，脚本仅进行只读页面访问。

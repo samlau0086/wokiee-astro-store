@@ -1,6 +1,37 @@
-const form = document.querySelector<HTMLFormElement>('[data-blog-comment-form]');
+const comments = document.querySelector<HTMLElement>('[data-blog-comments]');
 const share = document.querySelector<HTMLButtonElement>('[data-blog-share]');
 const shareStatus = document.querySelector<HTMLElement>('[data-blog-share-status]');
+
+if (comments) {
+  const errorMarkup = comments.querySelector<HTMLTemplateElement>('[data-blog-comments-error]')!.innerHTML;
+  async function loadComments() {
+    if (!comments || comments.dataset.loading === 'true') return;
+    comments.dataset.loading = 'true';
+    comments.setAttribute('aria-busy', 'true');
+    try {
+      const url = new URL(`/api/blog/comments/${comments.dataset.postId}`, location.origin);
+      url.searchParams.set('page', comments.dataset.page || '1');
+      url.searchParams.set('article', location.pathname);
+      const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(25000) });
+      if (!response.ok) throw new Error('Comments are temporarily unavailable.');
+      comments.innerHTML = await response.text();
+      comments.dataset.loaded = 'true';
+      // 异步插入评论后恢复指向具体评论的锚点。
+      if (/^#comment-\d+$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    } catch {
+      comments.innerHTML = errorMarkup;
+    } finally {
+      comments.dataset.loading = 'false';
+      comments.setAttribute('aria-busy', 'false');
+    }
+  }
+  comments.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || !event.target.closest('[data-blog-comments-retry]')) return;
+    event.preventDefault();
+    void loadComments();
+  });
+  if (comments.dataset.loaded !== 'true') void loadComments();
+}
 
 async function copyArticleUrl(value: string) {
   if (navigator.clipboard?.writeText) {
@@ -54,7 +85,9 @@ share?.addEventListener('click', async () => {
   }
 });
 
-form?.addEventListener('submit', async (event) => {
+document.addEventListener('submit', async (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement) || !form.matches('[data-blog-comment-form]')) return;
   event.preventDefault();
   const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
   if (submit.disabled || !form.reportValidity()) return;

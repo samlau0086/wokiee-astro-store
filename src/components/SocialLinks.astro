@@ -5,7 +5,18 @@ const links = [
   { name: 'Instagram', href: 'https://www.instagram.com/', path: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-3.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z' },
   { name: 'YouTube', href: 'https://www.youtube.com/', path: 'M21.58 7.19a2.7 2.7 0 0 0-1.9-1.91C18 4.83 12 4.83 12 4.83s-6 0-7.68.45a2.7 2.7 0 0 0-1.9 1.91A28 28 0 0 0 2 12a28 28 0 0 0 .42 4.81 2.7 2.7 0 0 0 1.9 1.91c1.68.45 7.68.45 7.68.45s6 0 7.68-.45a2.7 2.7 0 0 0 1.9-1.91A28 28 0 0 0 22 12a28 28 0 0 0-.42-4.81ZM10 15.07V8.93L15.2 12 10 15.07Z' },
 ];
+const configuredUrls = [
+  process.env.STORE_TIKTOK_URL ?? import.meta.env.STORE_TIKTOK_URL,
+  process.env.STORE_INSTAGRAM_URL ?? import.meta.env.STORE_INSTAGRAM_URL,
+  process.env.STORE_YOUTUBE_URL ?? import.meta.env.STORE_YOUTUBE_URL,
+];
+const profiles = links.flatMap((link, index) => {
+  try {
+    const url = new URL(configuredUrls[index] || '');
+    return url.protocol === 'https:' && url.pathname !== '/' && !url.username && !url.password ? [{ ...link, href: url.href }] : [];
+  } catch { return []; }
+});
 ---
-<nav class="social-links" aria-label="Social media">
-  {links.map((link) => <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.name} title={link.name}><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={link.path} /></svg></a>)}
-</nav>
+{profiles.length > 0 && <nav class="social-links" aria-label="Social media">
+  {profiles.map((link) => <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.name} title={link.name}><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={link.path} /></svg></a>)}
+</nav>}

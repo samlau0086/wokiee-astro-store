@@ -1,27 +1,44 @@
-<section class="border-t border-gray-100 py-10 bg-white">
-  <div class="site-container grid grid-cols-1 md:grid-cols-3 gap-8">
-    <div class="flex gap-3">
-      <span class="text-2xl">🚚</span>
-      <div class="text-base">
-        <h4 class="font-bold text-base mb-1">Free Shipping on Orders Over $50</h4>
-        <p class="text-gray-500">Enjoy free standard shipping when you spend $50 or more. No hidden fees — just more value with every order.</p>
-        <a href="#" class="text-brand-blue mt-1 inline-block">About Shipping →</a>
+---
+import { Truck, RotateCcw, ShieldCheck, ChevronRight } from '@lucide/astro';
+---
+
+<section class="trust-badges border-t border-gray-100 bg-white py-12 lg:py-16" aria-labelledby="trust-badges-title">
+  <h2 id="trust-badges-title" class="sr-only">Shopping benefits</h2>
+  <div class="site-container grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0">
+    <div class="flex items-start gap-5 min-w-0 md:pe-6 lg:pe-10">
+      <span class="flex items-center justify-center shrink-0 w-[60px] h-[60px] rounded-xl bg-[#f1f1f1] text-black" aria-hidden="true">
+        <Truck size={32} stroke-width={2} />
+      </span>
+      <div class="min-w-0 text-base text-black">
+        <h3 class="font-normal text-xl leading-snug mb-2">Shipping Information</h3>
+        <p class="leading-snug">Enter your delivery address at checkout to see the available shipping methods and charges for your order.</p>
+        <a href="/shipping-returns" class="inline-flex items-center mt-3 text-brand-blue hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+          About Shipping<ChevronRight size={16} class="shrink-0" aria-hidden="true" />
+        </a>
       </div>
     </div>
-    <div class="flex gap-3">
-      <span class="text-2xl">↺</span>
-      <div class="text-base">
-        <h4 class="font-bold text-base mb-1">Easy 30-day Returns</h4>
-        <p class="text-gray-500">Changed your mind? No problem. You have 30 days to return your item, no questions asked.</p>
-        <a href="#" class="text-brand-blue mt-1 inline-block">About Returns →</a>
+    <div class="flex items-start gap-5 min-w-0 md:border-s md:border-gray-300 md:px-6 lg:px-10">
+      <span class="flex items-center justify-center shrink-0 w-[60px] h-[60px] rounded-xl bg-[#f1f1f1] text-black" aria-hidden="true">
+        <RotateCcw size={32} stroke-width={2} />
+      </span>
+      <div class="min-w-0 text-base text-black">
+        <h3 class="font-normal text-xl leading-snug mb-2">Return Enquiries</h3>
+        <p class="leading-snug">Contact our team with your order details to check the applicable return conditions and next steps.</p>
+        <a href="/shipping-returns" class="inline-flex items-center mt-3 text-brand-blue hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+          About Returns<ChevronRight size={16} class="shrink-0" aria-hidden="true" />
+        </a>
       </div>
     </div>
-    <div class="flex gap-3">
-      <span class="text-2xl">🛡</span>
-      <div class="text-base">
-        <h4 class="font-bold text-base mb-1">Payment Security</h4>
-        <p class="text-gray-500">Your security is our priority. All payments are encrypted and processed securely.</p>
-        <a href="#" class="text-brand-blue mt-1 inline-block">About Payment Security →</a>
+    <div class="flex items-start gap-5 min-w-0 md:border-s md:border-gray-300 md:ps-6 lg:ps-10">
+      <span class="flex items-center justify-center shrink-0 w-[60px] h-[60px] rounded-xl bg-[#f1f1f1] text-black" aria-hidden="true">
+        <ShieldCheck size={32} stroke-width={2} />
+      </span>
+      <div class="min-w-0 text-base text-black">
+        <h3 class="font-normal text-xl leading-snug mb-2">Payment Security</h3>
+        <p class="leading-snug">Review available payment methods and your order total at checkout. Card details are handled by the payment provider.</p>
+        <a href="/payment" class="inline-flex items-center mt-3 text-brand-blue hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+          About Payment Security<ChevronRight size={16} class="shrink-0" aria-hidden="true" />
+        </a>
       </div>
     </div>
   </div>

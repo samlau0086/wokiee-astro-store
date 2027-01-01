@@ -1,6 +1,7 @@
 ---
 import { CalendarDays, MessageCircle } from '@lucide/astro';
 import { blogHref, blogDate, blogText, type BlogPost } from '../lib/blog';
+import StoreImage from './StoreImage.astro';
 interface Props { posts: BlogPost[]; heading?: string }
 const { posts, heading = 'Popular Posts' } = Astro.props;
 ---
@@ -9,7 +10,7 @@ const { posts, heading = 'Popular Posts' } = Astro.props;
   <div class="blog-recommendation-grid">
     {posts.map((post) => <article>
       {post.featuredImage?.node && <a href={blogHref(post)} class="blog-recommendation-image" aria-label={`Read ${blogText(post.title)}`}>
-        <img src={post.featuredImage.node.sourceUrl} alt={post.featuredImage.node.altText || blogText(post.title)} loading="lazy" width="480" height="400" />
+        <StoreImage src={post.featuredImage.node.sourceUrl} alt={post.featuredImage.node.altText || blogText(post.title)} loading="lazy" width={480} height={400} />
       </a>}
       <p class="blog-meta"><span><CalendarDays size={17} aria-hidden="true" /><time datetime={`${post.dateGmt}Z`}>{blogDate(post.date)}</time></span></p>
       <h3><a href={blogHref(post)}>{blogText(post.title)}</a></h3>

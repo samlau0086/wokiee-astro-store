@@ -2,8 +2,21 @@
 import { ChevronDown } from '@lucide/astro';
 import '../styles/locale.css';
 import { countries, languages, getRequestLocale } from '../lib/i18n';
+import { localizedPath } from '../lib/seo';
 const flags = import.meta.glob('/node_modules/flag-icons/flags/4x3/{us,fr,de,it,es}.svg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const current = getRequestLocale(Astro.url, Astro.cookies);
+const current = getRequestLocale(Astro.url, Astro.cookies, Astro.locals);
+const alternates = Astro.locals.blogAlternates;
+const languageHref = (language: typeof languages[number]['code']) => {
+  const alternate = alternates?.find((item) => item.language === language);
+  const target = new URL(alternate?.href || localizedPath(Astro.url.pathname, language), Astro.url);
+  target.search = Astro.url.search;
+  target.searchParams.delete('lang');
+  const path = Astro.url.pathname.replace(/^\/(en|it|fr|de|ar)(?=\/|$)/, '') || '/';
+  if (path === '/blog' && language !== current.language) {
+    for (const parameter of ['category', 'after', 'before']) target.searchParams.delete(parameter);
+  }
+  return target.pathname + target.search;
+};
 ---
 <div class="locale-controls">
   <details class="locale-menu" data-locale-menu="country">
@@ -19,7 +32,7 @@ const current = getRequestLocale(Astro.url, Astro.cookies);
   <details class="locale-menu" data-locale-menu="language">
     <summary aria-label="Language preference"><span data-language-label>{languages.find((language) => language.code === current.language)?.name || 'English'}</span><ChevronDown size={12} /></summary>
     <div class="locale-options">
-      {languages.map((language) => <button type="button" data-language={language.code} lang={language.code} aria-pressed={language.code === current.language ? 'true' : 'false'}>{language.name}</button>)}
+      {languages.filter((language) => !alternates || alternates.some((item) => item.language === language.code)).map((language) => <a href={languageHref(language.code)} data-language={language.code} lang={language.code} aria-current={language.code === current.language ? 'page' : undefined}>{language.name}</a>)}
       <p>Product and article content follows the selected WPML language.</p>
     </div>
   </details>

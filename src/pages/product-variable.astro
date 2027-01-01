@@ -1,3 +1,5 @@
 ---
-return Astro.redirect('/shop', 302);
+import { getRequestLocale } from '../lib/i18n';
+import { localizedPath } from '../lib/seo';
+return Astro.redirect(localizedPath('/shop', getRequestLocale(Astro.url, Astro.cookies, Astro.locals).language) + Astro.url.search, 301);
 ---

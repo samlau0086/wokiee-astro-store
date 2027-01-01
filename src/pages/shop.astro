@@ -2,7 +2,9 @@
 import CollectionPage from '../components/CollectionPage.astro';
 import { getCatalog, getCategoryCatalog } from '../lib/wordpress';
 import { getRequestLocale } from '../lib/i18n';
-const locale = getRequestLocale(Astro.url, Astro.cookies);
+import { localizedPath } from '../lib/seo';
+import { collectionPageRedirect } from '../lib/catalog-filters';
+const locale = getRequestLocale(Astro.url, Astro.cookies, Astro.locals);
 
 const category = Number(Astro.url.searchParams.get('category')) || undefined;
 if (category) {
@@ -11,9 +13,9 @@ if (category) {
     const selected = catalog.productCategories.nodes.find((item) => item.databaseId === category);
     if (selected) {
       const destination = new URL(`/product-category/${encodeURIComponent(selected.slug)}`, Astro.url);
-      const search = Astro.url.searchParams.get('search');
-      if (search) destination.searchParams.set('search', search);
-      return Astro.redirect(destination.pathname + destination.search);
+      destination.search = Astro.url.search;
+      destination.searchParams.delete('category');
+      return Astro.redirect(localizedPath(destination.pathname, locale.language) + destination.search, 301);
     }
   } catch (error) {
     console.error('Legacy category redirect failed', error);
@@ -27,6 +29,10 @@ try {
   console.error('Shop request failed', cause);
   error = 'This collection is temporarily unavailable. Please try again.';
   Astro.response.status = 503;
+}
+if (catalog) {
+  const query = collectionPageRedirect(catalog.products, Astro.url.searchParams);
+  if (query !== null) return Astro.redirect(localizedPath('/shop', locale.language) + query, 301);
 }
 ---
 <CollectionPage catalog={catalog} error={error} />

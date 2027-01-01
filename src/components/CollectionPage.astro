@@ -7,6 +7,8 @@ import ProductQuestion from './ProductQuestion.astro';
 import { Check, Minus, Plus, SlidersHorizontal } from '@lucide/astro';
 import { money, type getCategoryCatalog } from '../lib/wordpress';
 import { categoryFacets, filterCategoryProducts, productPrices } from '../lib/catalog-filters';
+import { demoContent, descriptionText } from '../lib/seo';
+import StoreImage from './StoreImage.astro';
 
 interface Props {
   slug?: string;
@@ -26,16 +28,19 @@ const faqItems = (catalog?.category?.categoryFaq?.items || [])
 const prices = (catalog?.products || []).flatMap((product) => productPrices(product.price));
 const pageLink = (number: number) => {
   const next = new URLSearchParams(params);
-  next.set('page', String(number));
-  return `${Astro.url.pathname}?${next}`;
+  next.delete('page');
+  if (number > 1) next.set('page', String(number));
+  return `${Astro.url.pathname}${next.size ? `?${next}` : ''}`;
 };
+const name = catalog?.category?.name || (slug ? 'Collection' : 'Shop');
+const description = descriptionText(catalog?.category?.description || '', `Browse ${name === 'Shop' ? 'clothing, footwear and accessories' : name} at Wokiee. Compare available products, prices, sizes and colours to find your next everyday style.`);
 ---
-<BaseLayout title={`${catalog?.category?.name || (slug ? 'Collection' : 'Shop')} — Wokiee`}>
+<BaseLayout title={`${name}${page > 1 ? ` | Page ${page}` : ''} | Wokiee`} description={description} image={catalog?.category?.image?.sourceUrl} noindex={!!catalog?.category && (demoContent(name, catalog.category.slug) || !catalog.products.length)}>
   {catalog?.category && <section
     class="category-hero"
     aria-labelledby="category-hero-title"
-    style={catalog.category.image?.sourceUrl ? `--category-hero-image: url("${catalog.category.image.sourceUrl}")` : undefined}
   >
+    {catalog.category.image?.sourceUrl && <StoreImage class="category-hero-image" src={catalog.category.image.sourceUrl} alt="" width={1600} height={640} sizes="100vw" loading="eager" fetchpriority="high" />}
     <div class="site-container category-hero-content">
       <h1 id="category-hero-title">{catalog.category.name}</h1>
       {catalog.category.description && <div class="category-hero-description" set:html={catalog.category.description} />}

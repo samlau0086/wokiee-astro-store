@@ -8,7 +8,7 @@ const { title, content } = Astro.props;
 <dialog id="size-guide" class="size-guide-dialog" aria-labelledby="size-guide-title">
   <header class="size-guide-header">
     <h2 id="size-guide-title">{title}</h2>
-    <button type="button" data-size-guide-close aria-label="Close size guide" autofocus>&times;</button>
+    <button type="button" data-size-guide-close aria-label="Close size guide">&times;</button>
   </header>
   <div class="size-guide-content" tabindex="0" role="region" aria-label="Size guide content" set:html={content} />
 </dialog>
@@ -21,6 +21,7 @@ const { title, content } = Astro.props;
       if (dialog.open) return;
       previousOverflow = document.body.style.overflow;
       dialog.showModal();
+      dialog.querySelector<HTMLButtonElement>('[data-size-guide-close]')?.focus({ preventScroll: true });
       document.body.style.overflow = 'hidden';
       trigger.setAttribute('aria-expanded', 'true');
     });

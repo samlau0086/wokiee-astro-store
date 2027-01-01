@@ -28,12 +28,12 @@ export function normalizeLanguage(value: string | null | undefined): LanguageCod
   return languages.some((item) => item.code === value) ? value as LanguageCode : 'en';
 }
 
-export function getRequestLocale(url: URL, cookies?: AstroCookies): RequestLocale {
+export function getRequestLocale(url: URL, cookies?: AstroCookies, locals?: App.Locals): RequestLocale {
   const pathLanguage = url.pathname.split('/').filter(Boolean)[0];
   const language = normalizeLanguage(
-    languages.some((item) => item.code === pathLanguage)
+    locals?.storefrontLanguage || (languages.some((item) => item.code === pathLanguage)
       ? pathLanguage
-      : url.searchParams.get('lang') || cookies?.get('wokiee-language')?.value,
+      : url.pathname.startsWith('/api/') ? url.searchParams.get('lang') || cookies?.get('wokiee-language')?.value : 'en'),
   );
   const savedCurrency = cookies?.get('wcml_client_currency')?.value;
   const currency = /^[A-Z]{3}$/.test(savedCurrency || '') ? savedCurrency! : 'USD';

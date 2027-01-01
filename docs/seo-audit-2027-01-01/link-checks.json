@@ -1,0 +1,69 @@
+{
+  "checkedAt": "2027-01-01T10:50:45.803Z",
+  "uniqueTargets": 60,
+  "checks": [
+    {
+      "path": "/checkout?step=delivery",
+      "status": 200,
+      "location": null,
+      "checkedAt": "2027-01-01T10:50:32.675Z",
+      "totalMs": 58
+    },
+    {
+      "path": "/blog/sample-everyday-cotton?cpage=1&comments=1",
+      "status": 200,
+      "location": null,
+      "checkedAt": "2027-01-01T10:50:37.552Z",
+      "totalMs": 4874
+    },
+    {
+      "path": "/blog/sample-denim-fit-guide?cpage=1&comments=1",
+      "status": 200,
+      "location": null,
+      "checkedAt": "2027-01-01T10:50:38.795Z",
+      "totalMs": 1242
+    },
+    {
+      "path": "/blog/hello-world?cpage=1&comments=1",
+      "status": 200,
+      "location": null,
+      "checkedAt": "2027-01-01T10:50:39.984Z",
+      "totalMs": 1189
+    },
+    {
+      "path": "/blog/sample-sneaker-care?cpage=1&comments=1",
+      "status": 200,
+      "location": null,
+      "checkedAt": "2027-01-01T10:50:41.049Z",
+      "totalMs": 1065
+    },
+    {
+      "path": "/blog/sample-accessory-edit?cpage=1&comments=1",
+      "status": 200,
+      "location": null,
+      "checkedAt": "2027-01-01T10:50:42.209Z",
+      "totalMs": 1161
+    },
+    {
+      "path": "/blog/sample-watch-details?cpage=1&comments=1",
+      "status": 200,
+      "location": null,
+      "checkedAt": "2027-01-01T10:50:43.387Z",
+      "totalMs": 1178
+    },
+    {
+      "path": "/blog/sample-jacket-layers?cpage=1&comments=1",
+      "status": 200,
+      "location": null,
+      "checkedAt": "2027-01-01T10:50:44.604Z",
+      "totalMs": 1217
+    },
+    {
+      "path": "/fr/blog/cinq-facons-de-porter-votre-t-shirt-en-coton-au-quotidien?cpage=1&comments=1",
+      "status": 200,
+      "location": null,
+      "checkedAt": "2027-01-01T10:50:45.772Z",
+      "totalMs": 1168
+    }
+  ]
+}

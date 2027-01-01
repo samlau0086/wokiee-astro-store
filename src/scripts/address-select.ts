@@ -1,11 +1,4 @@
-// UNDP 2025 年报告（2023 年数据），欧美 HDI >= 0.900 的国家优先。
-const priorityHdi: Record<string, number> = {
-  IS: 0.972, NO: 0.970, CH: 0.970, DK: 0.962, DE: 0.959, SE: 0.959,
-  NL: 0.955, BE: 0.951, IE: 0.949, FI: 0.948, GB: 0.946, CA: 0.939,
-  LI: 0.938, US: 0.938, SI: 0.931, AT: 0.930, MT: 0.924, LU: 0.922,
-  FR: 0.920, ES: 0.918, CZ: 0.915, IT: 0.915, SM: 0.915, AD: 0.913,
-  CY: 0.913, GR: 0.908, PL: 0.906, EE: 0.905,
-};
+const priorityCountries: Record<string, number> = { US: 6, CA: 5, FR: 4, DE: 3, ES: 2, IT: 1 };
 const collator = new Intl.Collator('en', { sensitivity: 'base' });
 const flagUrls = import.meta.glob<string>('../../node_modules/flag-icons/flags/4x3/*.svg', {
   eager: true, query: '?url', import: 'default',
@@ -13,7 +6,8 @@ const flagUrls = import.meta.glob<string>('../../node_modules/flag-icons/flags/4
 
 export function sortCountries(countries: Record<string, string>) {
   return Object.entries(countries).sort(([leftCode, leftName], [rightCode, rightName]) =>
-    (priorityHdi[rightCode] || 0) - (priorityHdi[leftCode] || 0) || collator.compare(leftName, rightName));
+    (priorityCountries[rightCode] || 0) - (priorityCountries[leftCode] || 0)
+    || collator.compare(leftName, rightName));
 }
 
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('en').trim();
@@ -106,12 +100,13 @@ export function enhanceAddressSelect(select: HTMLSelectElement, withFlags = fals
 
   function renderOptions(query = '') {
     const search = normalize(query);
-    filtered = choices.filter((option) => normalize(`${option.text} ${option.value}`).includes(search));
+    filtered = choices.filter((option) => normalize(`${option.text} ${option.value} ${option.dataset.search || ''}`).includes(search));
     list.replaceChildren(...filtered.map((option, index) => {
       const item = document.createElement('li');
       item.id = `${list.id}-${index}`;
       item.setAttribute('role', 'option');
       item.setAttribute('aria-selected', String(option.value === select.value));
+      if (option.dataset.search) item.setAttribute('aria-label', `${option.dataset.search} ${option.text}`);
       item.dataset.value = option.value;
       const flag = document.createElement('span');
       flag.className = 'address-select-flag';
@@ -187,7 +182,8 @@ export function enhanceAddressSelect(select: HTMLSelectElement, withFlags = fals
       event.stopPropagation();
       close();
     } else if (event.key === 'Tab' && opened) {
-      const exact = filtered.find((option) => normalize(option.text) === normalize(input.value) || normalize(option.value) === normalize(input.value));
+      const exact = filtered.find((option) => [option.text, option.value, option.dataset.search]
+        .some((value) => value && normalize(value) === normalize(input.value)));
       if (exact) choose(exact.value);
       else close();
     }

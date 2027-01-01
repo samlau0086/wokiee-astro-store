@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
+import StoreImage from '../components/StoreImage.astro';
 import { Store, MessageCircle, Truck, RotateCcw, CreditCard, BadgeCheck, ShieldCheck, FileText, Cookie, ChevronRight } from '@lucide/astro';
 import { informationPages, type InformationSlug } from '../lib/information';
 import '../styles/information.css';
@@ -17,10 +18,9 @@ const icons = {
   'privacy-policy': ShieldCheck, 'terms-and-conditions': FileText, 'cookies-policy': Cookie,
 };
 ---
-<BaseLayout title={`${page.title} | Wokiee`}>
-  <meta slot="head" name="description" content={description} />
+<BaseLayout title={`${page.title} | Wokiee`} description={description}>
   <header class="information-hero">
-    <img class="information-hero-image" src="/images/information-hero.webp" alt="" width="2400" height="1602" fetchpriority="high" />
+    <StoreImage class="information-hero-image" src="/images/information-hero.webp" alt="" width={2400} height={1602} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="information-hero-content site-container">
       <h1>{page.title}</h1>
       <p>{description}</p>

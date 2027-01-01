@@ -1,14 +1,18 @@
 ---
-import { Share2, ChevronLeft, ChevronRight } from '@lucide/astro';
+import { Share2, ChevronLeft } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import StoreImage from '../../components/StoreImage.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import BlogMeta from '../../components/BlogMeta.astro';
 import BlogRecommendations from '../../components/BlogRecommendations.astro';
-import { getBlogPost, getBlogComments, blogText, blogDate, blogLanguageHref, blogAlternates, type BlogComments } from '../../lib/blog';
+import BlogComments from '../../components/BlogComments.astro';
+import { getBlogPost, getBlogComments, blogText, blogLanguageHref, publicBlogAlternates, type BlogComments as Comments } from '../../lib/blog';
 import { getRequestLocale } from '../../lib/i18n';
+import { canonicalUrl, demoContent, siteOrigin } from '../../lib/seo';
+import JsonLd from '../../components/JsonLd.astro';
 import '../../styles/blog.css';
 
-const locale = getRequestLocale(Astro.url, Astro.cookies);
+const locale = getRequestLocale(Astro.url, Astro.cookies, Astro.locals);
 let result: Awaited<ReturnType<typeof getBlogPost>> | undefined;
 try { result = await getBlogPost(Astro.params.slug || '', locale); }
 catch (error) { console.error('Blog article failed', error); Astro.response.status = 503; }
@@ -16,30 +20,34 @@ const post = result?.post?.status === 'publish' ? result.post : null;
 if (post && post.slug !== Astro.params.slug) {
   return Astro.redirect(`${blogLanguageHref(post, locale.language)}${Astro.url.search}`, 302);
 }
-let comments: BlogComments | undefined;
-let commentsUnavailable = false;
+let comments: Comments | undefined;
 const commentPage = Math.max(1, Math.floor(Number(Astro.url.searchParams.get('cpage')) || 1));
-if (post) {
+const renderComments = Astro.url.searchParams.get('comments') === '1';
+if (post && renderComments) {
   try { comments = await getBlogComments(post.databaseId, commentPage, Astro.cookies.get('wokiee_auth')?.value); }
-  catch (error) { commentsUnavailable = true; console.error('Blog comments failed', error); }
+  catch (error) { console.error('Blog comments failed', error); }
 }
 if (result && !post) Astro.response.status = 404;
 const title = post ? blogText(post.title) : result ? 'Article not found' : 'Blog temporarily unavailable';
 const recommendations = (result?.popular.nodes || []).filter((item) => item.databaseId !== post?.databaseId).slice(0, 4);
+const origin = siteOrigin(new URL(Astro.locals.storefrontUrl || Astro.url));
+const alternates = post ? (await publicBlogAlternates(post)).map((item) => ({ ...item, href: new URL(item.href, origin).href })) : [];
+if (post) Astro.locals.blogAlternates = alternates;
+const article = post ? {
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title,
+  description: blogText(post.excerpt), inLanguage: locale.language,
+  mainEntityOfPage: canonicalUrl(new URL(Astro.locals.storefrontUrl || Astro.url), locale.language),
+  datePublished: `${post.dateGmt.replace(/Z$/, '')}Z`,
+  ...(post.featuredImage?.node && { image: [post.featuredImage.node.sourceUrl] }),
+  ...(post.author?.node.name && { author: { '@type': 'Person', name: post.author.node.name } }),
+} : null;
 ---
-<BaseLayout title={`${title} — Wokiee`}>
+<BaseLayout title={`${title} | Wokiee`} description={post ? blogText(post.excerpt) : title} image={post?.featuredImage?.node.sourceUrl} type="article" noindex={!!post && (demoContent(title) || post.slug === 'hello-world')} translatedContent={!!post}>
   <Fragment slot="head">
-    {post && blogAlternates(post).map((alternate) =>
+    {post && !demoContent(title) && post.slug !== 'hello-world' && alternates.map((alternate) =>
       <link rel="alternate" hreflang={alternate.language} href={alternate.href} data-blog-translation />
     )}
-    <meta name="description" content={post ? blogText(post.excerpt).slice(0, 180) : title} />
-    {post && <Fragment>
-      <meta property="og:type" content="article" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={blogText(post.excerpt).slice(0, 180)} />
-      {post.featuredImage?.node && <meta property="og:image" content={post.featuredImage.node.sourceUrl} />}
-      <meta name="twitter:card" content="summary_large_image" />
-    </Fragment>}
+    {article && <JsonLd data={article} />}
   </Fragment>
   <div class="blog-container">
     <Breadcrumb items={[{ label: 'News', href: '/blog' }, { label: title, current: true }]} />
@@ -47,38 +55,20 @@ const recommendations = (result?.popular.nodes || []).filter((item) => item.data
   {post ? <Fragment>
     <article class="blog-article">
       <header class="blog-article-header"><h1>{title}</h1><BlogMeta post={post} /></header>
-      {post.featuredImage?.node && <img class="blog-article-cover" src={post.featuredImage.node.sourceUrl} alt={post.featuredImage.node.altText || title} width={post.featuredImage.node.mediaDetails?.width || 1000} height={post.featuredImage.node.mediaDetails?.height || 850} fetchpriority="high" />}
+      {post.featuredImage?.node && <StoreImage class="blog-article-cover" src={post.featuredImage.node.sourceUrl} alt={post.featuredImage.node.altText || title} width={post.featuredImage.node.mediaDetails?.width || 1000} height={post.featuredImage.node.mediaDetails?.height || 850} sizes="(min-width: 1024px) 1000px, 100vw" loading="eager" fetchpriority="high" />}
       <div class="blog-prose" set:html={post.content || ''}></div>
       {post.tags.nodes.length > 0 && <p class="blog-tags">Tags {post.tags.nodes.map((tag) => <span>{blogText(tag.name)}</span>)}</p>}
       <div class="blog-share"><button type="button" class="blog-button" data-blog-share><Share2 size={18} aria-hidden="true" />Share</button><p data-blog-share-status role="status"></p></div>
-      <section class="blog-comments" id="comments" aria-labelledby="blog-comments-title">
-        {commentsUnavailable ? <div role="alert"><h2 id="blog-comments-title">Comments</h2><p>Comments are temporarily unavailable.</p><a href={`${Astro.url.pathname}#comments`} class="blog-all-posts">Try again</a></div> :
+      <section class="blog-comments" id="comments" aria-labelledby="blog-comments-title" aria-busy={renderComments ? 'false' : 'true'} data-blog-comments data-post-id={post.databaseId} data-page={commentPage} data-loaded={renderComments ? 'true' : undefined}>
+        {renderComments ? <BlogComments comments={comments} postId={post.databaseId} page={commentPage} articlePath={Astro.url.pathname} serverRendered /> :
           <Fragment>
-            <h2 id="blog-comments-title">{comments?.open ? 'Leave a Comment' : 'Comments'}</h2>
-            {comments?.requiresLogin ? <p class="blog-comment-notice"><a href={`/account/login?redirect=${encodeURIComponent(Astro.url.pathname)}`}>Sign in</a> to leave a comment.</p> :
-              comments?.open && <form class="blog-comment-form" data-blog-comment-form data-post-id={post.databaseId}>
-                <div class="blog-form-fields">
-                  <label>Name<input name="name" autocomplete="name" maxlength="100" required placeholder="Name" /></label>
-                  <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required placeholder="Email" /></label>
-                </div>
-                <label>Comment<textarea name="comment" rows="5" maxlength="10000" required placeholder="Comment"></textarea></label>
-                <p class="blog-comment-notice">Your email address will not be published. Comments are reviewed before they appear.</p>
-                <button class="blog-button blog-comment-submit" type="submit"><span data-blog-submit-label>Post Comment</span><span class="skeleton blog-submit-skeleton" aria-hidden="true" hidden data-blog-submit-skeleton></span></button>
-                <p role="status" data-blog-comment-status></p>
-              </form>}
-            {comments && !comments.open && <p class="blog-comment-notice">Comments are closed for this article.</p>}
-            <h3 class="blog-comments-count">{comments?.count || 0} {comments?.count === 1 ? 'comment' : 'comments'}</h3>
-            <div class="blog-comment-list">
-              {comments?.comments.map((comment) => <article class="blog-comment" id={`comment-${comment.id}`}>
-                <p><strong>{comment.name}</strong><span> on </span><time datetime={`${comment.date}Z`}>{blogDate(comment.date)}</time></p>
-                <div class="blog-comment-content" set:html={comment.content}></div>
-              </article>)}
+            <h2 id="blog-comments-title">Comments</h2>
+            <div class="blog-comments-loading" role="status" aria-label="Loading comments">
+              <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
             </div>
-            {comments && comments.pages > 1 && <nav class="blog-pagination" aria-label="Comment pagination">
-              {comments.page > 1 && <a href={`?cpage=${comments.page - 1}#comments`}><ChevronLeft size={18} />Previous comments</a>}
-              {comments.page < comments.pages && <a href={`?cpage=${comments.page + 1}#comments`}>Next comments<ChevronRight size={18} /></a>}
-            </nav>}
+            <noscript><a href={`?cpage=${commentPage}&comments=1#comments`} class="blog-all-posts">View comments</a></noscript>
           </Fragment>}
+        <template data-blog-comments-error><BlogComments postId={post.databaseId} page={commentPage} articlePath={Astro.url.pathname} /></template>
       </section>
       <div class="blog-back"><a href="/blog" class="blog-button blog-button-outline"><ChevronLeft size={18} aria-hidden="true" />Back to Blog</a></div>
     </article>

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { mkdtemp, readFile, readdir, rm, utimes, writeFile } from 'node:fs/promises';
@@ -10,7 +11,17 @@ import { cachedContent } from '../src/lib/content-cache.ts';
 const directory = await mkdtemp(join(tmpdir(), 'wokiee-content-cache-'));
 const originalDirectory = process.env.CONTENT_CACHE_DIR;
 const originalTtl = process.env.CONTENT_CACHE_TTL_SECONDS;
-const originalStockTtl = process.env.PRODUCT_STOCK_CACHE_TTL_SECONDS;
+const cacheTypes = [
+  ['blogList', 'BLOG_LIST_CACHE_TTL_SECONDS', 'BlogList', '/blog'],
+  ['blogArticle', 'BLOG_ARTICLE_CACHE_TTL_SECONDS', 'BlogArticle', '/blog/cached-article'],
+  ['category', 'CATEGORY_CACHE_TTL_SECONDS', 'CategoryInfo', '/product-category/shoes'],
+  ['catalog', 'CATALOG_CACHE_TTL_SECONDS', 'Catalog', '/product-category/shoes'],
+  ['product', 'PRODUCT_CACHE_TTL_SECONDS', 'Product', '/api/wishlist?slug=cached-product'],
+  ['variations', 'PRODUCT_VARIATIONS_CACHE_TTL_SECONDS', 'MoreVariations', '/api/wishlist?slug=cached-variable'],
+  ['stock', 'PRODUCT_STOCK_CACHE_TTL_SECONDS', 'ProductStock', '/api/wishlist?slug=cached-product'],
+];
+const originalTypeTtls = Object.fromEntries(cacheTypes.map(([, name]) => [name, process.env[name]]));
+for (const [, name] of cacheTypes) delete process.env[name];
 process.env.CONTENT_CACHE_DIR = directory;
 delete process.env.CONTENT_CACHE_TTL_SECONDS;
 delete process.env.PRODUCT_STOCK_CACHE_TTL_SECONDS;
@@ -98,6 +109,61 @@ try {
   assert.equal(stockCalls, 4);
   delete process.env.CONTENT_CACHE_TTL_SECONDS;
   console.log('PASS 库存默认 5 分钟、独立关闭库存缓存和全局关闭');
+
+  for (const [kind, variable] of cacheTypes) {
+    const key = `configured-${kind}`;
+    const storageKind = kind === 'stock' ? 'stock' : 'content';
+    const digest = createHash('sha256').update(JSON.stringify({ key, kind: storageKind })).digest('hex');
+    const cachePath = join(directory, `${digest}.json`);
+    let loads = 0;
+    const loadType = async () => ({ value: ++loads });
+    process.env.CONTENT_CACHE_TTL_SECONDS = '120';
+    await cachedContent(key, loadType, storageKind);
+    // 分类后的查询复用升级前 content/stock 文件，并按新有效期校验。
+    process.env[variable] = '17';
+    await cachedContent(key, loadType, kind);
+    assert.equal(loads, 1, `${kind} 应复用已有文件`);
+    const legacyEntry = JSON.parse(await readFile(cachePath, 'utf8'));
+    await writeFile(cachePath, JSON.stringify({ ...legacyEntry, savedAt: Date.now() - 18000 }));
+    await cachedContent(key, loadType, kind);
+    assert.equal(loads, 2, `${kind} 应按缩短后的有效期刷新`);
+    const typedEntry = JSON.parse(await readFile(cachePath, 'utf8'));
+    assert.equal(typedEntry.expiresAt - typedEntry.savedAt, 17000);
+    process.env[variable] = '34';
+    await cachedContent(key, loadType, kind);
+    assert.equal(loads, 2);
+    assert.equal(JSON.parse(await readFile(cachePath, 'utf8')).expiresAt, typedEntry.expiresAt);
+    process.env[variable] = '0';
+    await cachedContent(key, loadType, kind);
+    await cachedContent(key, loadType, kind);
+    assert.equal(loads, 4, `${kind} 应支持独立关闭`);
+    process.env[variable] = '17';
+    process.env.CONTENT_CACHE_TTL_SECONDS = '0';
+    await cachedContent(key, loadType, kind);
+    await cachedContent(key, loadType, kind);
+    assert.equal(loads, 6, `${kind} 应遵循全局关闭`);
+    process.env.CONTENT_CACHE_TTL_SECONDS = '120';
+    for (const value of ['', '  ', '-1', 'abc', 'NaN', 'Infinity', '1e308']) {
+      process.env[variable] = value;
+      const fallbackKey = `${key}-fallback-${value}`;
+      await cachedContent(fallbackKey, loadType, kind);
+      const fallbackDigest = createHash('sha256').update(JSON.stringify({ key: fallbackKey, kind: storageKind })).digest('hex');
+      const fallbackEntry = JSON.parse(await readFile(join(directory, `${fallbackDigest}.json`), 'utf8'));
+      assert.equal(fallbackEntry.expiresAt - fallbackEntry.savedAt, kind === 'stock' ? 300000 : 120000, `${variable}=${value}`);
+    }
+    delete process.env[variable];
+  }
+  for (const value of ['', '-1', 'abc', 'Infinity', '1e308']) {
+    process.env.CONTENT_CACHE_TTL_SECONDS = value;
+    const key = `invalid-global-${value}`;
+    await cachedContent(key, async () => ({ ok: true }));
+    const digest = createHash('sha256').update(JSON.stringify({ key, kind: 'content' })).digest('hex');
+    const result = JSON.parse(await readFile(join(directory, `${digest}.json`), 'utf8'));
+    assert.equal(result.expiresAt - result.savedAt, 86400000);
+  }
+  delete process.env.CONTENT_CACHE_TTL_SECONDS;
+  console.log('PASS 七类独立有效期、全局继承及关闭、无效值回退、旧文件复用、缩短立即校验及延长保留原到期时间');
+
   await writeFile(path, JSON.stringify({ ...entry, savedAt: Date.now() - 10000, expiresAt: Date.now() - 1 }));
   assert.equal((await cachedContent('parallel', load)).nested.value, 2);
   await writeFile(path, '{broken');
@@ -184,7 +250,8 @@ try {
     for await (const chunk of request) body += chunk;
     const { query, variables = {} } = JSON.parse(body);
     const operation = query.match(/(?:query|mutation)\s+(\w+)/)?.[1];
-    counts[operation] = (counts[operation] || 0) + 1;
+    const counter = operation === 'CategoryInfo' && !variables.slug ? 'FooterCategories' : operation;
+    counts[counter] = (counts[counter] || 0) + 1;
     if (fail) {
       response.end(JSON.stringify({ errors: [{ message: '模拟查询失败' }] }));
       return;
@@ -263,6 +330,9 @@ try {
   await page('/blog/cached-article');
   await page('/blog/cached-article');
   assert.equal(counts.BlogArticle, 1);
+  assert.equal(comments, 0);
+  await page('/api/blog/comments/1');
+  await page('/api/blog/comments/1');
   assert.equal(comments, 2);
   for (let index = 0; index < 2; index++) {
     assert.match(await page('/product-category/shoes'), /Cached question/);
@@ -356,6 +426,24 @@ try {
   await page('/blog?category=failure');
   assert.equal(counts.BlogList, 7);
   console.log('PASS 生产查询错误跳过缓存，后端恢复后正常读取');
+
+  for (const [, variable, operation, path] of cacheTypes) {
+    await stopServer();
+    process.env[variable] = '0';
+    base = await startServer(`${endpoint}?ttl=${operation}`);
+    const before = counts[operation] || 0;
+    await page(path);
+    await page(path);
+    assert.equal(counts[operation] - before, 2, `${operation} 应独立关闭`);
+    const otherPath = operation === 'BlogList' ? '/blog/cached-article' : '/blog';
+    const otherOperation = operation === 'BlogList' ? 'BlogArticle' : 'BlogList';
+    const otherBefore = counts[otherOperation] || 0;
+    await page(otherPath);
+    await page(otherPath);
+    assert.equal(counts[otherOperation] - otherBefore, 1, `${operation} 的配置不应关闭 ${otherOperation}`);
+    delete process.env[variable];
+  }
+  console.log('PASS 七类配置通过生产页面及接口分别生效，独立关闭保持其他类型缓存命中');
 } finally {
   await stopServer();
   if (backend) {
@@ -366,8 +454,10 @@ try {
   else process.env.CONTENT_CACHE_DIR = originalDirectory;
   if (originalTtl === undefined) delete process.env.CONTENT_CACHE_TTL_SECONDS;
   else process.env.CONTENT_CACHE_TTL_SECONDS = originalTtl;
-  if (originalStockTtl === undefined) delete process.env.PRODUCT_STOCK_CACHE_TTL_SECONDS;
-  else process.env.PRODUCT_STOCK_CACHE_TTL_SECONDS = originalStockTtl;
+  for (const [name, value] of Object.entries(originalTypeTtls)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
   assert.ok(directory.startsWith(join(tmpdir(), 'wokiee-content-cache-')));
   await rm(directory, { recursive: true, force: true });
 }

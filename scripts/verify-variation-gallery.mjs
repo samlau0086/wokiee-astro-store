@@ -5,6 +5,10 @@ const baseURL = process.env.STOREFRONT_URL || 'http://127.0.0.1:4322';
 const browser = await chromium.launch({ headless: true, channel: 'msedge' });
 const context = await browser.newContext({ baseURL, ignoreHTTPSErrors: true });
 const page = await context.newPage();
+const originalImageSource = async () => {
+  const src = await page.locator('#product-image').getAttribute('src');
+  return new URL(src, baseURL).searchParams.get('href') || src;
+};
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 
@@ -53,7 +57,7 @@ try {
     assert.equal(await page.locator('#product-form legend').innerText(), `Color: ${firstAvailable.attributes.nodes.map((attribute) => attribute.value).join(' / ')}`);
     assert.equal(await page.locator('#product-form').evaluate((form) => form.checkValidity()), true);
     assert.equal(await page.locator('#product-price').innerText(), `$${Number(firstAvailable.price).toFixed(2)}`);
-    assert.equal(await page.locator('#product-image').getAttribute('src'), firstAvailable.storefrontGallery[0].sourceUrl);
+    assert.equal(await originalImageSource(), firstAvailable.storefrontGallery[0].sourceUrl);
     for (const variation of variations) {
       const option = page.locator('.variation-option').filter({ has: page.locator(`input[value="${variation.databaseId}"]`) });
       await option.click();
@@ -67,7 +71,7 @@ try {
         return { width: style.width, height: style.height, border: style.borderColor, background: style.backgroundColor };
       });
       assert.deepEqual(tileStyle, { width: '80px', height: '80px', border: 'rgb(23, 23, 23)', background: 'rgb(247, 247, 248)' });
-      assert.equal(await page.locator('#product-image').getAttribute('src'), variation.storefrontGallery[0].sourceUrl);
+      assert.equal(await originalImageSource(), variation.storefrontGallery[0].sourceUrl);
       assert.deepEqual(
         await page.locator('[data-product-image]').evaluateAll((buttons) => buttons.map((button) => button.dataset.productImage)),
         variation.storefrontGallery.map((image) => image.sourceUrl),
@@ -76,7 +80,7 @@ try {
       assert.equal(await page.locator('#product-price').innerText(), `$${Number(variation.price).toFixed(2)}`);
       const thumbnail = page.locator('[data-product-image]').nth(2);
       await thumbnail.click();
-      assert.equal(await page.locator('#product-image').getAttribute('src'), variation.storefrontGallery[2].sourceUrl);
+      assert.equal(await originalImageSource(), variation.storefrontGallery[2].sourceUrl);
       assert.equal(await thumbnail.getAttribute('aria-pressed'), 'true');
       await page.locator('#product-image').evaluate((image) => image.decode());
       assert.equal(await page.locator('#product-image').evaluate((image) => image.naturalWidth > 0), true);
@@ -101,12 +105,15 @@ try {
   // 横图以高度等比缩放并居中裁切，避免恢复为 contain 后出现上下留白。
   const landscapeSize = await page.locator('.variation-image-tile img').first().evaluate(async (image) => {
     const originalSource = image.src;
+    const originalSourceSet = image.srcset;
     try {
+      image.removeAttribute('srcset');
       image.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="80"></svg>';
       await image.decode();
       return { width: image.width, height: image.height, tileHeight: image.parentElement.clientHeight };
     } finally {
       image.src = originalSource;
+      image.srcset = originalSourceSet;
       await image.decode();
     }
   });
@@ -122,7 +129,7 @@ try {
   // 原有无专属图片的尺码变体继续使用父商品图库。
   await page.goto('/product/sample-denim-jeans');
   const parentImage = await page.locator('#product-image').getAttribute('src');
-  await page.getByRole('radio', { name: '28', exact: true }).check({ force: true });
+  await page.locator('.variation-option').filter({ has: page.getByRole('radio', { name: '28', exact: true }) }).click();
   assert.equal(await page.locator('#product-image').getAttribute('src'), parentImage);
   assert.equal(await page.getByRole('radio', { name: /32/ }).isDisabled(), true);
   assert.equal(await page.locator('.variation-image-tile').count(), 0);

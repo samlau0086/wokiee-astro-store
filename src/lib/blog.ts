@@ -44,9 +44,25 @@ export function blogAlternates(post: BlogPost) {
   });
 }
 
+export async function publicBlogAlternates(post: BlogPost) {
+  const alternates = await Promise.all(blogAlternates(post).map(async (alternate) => {
+    if (alternate.href === blogLanguageHref(post, alternate.language)) return alternate;
+    const language = languages.find((item) => item.code === alternate.language)!;
+    const slug = decodeURIComponent(alternate.href.split('/').pop()!);
+    try {
+      const target = await getBlogPost(slug, { language: language.code, locale: language.locale, currency: 'USD' });
+      return target.post?.slug === slug && target.post.status === 'publish' ? alternate : null;
+    } catch (error) {
+      console.error('Blog alternate validation failed', { slug, error });
+      return null;
+    }
+  }));
+  return alternates.filter((alternate): alternate is NonNullable<typeof alternate> => alternate !== null);
+}
+
 const blogLanguage = (locale?: RequestLocale) =>
   languages.find((language) => language.code === (locale?.language || 'en'))!.wpmlCode;
-export const blogDate = (date: string) => new Intl.DateTimeFormat('en-US', {
+export const blogDate = (date: string, locale = 'en-US') => new Intl.DateTimeFormat(locale, {
   month: 'long', day: '2-digit', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(`${date.replace(/Z$/, '')}Z`));
 

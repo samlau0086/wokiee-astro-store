@@ -2,7 +2,7 @@
 import '../styles/checkout.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import { ChevronDown, LockKeyhole, Pencil, Trash2, Plus } from '@lucide/astro';
+import { Check, ChevronDown, LockKeyhole, Pencil, Plus, Trash2, X } from '@lucide/astro';
 ---
 <BaseLayout title="Checkout — Wokiee">
   <section class="site-container checkout-page" data-checkout-app aria-busy="true">
@@ -75,7 +75,7 @@ import { ChevronDown, LockKeyhole, Pencil, Trash2, Plus } from '@lucide/astro';
             <dl>
               <div><dt>Subtotal</dt><dd data-checkout-subtotal>—</dd></div>
               <div><dt>Discount</dt><dd data-checkout-discount>—</dd></div>
-              <div data-checkout-shipping-row hidden><dt>Delivery</dt><dd data-checkout-shipping>—</dd></div>
+              <div data-checkout-shipping-row><dt>Shipping</dt><dd data-checkout-shipping>—</dd></div>
               <div data-checkout-tax-row hidden><dt>Tax</dt><dd data-checkout-tax>—</dd></div>
               <div class="checkout-total"><dt>Total</dt><dd data-checkout-total>—</dd></div>
             </dl>
@@ -96,7 +96,20 @@ import { ChevronDown, LockKeyhole, Pencil, Trash2, Plus } from '@lucide/astro';
         <form data-delivery-form novalidate>
           <fieldset class="checkout-fields">
             <legend>Contact information</legend>
-            <label class="checkout-field"><span>Email address</span><input name="email" type="email" autocomplete="email" required /></label>
+            <div class="checkout-field checkout-email-field">
+              <span id="checkout-email-label">Email address</span>
+              <div class="checkout-email-display" data-email-display hidden>
+                <span data-email-value></span>
+                <button type="button" class="checkout-inline-action" data-email-edit aria-label="Edit email address" title="Edit email address"><Pencil size={18} aria-hidden="true" /></button>
+              </div>
+              <div class="checkout-email-editor" data-email-editor>
+                <input name="email" type="email" autocomplete="email" aria-labelledby="checkout-email-label" required />
+                <div class="checkout-email-actions">
+                  <button type="button" class="checkout-inline-action" data-email-save aria-label="Save email address" title="Save email address"><Check size={18} aria-hidden="true" /></button>
+                  <button type="button" class="checkout-inline-action" data-email-cancel aria-label="Cancel email edit" title="Cancel email edit" hidden><X size={18} aria-hidden="true" /></button>
+                </div>
+              </div>
+            </div>
           </fieldset>
           <div class="checkout-addresses" data-address-cards hidden>
             <h3>Delivery address</h3>
@@ -109,15 +122,7 @@ import { ChevronDown, LockKeyhole, Pencil, Trash2, Plus } from '@lucide/astro';
           </template>
           <fieldset class="checkout-fields" data-delivery-fields>
             <legend>Delivery address</legend>
-            <label class="checkout-field"><span>First name</span><input name="first_name" autocomplete="shipping given-name" required /></label>
-            <label class="checkout-field"><span>Last name</span><input name="last_name" autocomplete="shipping family-name" required /></label>
-            <label class="checkout-field checkout-field-wide"><span>Company <span class="checkout-optional">Optional</span></span><input name="company" autocomplete="organization" /></label>
-            <label class="checkout-field checkout-field-wide"><span>Street address</span><input name="address_1" autocomplete="shipping address-line1" required /></label>
-            <label class="checkout-field checkout-field-wide"><span>Apartment, suite, etc. <span class="checkout-optional">Optional</span></span><input name="address_2" autocomplete="shipping address-line2" /></label>
             <label class="checkout-field"><span>Country or region</span><select name="country" autocomplete="shipping country" required></select></label>
-            <label class="checkout-field"><span>State or province</span><input name="state" autocomplete="shipping address-level1" required /></label>
-            <label class="checkout-field"><span>City</span><input name="city" autocomplete="shipping address-level2" required /></label>
-            <label class="checkout-field"><span>Postal code</span><input name="postcode" autocomplete="shipping postal-code" required /></label>
             <div class="checkout-field">
               <span id="checkout-phone-label">Phone number</span>
               <div class="checkout-phone">
@@ -125,6 +130,14 @@ import { ChevronDown, LockKeyhole, Pencil, Trash2, Plus } from '@lucide/astro';
                 <input name="phone" type="tel" autocomplete="tel-national" aria-labelledby="checkout-phone-label" />
               </div>
             </div>
+            <label class="checkout-field"><span>Postal code</span><input name="postcode" autocomplete="shipping postal-code" required /></label>
+            <label class="checkout-field"><span>Company <span class="checkout-optional">Optional</span></span><input name="company" autocomplete="organization" /></label>
+            <label class="checkout-field"><span>First name</span><input name="first_name" autocomplete="shipping given-name" required /></label>
+            <label class="checkout-field"><span>Last name</span><input name="last_name" autocomplete="shipping family-name" required /></label>
+            <label class="checkout-field checkout-field-wide"><span>Street address</span><input name="address_1" autocomplete="shipping address-line1" required /></label>
+            <label class="checkout-field checkout-field-wide"><span>Apartment, suite, etc. <span class="checkout-optional">Optional</span></span><input name="address_2" autocomplete="shipping address-line2" /></label>
+            <label class="checkout-field"><span>State or province</span><input name="state" autocomplete="shipping address-level1" required /></label>
+            <label class="checkout-field"><span>City</span><input name="city" autocomplete="shipping address-level2" required /></label>
           </fieldset>
           <div class="checkout-address-edit-actions" data-address-edit-actions hidden>
             <button type="button" class="checkout-button checkout-button-primary" data-address-save>Save address</button>
@@ -192,7 +205,7 @@ import { ChevronDown, LockKeyhole, Pencil, Trash2, Plus } from '@lucide/astro';
           <aside class="checkout-review-order" aria-label="Order summary">
             <h3>Order summary</h3>
             <div data-review-items></div>
-            <dl><div><dt>Subtotal</dt><dd data-review-subtotal>—</dd></div><div><dt>Discount</dt><dd data-review-discount>—</dd></div><div data-review-shipping-row><dt>Delivery</dt><dd data-review-shipping>—</dd></div><div data-review-tax-row hidden><dt>Tax</dt><dd data-review-tax>—</dd></div><div class="checkout-total"><dt>Total</dt><dd data-review-total>—</dd></div></dl>
+            <dl><div><dt>Subtotal</dt><dd data-review-subtotal>—</dd></div><div><dt>Discount</dt><dd data-review-discount>—</dd></div><div data-review-shipping-row><dt>Shipping</dt><dd data-review-shipping>—</dd></div><div data-review-tax-row hidden><dt>Tax</dt><dd data-review-tax>—</dd></div><div class="checkout-total"><dt>Total</dt><dd data-review-total>—</dd></div></dl>
           </aside>
         </div>
       </section>
